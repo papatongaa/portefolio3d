@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta name="robots" content="noindex, nofollow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tanguy PAVAT | Management du sport auto</title>
+    <title>Tanguy PAVAT | Motorsport Management</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
@@ -19,7 +19,7 @@
 </head>
 <body>
     <div id="loader">
-        <h2 class="loader-text">DÉMARRAGE DU MOTEUR...</h2>
+        <h2 class="loader-text">ENGINE STARTING...</h2>
         <div class="starting-lights">
             <div class="light"></div>
             <div class="light"></div>
@@ -32,10 +32,10 @@
     <nav class="cinematic-nav">
         <div class="logo">T. PAVAT <span>// PORTFOLIO</span></div>
         <div class="nav-links">
-            <a href="#" class="cam-btn" data-target="auto">Accueil</a>
-            <a href="#" class="cam-btn" data-target="front">Expérience</a>
-            <a href="#" class="cam-btn" data-target="cockpit">Me contacter</a>
-            <a href="#" id="quality-btn" class="cam-btn q-btn" title="Qualité d'affichage">Qualité : Auto</a>
+            <a href="#" class="cam-btn" data-target="auto">Home</a>
+            <a href="#" class="cam-btn" data-target="front">Experience</a>
+            <a href="#" class="cam-btn" data-target="cockpit">Contact Me</a>
+            <a href="#" id="quality-btn" class="cam-btn q-btn" title="Display quality">Quality: Auto</a>
         </div>
     </nav>
     <div id="modal-container">
@@ -50,29 +50,29 @@
         <line id="line-2" x1="0" y1="0" x2="0" y2="0" />
         <line id="line-3" x1="0" y1="0" x2="0" y2="0" />
     </svg>
-    <div class="panel panel-tl" id="panel-0" data-modal="template-app" tabindex="0" role="button" aria-label="Conception d'application : ouvrir les détails">
-        <div class="p-top"><span class="p-num">01</span><span class="p-part">MOTEUR</span></div>
-        <h3>Conception d'application</h3>
-        <p>Une application de logistique pour les équipes de rallye</p>
-        <span class="click-hint">Voir les détails →</span>
+    <div class="panel panel-tl" id="panel-0" data-modal="template-app" tabindex="0" role="button" aria-label="App Conception: open details">
+        <div class="p-top"><span class="p-num">01</span><span class="p-part">ENGINE</span></div>
+        <h3>App Conception</h3>
+        <p>A logistics app for rally teams</p>
+        <span class="click-hint">View details →</span>
     </div>
-    <div class="panel panel-bl" id="panel-1" data-modal="template-canada" tabindex="0" role="button" aria-label="Expérience internationale : ouvrir les détails">
-        <div class="p-top"><span class="p-num">02</span><span class="p-part">AILERON AVANT</span></div>
+    <div class="panel panel-bl" id="panel-1" data-modal="template-canada" tabindex="0" role="button" aria-label="International Experience: open details">
+        <div class="p-top"><span class="p-num">02</span><span class="p-part">FRONT WING</span></div>
         <h3>International</h3>
-        <p>Canada · Lituanie · Nouvelle-Zélande</p>
-        <span class="click-hint">Voir les détails →</span>
+        <p>Canada · Lithuania · New Zealand</p>
+        <span class="click-hint">View details →</span>
     </div>
-    <div class="panel panel-tr" id="panel-2" data-modal="template-tracker" tabindex="0" role="button" aria-label="Suivi des commandes : ouvrir les détails">
-        <div class="p-top"><span class="p-num">03</span><span class="p-part">ROUES</span></div>
-        <h3>Suivi des commandes</h3>
-        <p>Outils d'atelier &amp; automatisation</p>
-        <span class="click-hint">Voir les détails →</span>
+    <div class="panel panel-tr" id="panel-2" data-modal="template-tracker" tabindex="0" role="button" aria-label="Order Tracker: open details">
+        <div class="p-top"><span class="p-num">03</span><span class="p-part">WHEELS</span></div>
+        <h3>Order Tracker</h3>
+        <p>Workshop tools &amp; automation</p>
+        <span class="click-hint">View details →</span>
     </div>
-    <div class="panel panel-br" id="panel-3" data-modal="template-leader" tabindex="0" role="button" aria-label="Délégué de promo : ouvrir les détails">
-        <div class="p-top"><span class="p-num">04</span><span class="p-part">AILERON ARRIÈRE</span></div>
-        <h3>Délégué de promo</h3>
-        <p>Management &amp; représentation</p>
-        <span class="click-hint">Voir les détails →</span>
+    <div class="panel panel-br" id="panel-3" data-modal="template-leader" tabindex="0" role="button" aria-label="Class Leader: open details">
+        <div class="p-top"><span class="p-num">04</span><span class="p-part">REAR WING</span></div>
+        <h3>Class Leader</h3>
+        <p>Management &amp; representation</p>
+        <span class="click-hint">View details →</span>
     </div>
     <div class="target target-0"></div>
     <div class="target target-1"></div>
@@ -82,50 +82,52 @@
     <div id="globe-ui" class="hidden">
         <div class="g-title">
             <span class="g-eyebrow">02 · INTERNATIONAL</span>
-            <h2 id="g-name">Expérience</h2>
+            <h2 id="g-name">Experience</h2>
             <p id="g-sub"></p>
-            <button id="g-back" class="hidden">← Retour au monde</button>
+            <button id="g-back" class="hidden">← Back to the world</button>
         </div>
         <div class="g-legend">
-            <span><i style="background:#d7413d"></i>Là où je suis né</span>
-            <span><i style="background:#00a9d6"></i>Travaillé ou étudié</span>
-            <span><i style="background:#2b6c99"></i>Visité</span>
-            <span><i class="gp"></i>Événement sport auto</span>
+            <span><i style="background:#d7413d"></i>Where I was born</span>
+            <span><i style="background:#00a9d6"></i>Worked or studied</span>
+            <span><i style="background:#2b6c99"></i>Visited</span>
+            <span><i class="gp"></i>Motorsport event</span>
         </div>
         <div id="g-hint" class="g-hint"></div>
         <div id="g-labels"></div>
         <div id="g-tip"></div>
     </div>
     <div id="screen-hud" class="hidden">
-        <button id="sh-prev" aria-label="Précédent">←</button>
+        <button id="sh-prev" aria-label="Previous">←</button>
         <a id="sh-link" class="sh-btn hidden" target="_blank" rel="noopener"></a>
-        <button id="sh-more" class="sh-btn">Histoire complète</button>
-        <button id="sh-close" class="sh-btn">Fermer ✕</button>
-        <button id="sh-next" aria-label="Suivant">→</button>
+        <button id="sh-more" class="sh-btn">Full story</button>
+        <button id="sh-close" class="sh-btn">Close ✕</button>
+        <button id="sh-next" aria-label="Next">→</button>
     </div>
-    <button class="hub-label" data-hub="globe"><b>Le globe</b><span>Expérience</span></button>
-    <button class="hub-label" data-hub="me"><b>Tanguy</b><span>À propos</span></button>
-    <button class="hub-label" data-hub="car"><b>La voiture</b><span>Projets</span></button>
-    <button id="hub-back">← Salle de contrôle</button>
+    <button class="hub-label" data-hub="globe"><b>The Globe</b><span>Experience</span><em>Click to open →</em></button>
+    <button class="hub-label" data-hub="me"><b>Tanguy</b><span>About me</span><em>Click to open →</em></button>
+    <button class="hub-label" data-hub="car"><b>The Car</b><span>Projects</span><em>Click to open →</em></button>
+    <button id="hub-prev" class="hub-arrow" aria-label="Previous"><i>‹</i><small></small></button>
+    <button id="hub-next" class="hub-arrow" aria-label="Next"><i>›</i><small></small></button>
+    <button id="hub-back">← Garage</button>
     <div id="me-panel" class="hidden">
         <div id="me-content"></div>
-        <button id="me-back">← Retour à la salle</button>
+        <button id="me-back">← Back to the garage</button>
     </div>
     <div id="screen-page">
         <div class="sp-head"><span id="sp-title"></span><span id="sp-dots"></span></div>
         <div id="sp-body"></div>
     </div>
     <div id="screen-nav" class="hidden">
-        <button id="sn-prev" aria-label="Écran précédent">◂</button>
+        <button id="sn-prev" aria-label="Previous screen">◂</button>
         <span id="sn-label"></span>
-        <button id="sn-next" aria-label="Écran suivant">▸</button>
-        <button id="sn-close">✕ Retour au cockpit</button>
+        <button id="sn-next" aria-label="Next screen">▸</button>
+        <button id="sn-close">✕ Back to cockpit</button>
     </div>
     <footer class="credits">
-        Modèles 3D :
-        <a href="https://sketchfab.com/3d-models/new-f1-car-2026-new-car-a5bd945a823e43ea958edb930548bd3b" target="_blank" rel="noopener">"NEW F1 CAR 2026"</a> par
+        3D models:
+        <a href="https://sketchfab.com/3d-models/new-f1-car-2026-new-car-a5bd945a823e43ea958edb930548bd3b" target="_blank" rel="noopener">"NEW F1 CAR 2026"</a> by
         <a href="https://sketchfab.com/abuhossain844" target="_blank" rel="noopener">Abu Saif</a> ·
-        <a href="https://sketchfab.com/3d-models/motor-v6-turbo-9addd2aefd944cae90a0f7151e039c77" target="_blank" rel="noopener">"Motor V6 Turbo"</a> par
+        <a href="https://sketchfab.com/3d-models/motor-v6-turbo-9addd2aefd944cae90a0f7151e039c77" target="_blank" rel="noopener">"Motor V6 Turbo"</a> by
         <a href="https://sketchfab.com/MAXVERSTAPPEN2025" target="_blank" rel="noopener">MAXVERSTAPPEN2025</a> ·
         <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
     </footer>

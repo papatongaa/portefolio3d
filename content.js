@@ -10,129 +10,129 @@ const stats = (items) => `<div class="m-stats">${items.map(([v, l]) => `<div><b>
 const tags = (items) => `<div class="m-tags">${items.map((t) => `<span>${t}</span>`).join('')}</div>`;
 const timeline = (items) => `<div class="m-timeline">${items.map(([d, t, s]) => `<div><small>${d}</small><b>${t}</b><span>${s}</span></div>`).join('')}</div>`;
 
-// Panneau qui s'ouvre quand on clique sur l'avatar
+// Panneau qui s'ouvre quand on clique sur l'avatar (garage)
 export const meCard = `
-    <div class="m-eyebrow">FONDATEUR · CARZERO</div>
+    <div class="m-eyebrow">FOUNDER · CARZERO</div>
     <h2>Tanguy Pavat</h2>
-    <p class="m-hook">Né à Steyr, installé à Lille, à l'aise dans tous les paddocks.</p>
+    <p class="m-hook">Born in Steyr, based in Lille, at home in any paddock.</p>
     <div class="m-stats">
-        <div><b>Début 2027</b><span>disponible pour un stage de fin d'études de 6 mois</span></div>
-        <div><b>Management du sport auto</b><span>le seul domaine que je vise</span></div>
+        <div><b>Early 2027</b><span>available for a 6-month end-of-studies internship</span></div>
+        <div><b>Motorsport management</b><span>the one field I am aiming at</span></div>
     </div>
-    <div class="me-sec">Compétences</div>
-    <div class="m-tags"><span>Logistique &amp; planification</span><span>Automatisation de processus</span><span>Développement d'application</span><span>Coordination d'équipe</span><span>Données &amp; reporting</span></div>
-    <div class="me-sec">Langues</div>
-    <div class="m-tags"><span>Français · langue maternelle</span><span>Anglais · courant</span><span>Allemand · conversationnel</span><span>Lituanien · notions</span></div>
-    <div class="me-sec">Outils</div>
+    <div class="me-sec">Skills</div>
+    <div class="m-tags"><span>Logistics &amp; planning</span><span>Process automation</span><span>App development</span><span>Team coordination</span><span>Data &amp; reporting</span></div>
+    <div class="me-sec">Languages</div>
+    <div class="m-tags"><span>French · native</span><span>English · fluent</span><span>German · conversational</span><span>Lithuanian · basic</span></div>
+    <div class="me-sec">Tools</div>
     <div class="m-tags"><span>Flutter</span><span>Supabase</span><span>Google Apps Script</span><span>Glide</span><span>Excel</span><span>Trello</span><span>Xero</span></div>
-    <a class="m-link" href="mailto:tanguypavat8@gmail.com">Me contacter →</a>
+    <a class="m-link" href="mailto:tanguypavat8@gmail.com">Get in touch →</a>
     <a class="m-link" href="https://www.linkedin.com/in/tanguy-pavat" target="_blank" rel="noopener">LinkedIn ↗</a>
-    <a class="m-link" href="docs/CV_Tanguy_Pavat.pdf" target="_blank" rel="noopener">Télécharger le CV ↓</a>
+    <a class="m-link" href="docs/CV_Tanguy_Pavat.pdf" target="_blank" rel="noopener">Download CV ↓</a>
 `;
 
 export const panelsData = {
 
     // 01 · Moteur
     'template-app': `
-        ${head('01', 'MOTEUR', 'Conception d\'application', 'Une application de logistique pour les équipes de rallye, créée de zéro.')}
+        ${head('01', 'ENGINE', 'App Conception', 'A logistics app for rally teams, built from scratch.')}
         ${stats([
-            ['30 pages', 'de plannings PDF remplacées'],
-            ['Temps réel', 'une seule source d\'information pour toute l\'équipe'],
-            ['Ma société', 'CarZero, utilisée par Paddon Racing Group']
+            ['30 pages', 'of PDF schedules replaced'],
+            ['Real-time', 'one source of truth for the whole team'],
+            ['Own company', 'CarZero, used by Paddon Racing Group']
         ])}
-        <p>Comme le moteur est le cœur d'une voiture, développer ma propre application de logistique sport auto est la pièce maîtresse de mon parcours.</p>
-        <p>Avec le soutien du <strong>pilote WRC Hayden Paddon</strong>, j'ai voulu remplacer les plannings PDF de 30 pages sur lesquels les équipes de rallye s'appuient encore. À l'ère du numérique, même les plus grandes équipes n'utilisent plus ce genre d'outil. J'ai donc utilisé un outil sans code, Glide, pour gérer la logistique de plusieurs rallyes pendant mon passage dans l'entreprise, tout en codant la même application avec une vision bien plus large : la mettre sur le marché.</p>
-        <p>Cette application est devenue <strong>CarZero</strong> : une solution simple, facile à utiliser et 100 % personnalisable pour les équipes de rallye. Pour la construire, j'ai passé des heures à tester et à discuter avec des mécaniciens, des pilotes et des managers, afin de répondre aux besoins de chacun.</p>
-        <p>CarZero est disponible sur l'App Store (Play Store très bientôt). Elle est utilisée par PRG, et le sera par Overdrive Racing dès la saison prochaine.</p>
-        <div class="m-sec">Le problème : des messages partout</div>
+        <p>Just as an engine powers a car and is considered its core component, developing my own motorsport logistics app has been the centerpiece of my career to date.</p>
+        <p>With the support of <strong>WRC driver Hayden Paddon</strong>, I set out to replace the 30-page PDF schedule files that rally teams still rely on. In the digital age, even top-tier racing teams no longer use this kind of tool. So I used a no-code tool called Glide to handle the logistics of a few rallies during my time at the company, while coding the same app with a much broader vision: bringing it to market.</p>
+        <p>That app became <strong>CarZero</strong>: a simple, easy-to-use and 100% customizable solution for rally teams. Building it meant spending hours testing and talking with mechanics, drivers and managers, to make sure it meets everyone's needs.</p>
+        <p>CarZero is available on the App Store (Play Store coming very soon). It is used by PRG, and will be used by Overdrive Racing from next season.</p>
+        <div class="m-sec">The problem: messages everywhere</div>
         <video class="m-video" controls muted playsinline preload="none" poster="photos/carzero-notifications.jpg" src="photos/carzero-notifications.mp4"></video>
-        <div class="m-sec">L'app</div>
-        <div class="m-photos m-phones"><img src="photos/app-home.png" alt="CarZero : accueil" loading="lazy"><img src="photos/app-schedule.png" alt="CarZero : planning" loading="lazy"><img src="photos/app-cars.png" alt="CarZero : voitures" loading="lazy"><img src="photos/app-places.png" alt="CarZero : lieux" loading="lazy"></div>
-        <p class="m-note">Captures de l'app avec des données de démonstration.</p>
-        ${tags(['Flutter', 'Supabase', 'Glide', 'Conception produit'])}
-        <a class="m-link" href="https://carzeroapp.com" target="_blank" rel="noopener">Visiter carzeroapp.com ↗</a>
+        <div class="m-sec">The app</div>
+        <div class="m-photos m-phones"><img src="photos/app-home.png" alt="CarZero: home" loading="lazy"><img src="photos/app-schedule.png" alt="CarZero: schedule" loading="lazy"><img src="photos/app-cars.png" alt="CarZero: cars" loading="lazy"><img src="photos/app-places.png" alt="CarZero: locations" loading="lazy"></div>
+        <p class="m-note">App screenshots with demo data.</p>
+        ${tags(['Flutter', 'Supabase', 'Glide', 'Product design'])}
+        <a class="m-link" href="https://carzeroapp.com" target="_blank" rel="noopener">Visit carzeroapp.com ↗</a>
     `,
 
     // 02 · Aileron avant
     'template-canada': `
-        ${head('02', 'AILERON AVANT', 'Expérience internationale', 'De Montréal à 15 ans à la Nouvelle-Zélande avec une équipe WRC.')}
+        ${head('02', 'FRONT WING', 'International Experience', 'From Montreal at 15 to New Zealand with a WRC team.')}
         ${stats([
-            ['15', 'ans lors de mon premier voyage de travail à l\'étranger, seul'],
-            ['23', 'pays visités'],
-            ['5 mois', 'd\'anglais au quotidien en Nouvelle-Zélande']
+            ['15', 'years old for my first work trip abroad, alone'],
+            ['23', 'countries visited'],
+            ['5 months', 'of daily English in New Zealand']
         ])}
-        <p>Comme l'aileron avant guide l'air sur toute la voiture, mes expériences à l'étranger ont façonné mes ambitions et mes rêves très tôt.</p>
-        <p>À 15 ans, je suis parti seul développer mes compétences à l'international, pendant un mois au Montreal Skeet Club. J'y ai appris à gérer des groupes de touristes internationaux, à être très autonome et à prendre des initiatives sur un site de plusieurs dizaines d'hectares.</p>
-        <p>Cette expérience m'a donné la confiance de ne jamais hésiter à travailler à l'étranger, et de passer des mois en Lituanie et en <strong>Nouvelle-Zélande avec Hayden Paddon</strong>.</p>
+        <p>Just as the front wing directs the airflow over the entire car, my experiences abroad shaped my ambitions and dreams from a very early age.</p>
+        <p>At 15, I set out on my own to develop my international skills, working for one month at the Montreal Skeet Club. I learned how to manage groups of international tourists, developed a high degree of independence, and took the initiative on a facility spanning several dozen hectares.</p>
+        <p>That experience gave me the confidence never to be daunted by the prospect of working abroad, and to spend months in Lithuania and in <strong>New Zealand with Hayden Paddon</strong>.</p>
         ${timeline([
-            ['ÉTÉ 2019 · CANADA', 'Assistant opérations', 'Montreal Skeet Club'],
-            ['2023 – 2025 · LITUANIE', 'Année Erasmus+ et stage en management', 'Université de Vilnius · Zala Arms'],
-            ['AVR – AOÛT 2026 · NOUVELLE-ZÉLANDE', 'Stagiaire en management', 'Paddon Racing Group, Cromwell']
+            ['SUMMER 2019 · CANADA', 'Operations Assistant', 'Montreal Skeet Club'],
+            ['2023 – 2025 · LITHUANIA', 'Erasmus+ year and management internship', 'Vilnius University · Zala Arms'],
+            ['APR – AUG 2026 · NEW ZEALAND', 'Management Intern', 'Paddon Racing Group, Cromwell']
         ])}
-        <a class="m-link" href="#" data-goto="front">Voir sur le globe →</a>
+        <a class="m-link" href="#" data-goto="front">See it on the globe →</a>
     `,
 
     // 03 · Roues
     'template-tracker': `
-        ${head('03', 'ROUES', 'Suivi des commandes', 'Faire avancer l\'atelier aussi vite que la voiture.')}
+        ${head('03', 'WHEELS', 'Order Tracker', 'Making the workshop move as fast as the car.')}
         ${stats([
-            ['2 outils', 'un suivi des travaux et un suivi des commandes d\'atelier'],
-            ['Apps Script', 'et extensions Chrome sur mesure'],
-            ['Excel', 'modèle automatisé pour les devis clients']
+            ['2 tools', 'a job tracking system and a workshop order tracker'],
+            ['Apps Script', 'plus custom Chrome extensions'],
+            ['Excel', 'automated template for customer quotes']
         ])}
-        <p>Comme les roues sont l'endroit où tout le travail d'une voiture touche enfin la route, un atelier n'est performant que si chaque commande arrive à la bonne personne au bon moment.</p>
-        <p>Chez Paddon Racing Group, j'ai revu les procédures de gestion et créé un <strong>système de suivi des travaux</strong> et un <strong>suivi des commandes d'atelier</strong> qui ont fluidifié le travail technique.</p>
-        <p>Le suivi s'appuie sur des scripts <strong>Google Apps Script</strong> et des extensions Chrome sur mesure : il relie les outils de gestion entre eux et supprime les frictions administratives de l'atelier. J'ai aussi créé un <strong>modèle de coûts Excel</strong> automatisé qui produit les devis clients.</p>
-        ${tags(['Google Apps Script', 'Extensions Chrome', 'Excel', 'Automatisation'])}
+        <p>Just as the wheels are where all of a car's work finally meets the road, a workshop only performs if every order reaches the right person at the right time.</p>
+        <p>At Paddon Racing Group, I overhauled management procedures and built a <strong>job tracking system</strong> and a <strong>workshop order tracker</strong> that streamlined technical workflows.</p>
+        <p>The tracker relies on custom <strong>Google Apps Script</strong> and Chrome extensions: it connects the management tools to each other and removes administrative friction in the workshop. I also created an automated <strong>Excel cost template</strong> that produces customer quotes.</p>
+        ${tags(['Google Apps Script', 'Chrome extensions', 'Excel', 'Process automation'])}
     `,
 
     // 04 · Aileron arrière
     'template-leader': `
-        ${head('04', 'AILERON ARRIÈRE', 'Délégué de promo', 'Porte-parole du Master Administration du Sport International.')}
+        ${head('04', 'REAR WING', 'Class Leader', 'Spokesperson of the Master\'s in International Sport Administration.')}
         ${stats([
-            ['7 / 7', 'jours par semaine, premier contact de la promo'],
-            ['SUAPS', 'représentant des étudiants au Conseil des Sports'],
-            ['Université de Lille', 'Master 2, Administration du Sport International']
+            ['7 / 7', 'days a week as the class\'s main contact'],
+            ['SUAPS', 'student representative on the Sports Council'],
+            ['University of Lille', 'Master 2, International Sport Administration']
         ])}
-        <p>Comme l'aileron arrière garde la voiture stable quand tout va vite, une promo a besoin de quelqu'un qui garde les personnes et l'information connectées.</p>
-        <p>Comme délégué de promo, je suis le premier contact entre les étudiants et l'équipe pédagogique. Je transmets chaque document et chaque information, j'organise les événements de la promo et je gère la diplomatie entre étudiants et enseignants, en aidant toute personne qui a besoin de soutien, à tout moment.</p>
-        <p>Je représente aussi les étudiants au Conseil des Sports (SUAPS) de l'Université de Lille, et je porte les projets de la promo auprès de l'administration.</p>
-        ${tags(['Diplomatie', 'Communication', 'Organisation d\'événements', 'Représentation'])}
+        <p>Just as the rear wing keeps the car stable when everything goes fast, a class needs someone who keeps people and information connected.</p>
+        <p>As class leader, I am the main contact between students and teaching staff. I relay every document and piece of information, organise the class's events, and handle diplomacy between students and lecturers, helping anyone who needs support, at any time.</p>
+        <p>I also represent students on the Sports Council (SUAPS) of the University of Lille, championing the cohort's projects to the administration.</p>
+        ${tags(['Diplomacy', 'Communication', 'Event organisation', 'Representation'])}
     `
 };
 
-// Version courte, affichée sur le grand écran de la salle quand on clique sur une boîte.
-// (la fiche complète ci-dessus s'ouvre avec "Histoire complète")
+// Version courte, affichée sur le grand écran du garage quand on clique sur une boîte.
+// (la fiche complète ci-dessus s'ouvre avec "Full story")
 export const screenData = {
     'template-app': {
-        eyebrow: '01 · MOTEUR', title: 'Conception d\'application',
-        hook: 'Une application de logistique pour les équipes de rallye, créée de zéro.',
-        stats: [['30 pages', 'de plannings PDF remplacées'], ['Temps réel', 'une seule source d\'information'], ['App Store', 'utilisée par PRG, puis Overdrive Racing']],
-        text: 'Avec le soutien du pilote WRC Hayden Paddon, j\'ai voulu remplacer les plannings PDF de 30 pages des équipes de rallye. C\'est devenu CarZero : une solution simple et 100 % personnalisable, testée avec des mécaniciens, des pilotes et des managers.',
-        tags: ['Flutter', 'Supabase', 'Glide', 'Conception produit'],
-        images: ['photos/app-home.png', 'photos/app-schedule.png'],   // captures de l'app (portrait) dans le dossier photos
+        eyebrow: '01 · ENGINE', title: 'App Conception',
+        hook: 'A logistics app for rally teams, built from scratch.',
+        stats: [['30 pages', 'of PDF schedules replaced'], ['Real-time', 'one source of truth for the team'], ['App Store', 'used by PRG, then Overdrive Racing']],
+        text: 'With the support of WRC driver Hayden Paddon, I set out to replace the 30-page PDF schedules that rally teams still rely on. That became CarZero: a simple, 100% customizable solution, tested with mechanics, drivers and managers.',
+        tags: ['Flutter', 'Supabase', 'Glide', 'Product design'],
+        images: ['photos/app-home.png', 'photos/app-schedule.png'],   // captures de l'app (portrait) à mettre dans le dossier photos
         link: { label: 'carzeroapp.com ↗', href: 'https://carzeroapp.com' }
     },
     'template-canada': {
-        eyebrow: '02 · AILERON AVANT', title: 'Expérience internationale',
-        hook: 'De Montréal à 15 ans à la Nouvelle-Zélande avec une équipe WRC.',
-        stats: [['15', 'ans, premier voyage de travail à l\'étranger, seul'], ['23', 'pays visités'], ['5 mois', 'd\'anglais au quotidien en Nouvelle-Zélande']],
-        text: 'Montreal Skeet Club (2019), une année Erasmus+ et un stage en management en Lituanie (2023-2025), puis Paddon Racing Group à Cromwell, en Nouvelle-Zélande (avril à août 2026).',
-        tags: ['Canada', 'Lituanie', 'Nouvelle-Zélande'],
+        eyebrow: '02 · FRONT WING', title: 'International Experience',
+        hook: 'From Montreal at 15 to New Zealand with a WRC team.',
+        stats: [['15', 'years old for my first work trip abroad, alone'], ['23', 'countries visited'], ['5 months', 'of daily English in New Zealand']],
+        text: 'Montreal Skeet Club (2019), an Erasmus+ year and management internship in Lithuania (2023-2025), then Paddon Racing Group in Cromwell, New Zealand (April to August 2026).',
+        tags: ['Canada', 'Lithuania', 'New Zealand'],
         goto: 'front'
     },
     'template-tracker': {
-        eyebrow: '03 · ROUES', title: 'Suivi des commandes',
-        hook: 'Faire avancer l\'atelier aussi vite que la voiture.',
-        stats: [['2 outils', 'suivi des travaux et des commandes d\'atelier'], ['Apps Script', 'et extensions Chrome sur mesure'], ['Excel', 'modèle automatisé pour les devis clients']],
-        text: 'Chez Paddon Racing Group, j\'ai revu les procédures de gestion et créé un suivi des travaux et un suivi des commandes d\'atelier, qui relient les outils de gestion et suppriment les frictions administratives.',
-        tags: ['Google Apps Script', 'Extensions Chrome', 'Excel', 'Automatisation']
+        eyebrow: '03 · WHEELS', title: 'Order Tracker',
+        hook: 'Making the workshop move as fast as the car.',
+        stats: [['2 tools', 'a job tracking system and a workshop order tracker'], ['Apps Script', 'plus custom Chrome extensions'], ['Excel', 'automated template for customer quotes']],
+        text: 'At Paddon Racing Group, I overhauled management procedures and built a job tracking system and a workshop order tracker that connect the management tools and remove administrative friction in the workshop.',
+        tags: ['Google Apps Script', 'Chrome extensions', 'Excel', 'Process automation']
     },
     'template-leader': {
-        eyebrow: '04 · AILERON ARRIÈRE', title: 'Délégué de promo',
-        hook: 'Porte-parole du Master Administration du Sport International.',
-        stats: [['7 / 7', 'jours par semaine, premier contact de la promo'], ['SUAPS', 'représentant des étudiants au Conseil des Sports'], ['Université de Lille', 'Master 2, Administration du Sport International']],
-        text: 'Premier contact entre les étudiants et l\'équipe pédagogique : je transmets chaque document, j\'organise les événements de la promo et je gère la diplomatie entre étudiants et enseignants.',
-        tags: ['Diplomatie', 'Communication', 'Organisation d\'événements', 'Représentation']
+        eyebrow: '04 · REAR WING', title: 'Class Leader',
+        hook: "Spokesperson of the Master's in International Sport Administration.",
+        stats: [['7 / 7', "days a week as the class's main contact"], ['SUAPS', 'student representative on the Sports Council'], ['University of Lille', 'Master 2, International Sport Administration']],
+        text: 'Main contact between students and teaching staff: I relay every document, organise the class events and handle diplomacy between students and lecturers.',
+        tags: ['Diplomacy', 'Communication', 'Event organisation', 'Representation']
     }
 };

@@ -84,6 +84,14 @@ scene.add(mainLight);
 const fillLight = new THREE.DirectionalLight(0xffeedd, 1.5);
 fillLight.position.set(-5, 3, -5);
 scene.add(fillLight);
+// Éclairage de mise en scène : un projecteur sur la voiture, une lueur verte sur le globe, une lueur fraîche sur Tanguy
+const carSpot = new THREE.SpotLight(0xfff2e0, 3.2, 40, 0.5, 0.7, 1.2);
+carSpot.position.set(1, 9, 5); carSpot.target.position.set(0, -4, -1.2);
+scene.add(carSpot, carSpot.target);
+const globeGlow = new THREE.PointLight(0x43b97f, 7, 12, 1.6); globeGlow.position.set(-5.6, -1.2, 1.8); scene.add(globeGlow);
+const meGlow = new THREE.PointLight(0x7fd8ff, 5, 12, 1.6); meGlow.position.set(5.5, -1.2, 1.8); scene.add(meGlow);
+const backGlow = new THREE.PointLight(0xffc27a, 3, 18, 1.6); backGlow.position.set(0, 1, -9); scene.add(backGlow);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
 
 const pointsData = [
     // 0: App Conception (Capot Moteur).
@@ -327,6 +335,15 @@ modalContent.addEventListener('click', (e) => {
 // --- HUB : le garage avec trois objets cliquables (voiture, globe, Tanguy) ---
 const HUB_CAR = { x: 0, z: -1.2, s: 0.72, yaw: 0.55 };
 const HUB_CAM = { x: 0, y: -1.7, z: 12.8 }, HUB_LOOK = { x: 0, y: -2.2, z: 0 };
+// Menu tournant : un seul objet est "en avant" (étiquette + flèches), les flèches font tourner globe → voiture → Tanguy
+const HUB_ORDER = ['globe', 'car', 'me'];
+const HUB_NAME = { globe: 'The Globe', car: 'The Car', me: 'Tanguy' };
+const HUB_X = { globe: -5.6, car: 0, me: 5.5 };
+let hubIdx = 1;
+function hubCamFor(i) {
+    const x = HUB_X[HUB_ORDER[i]];
+    return { cam: { x: HUB_CAM.x + x * 0.28, y: HUB_CAM.y, z: HUB_CAM.z }, look: { x: HUB_LOOK.x + x * 0.5, y: HUB_LOOK.y, z: HUB_LOOK.z } };
+}
 let hubMode = true;
 let hubYaw = HUB_CAR.yaw;
 const hubLabels = Array.from(document.querySelectorAll('.hub-label'));
@@ -364,10 +381,12 @@ function goHub(instant = false) {
     carGroup.visible = true; garage.setVisible(true); showHubObjects(true);
     carPose(true, instant);
     if (instant) {
-        camera.position.set(HUB_CAM.x, HUB_CAM.y, HUB_CAM.z); cameraLookAtTarget.set(HUB_LOOK.x, HUB_LOOK.y, HUB_LOOK.z);
+        const hc = hubCamFor(hubIdx);
+        camera.position.set(hc.cam.x, hc.cam.y, hc.cam.z); cameraLookAtTarget.set(hc.look.x, hc.look.y, hc.look.z);
     } else {
         gsap.killTweensOf(camera.position); gsap.killTweensOf(cameraLookAtTarget);
-        moveCamera(HUB_CAM, HUB_LOOK);
+        const hc = hubCamFor(hubIdx);
+        moveCamera(hc.cam, hc.look);
     }
 }
 // La voiture glisse au centre (les autres objets s'effacent) : on est "dans la voiture"
@@ -400,6 +419,23 @@ function hubGo(which) {
     else if (which === 'me') enterMe();
 }
 hubLabels.forEach((b) => b.addEventListener('click', () => hubGo(b.dataset.hub)));
+const hubPrev = document.getElementById('hub-prev'), hubNext = document.getElementById('hub-next');
+function hubFocus(i) {
+    if (!hubMode) return;
+    hubIdx = (i + HUB_ORDER.length) % HUB_ORDER.length;
+    const hc = hubCamFor(hubIdx);
+    gsap.killTweensOf(camera.position); gsap.killTweensOf(cameraLookAtTarget);
+    moveCamera(hc.cam, hc.look);
+    hubPrev.querySelector('small').textContent = HUB_NAME[HUB_ORDER[(hubIdx + 2) % 3]];
+    hubNext.querySelector('small').textContent = HUB_NAME[HUB_ORDER[(hubIdx + 1) % 3]];
+}
+hubPrev.addEventListener('click', () => hubFocus(hubIdx - 1));
+hubNext.addEventListener('click', () => hubFocus(hubIdx + 1));
+hubPrev.querySelector('small').textContent = HUB_NAME.globe; hubNext.querySelector('small').textContent = HUB_NAME.me;
+window.addEventListener('keydown', (e) => {
+    if (!hubMode || meMode || globe.isActive() || modalContainer.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft') hubFocus(hubIdx - 1); else if (e.key === 'ArrowRight') hubFocus(hubIdx + 1);
+});
 hubBack.addEventListener('click', () => document.querySelector('.cam-btn[data-target="auto"]').click());
 
 // --- ZOOM SUR LE GLOBE (sans quitter le garage) ---
@@ -536,7 +572,7 @@ function showOnScreen(key, index) {
     gsap.to('.panel', { opacity: 0, duration: 0.4 });
     document.querySelectorAll('.panel').forEach(p => p.style.pointerEvents = 'none');
     if (d.link) { shLink.textContent = d.link.label; shLink.href = d.link.href; shLink.classList.remove('hidden'); }
-    else if (d.goto) { shLink.textContent = 'Voir sur le globe →'; shLink.href = '#'; shLink.dataset.goto = d.goto; shLink.classList.remove('hidden'); }
+    else if (d.goto) { shLink.textContent = 'See it on the globe →'; shLink.href = '#'; shLink.dataset.goto = d.goto; shLink.classList.remove('hidden'); }
     else shLink.classList.add('hidden');
     if (!d.goto) delete shLink.dataset.goto;
     screenHud.classList.remove('hidden');
@@ -820,13 +856,14 @@ const tick = () => {
         const showL = hubMode && !meMode && !globe.isActive() && loaderEl().classList.contains('hidden');
         hubLabels.forEach((b) => {
             if (showL) {
-                if (b.dataset.hub === 'car') labelPt.set(carGroup.position.x, -3.95 + 1.5, carGroup.position.z);
+                if (b.dataset.hub === 'car') labelPt.set(carGroup.position.x, -3.95, carGroup.position.z + 5.6);
                 else hub.labelPoint(b.dataset.hub, labelPt);
                 labelPt.project(camera);
                 b.style.transform = `translate(${((labelPt.x * 0.5 + 0.5) * sizes.width).toFixed(0)}px, ${((-labelPt.y * 0.5 + 0.5) * sizes.height).toFixed(0)}px) translate(-50%, -100%)`;
             }
-            b.classList.toggle('on', showL);
+            b.classList.toggle('on', showL && b.dataset.hub === HUB_ORDER[hubIdx]);
         });
+        hubPrev.classList.toggle('on', showL); hubNext.classList.toggle('on', showL);
         hubBack.classList.toggle('on', !hubMode && !meMode);
     }
     globe.update(delta);
@@ -880,7 +917,7 @@ tick();
 // Bouton "Qualité" : Auto → Haute → Basse (recharge la page avec ?q=)
 const qualityBtn = document.getElementById('quality-btn');
 if (qualityBtn) {
-    qualityBtn.textContent = 'Qualité : ' + (quality === 'haute' ? 'Haute' : quality === 'basse' ? 'Basse' : 'Auto');
+    qualityBtn.textContent = 'Quality: ' + (quality === 'haute' ? 'High' : quality === 'basse' ? 'Low' : 'Auto');
     qualityBtn.addEventListener('click', (e) => {
         e.preventDefault();
         const next = quality === 'auto' ? 'haute' : quality === 'haute' ? 'basse' : 'auto';

@@ -165,7 +165,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
     }
     function load() {
         if (loading) return loading;
-        el.name.textContent = 'Chargement de la carte…';
+        el.name.textContent = 'Loading map…';
         loading = ensureWorld().then(() => build());
         return loading;
     }
@@ -233,13 +233,13 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         for (const p of PLACES) {
             const b = document.createElement('button');
             b.className = `gpin gpin-${p.type} ${p.lab === 'l' || p.id === 'austria' ? 'lab-l' : ''}`;
-            if (p.type !== 'city') b.setAttribute('aria-label', `${p.name} : ouvrir les détails`);
+            if (p.type !== 'city') b.setAttribute('aria-label', `${p.name}: open details`);
             b.innerHTML = `<i></i><span>${p.name}</span>`;
             if (p.type !== 'city') b.addEventListener('click', (e) => { e.stopPropagation(); onPlace && onPlace(p); });
             el.labels.appendChild(b);
             pinEls.set(p.id, { el: b, p, v: ll(p.lon, p.lat), shown: false });
         }
-        el.name.textContent = 'Expérience';
+        el.name.textContent = 'Experience';
         if (active) revealArcs();
     }
 
@@ -347,10 +347,10 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
 
     function setFocusUI(id) {
         if (!id) {
-            el.name.textContent = 'Expérience';
-            el.sub.textContent = 'Là où le sport et les études m\'ont mené';
+            el.name.textContent = 'Experience';
+            el.sub.textContent = 'Where the sport and the studies took me';
             el.back.classList.add('hidden');
-            el.hint.textContent = 'Glisser pour tourner · molette pour zoomer · cliquer sur un pays en surbrillance';
+            el.hint.textContent = 'Drag to rotate · scroll to zoom · click a highlighted country';
             return;
         }
         const c = COUNTRIES[id];
@@ -358,7 +358,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         el.sub.textContent = c.note;
         el.back.classList.remove('hidden');
         const n = PLACES.filter((p) => p.country === id).length;
-        el.hint.textContent = n ? 'Cliquer sur une épingle pour voir l\'histoire' : 'Pas encore d\'épingle ici';
+        el.hint.textContent = n ? 'Click a pin to see the story' : 'No pins here yet';
     }
 
     // Carte détaillée posée sur le globe, dans la zone du pays

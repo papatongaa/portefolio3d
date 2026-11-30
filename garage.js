@@ -122,9 +122,12 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         g.textBaseline = 'alphabetic';
         const c = currentScreen;
         if (!c) {
-            g.fillStyle = '#fff'; g.font = font(900, 250); g.fillText('CARZERO', 760, 560);
-            g.fillStyle = GREEN_LIGHT; g.font = font(600, 56); g.fillText('L O G I S T I Q U E   S P O R T   A U T O', 770, 700);
-            if (iconImg) g.drawImage(iconImg, 130, 190, 560, 560);
+            g.fillStyle = '#fff'; g.font = font(900, 190); g.fillText('TANGUY PAVAT', 130, 500);
+            g.fillStyle = GREEN_LIGHT; g.font = font(600, 62); g.fillText('M O T O R S P O R T   M A N A G E M E N T', 136, 620);
+            g.fillStyle = '#cdeedd'; g.font = font(500, 52); g.fillText('Portfolio  ·  Logistics, planning & apps for racing teams', 136, 730);
+            g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(136, 800, 760, 110);
+            if (iconImg) g.drawImage(iconImg, 156, 812, 86, 86);
+            g.fillStyle = '#fff'; g.font = font(700, 44); g.fillText('Founder of CarZero', 270, 868);
         } else {
             const imgs = (c.images || []).map(u => shots.get(u)).filter(Boolean);
             const X = 120, W = imgs.length ? 1250 : w - 240;
@@ -229,24 +232,6 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     const envMap = pmrem.fromScene(envScene, 0.035).texture;
     envScene.remove(group);
     pmrem.dispose();
-
-    // ---------- tableaux au mur du fond : planning et chronométrage ----------
-    function board(w3, h3, title, rows, x) {
-        const t = canvasTex(1024, 512, (g, w, h) => {
-            g.fillStyle = '#0a1511'; g.fillRect(0, 0, w, h);
-            g.fillStyle = GREEN; g.fillRect(0, 0, w, 92);
-            g.fillStyle = '#fff'; g.font = '800 54px "Segoe UI", Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText(title, 36, 48);
-            g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 2;
-            for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(36 + i * 119, 110); g.lineTo(36 + i * 119, h - 24); g.stroke(); }
-            rows.forEach(([a, l, c], i) => { const y = 130 + i * 68; g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(36, y, w - 72, 50); g.fillStyle = c; g.fillRect(36 + a * 119, y + 8, l * 119, 34); });
-        });
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(w3, h3), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
-        m.position.set(x, 4.3, -HALF + 0.06); group.add(m);
-        const fr = new THREE.Mesh(new THREE.BoxGeometry(w3 + 0.2, h3 + 0.2, 0.06), dark); fr.position.set(x, 4.3, -HALF + 0.03); group.add(fr);
-    }
-    const G1 = '#43B97F', G2 = '#2f8f63', WH = '#e8f5ee';
-    board(6.2, 3.1, 'PLANNING', [[0, 2, G1], [1.5, 3, WH], [3, 2.5, G2], [0.5, 1.5, G2], [4.5, 3, G1]], -12.2);
-    board(6.2, 3.1, 'LOGISTIQUE', [[0.5, 3, G2], [2, 2, WH], [1, 3.5, G1], [4, 2.5, G2], [3, 3, WH]], 9.8);
 
     // ---------- fenêtres : cadres, vitres, taches de soleil ----------
     const frameMat = new THREE.MeshStandardMaterial({ color: '#10181a', metalness: 0.7, roughness: 0.4 });
