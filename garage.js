@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { createOutside, createMechanics } from './garage-life.js';
+import { createOutside } from './garage-life.js';
 
-// Garage 3D aux couleurs de l'écurie CarZero.
+// Salle de contrôle / QG 3D aux couleurs CarZero (ex-garage).
 // Le sol du garage est à y = 0 dans ce groupe : on le pose ensuite sous les roues avec setFloorY().
 const GREEN = '#0F5C3A', GREEN_LIGHT = '#43B97F', DARK = '#0C1512';
 const HALF = 16, HEIGHT = 9;
@@ -16,7 +16,7 @@ function canvasTex(w, h, draw, repeat) {
     return t;
 }
 
-export function createGarage({ renderer, reflections = true, iconUrl = 'assets/carzero-icon.png' }) {
+export function createGarage({ renderer, reflections = true, iconUrl = 'assets/carzero-icon.png', texScale = 1 }) {
     const group = new THREE.Group();
     group.name = 'garage';
 
@@ -32,10 +32,6 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         const bw = 5.6 * u, bl = 11.6 * u, cx = w / 2, cy = h / 2;
         g.strokeStyle = '#2f8f63'; g.lineWidth = 7; g.strokeRect(cx - bw / 2, cy - bl / 2, bw, bl);
         g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3; g.strokeRect(cx - bw / 2 - 16, cy - bl / 2 - 16, bw + 32, bl + 32);
-        // couloir de circulation des mécanos (lignes jaunes en pointillés)
-        g.strokeStyle = 'rgba(255,205,60,0.5)'; g.lineWidth = 5; g.setLineDash([46, 34]);
-        for (const [x0, z0, x1, z1] of [[-13.6, -13.4, 13.6, 8.8], [-11.2, -11, 11.2, 6.2]]) g.strokeRect((x0 + HALF) * u, (z0 + HALF) * u, (x1 - x0) * u, (z1 - z0) * u);
-        g.setLineDash([]);
         // repères aux 4 coins
         g.fillStyle = '#2f8f63';
         for (const sx of [-1, 1]) for (const sy of [-1, 1]) g.fillRect(cx + sx * bw / 2 - 30, cy + sy * bl / 2 - 30, 60, 60);
@@ -104,7 +100,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     let iconImg = null, currentScreen = null;
     const shots = new Map();   // captures d'écran de l'app (url -> image ou null si absente)
     function loadShots(list) { for (const u of list || []) if (!shots.has(u)) { shots.set(u, null); const im = new Image(); im.onload = () => { shots.set(u, im); drawSign(); }; im.src = u; } }
-    const signTex = canvasTex(2048, 1024, () => {});
+    const signTex = canvasTex(2048 * texScale, 1024 * texScale, () => {});
     signTex.encoding = THREE.LinearEncoding;
     const font = (w, px) => `${w} ${px}px "Segoe UI", Roboto, Arial, sans-serif`;
     function wrap(g, text, x, y, maxW, lh, maxLines) {
@@ -119,6 +115,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     }
     function drawSign() {
         const g = signTex.image.getContext('2d'), w = 2048, h = 1024;
+        g.setTransform(texScale, 0, 0, texScale, 0, 0);   // on dessine toujours en 2048x1024 : la texture est juste plus fine
         const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, GREEN); gr.addColorStop(1, '#0a3d27');
         g.fillStyle = gr; g.fillRect(0, 0, w, h);
         g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 8; g.strokeRect(40, 40, w - 80, h - 80);
@@ -126,7 +123,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         const c = currentScreen;
         if (!c) {
             g.fillStyle = '#fff'; g.font = font(900, 250); g.fillText('CARZERO', 760, 560);
-            g.fillStyle = GREEN_LIGHT; g.font = font(600, 56); g.fillText('M O T O R S P O R T   L O G I S T I C S', 770, 700);
+            g.fillStyle = GREEN_LIGHT; g.font = font(600, 56); g.fillText('L O G I S T I Q U E   S P O R T   A U T O', 770, 700);
             if (iconImg) g.drawImage(iconImg, 130, 190, 560, 560);
         } else {
             const imgs = (c.images || []).map(u => shots.get(u)).filter(Boolean);
@@ -176,41 +173,45 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     const door = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.4), new THREE.MeshStandardMaterial({ map: doorTex, roughness: 0.6, metalness: 0.4 }));
     door.position.set(0, 3.3, HALF - 0.05); door.rotation.y = Math.PI; group.add(door);
 
-    // ---------- armoires à outils (murs de gauche et de droite) ----------
-    const cabTex = canvasTex(256, 512, (g, w, h) => {
-        g.fillStyle = '#1d2b25'; g.fillRect(0, 0, w, h);
-        for (let i = 0; i < 6; i++) {
-            const y = 20 + i * 80; g.fillStyle = '#25362f'; g.fillRect(14, y, w - 28, 68);
-            g.fillStyle = GREEN_LIGHT; g.fillRect(w / 2 - 38, y + 28, 76, 8);
-        }
+    // ---------- QG : consoles d'écrans le long des murs, flight cases (le fret) ----------
+    const metal = new THREE.MeshStandardMaterial({ color: '#8a9690', metalness: 0.8, roughness: 0.35 });
+    const dark = new THREE.MeshStandardMaterial({ color: '#16211c', roughness: 0.7 });
+    const deskTop = new THREE.MeshStandardMaterial({ color: '#1d2b25', roughness: 0.45, metalness: 0.3 });
+    const monTex = canvasTex(512, 256, (g, w, h) => {
+        g.fillStyle = '#06130e'; g.fillRect(0, 0, w, h);
+        g.strokeStyle = 'rgba(67,185,127,0.25)'; g.lineWidth = 2;
+        for (let y = 40; y < h; y += 36) { g.beginPath(); g.moveTo(24, y); g.lineTo(w - 24, y); g.stroke(); }
+        const bars = [[30, 60, 150], [120, 98, 220], [90, 134, 300], [200, 170, 180], [60, 206, 260]];
+        for (const [x, y, l] of bars) { g.fillStyle = '#43B97F'; g.fillRect(x, y - 12, l, 16); }
+        g.fillStyle = '#7dffc4'; g.fillRect(24, 14, 120, 8);
     });
-    const cabSide = new THREE.MeshStandardMaterial({ color: '#16211c', roughness: 0.7 });
-    const cabFront = new THREE.MeshStandardMaterial({ map: cabTex, roughness: 0.55, metalness: 0.3 });
-    const cabGeo = new THREE.BoxGeometry(0.9, 2.3, 1.6);
-    for (const side of [-1, 1]) {
-        for (let i = 0; i < 6; i++) {
-            const z = -11 + i * 4.4;
-            const cab = new THREE.Mesh(cabGeo, side < 0 ? [cabFront, cabSide, cabSide, cabSide, cabSide, cabSide] : [cabSide, cabFront, cabSide, cabSide, cabSide, cabSide]);
-            cab.position.set(side * (HALF - 0.5), 1.15, z); group.add(cab);
-            const top = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 1.7), new THREE.MeshStandardMaterial({ color: '#8a9690', metalness: 0.8, roughness: 0.35 }));
-            top.position.set(side * (HALF - 0.5), 2.33, z); group.add(top);
+    const monMat = new THREE.MeshBasicMaterial({ map: monTex, toneMapped: false });
+    function console3(x, z, face) {            // face = 1 : regarde vers +x ; -1 : vers -x
+        const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = face > 0 ? Math.PI / 2 : -Math.PI / 2; group.add(c);
+        const top = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 1.1), deskTop); top.position.y = 0.95; c.add(top);
+        for (const sx of [-1.5, 1.5]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.95, 1.0), dark); l.position.set(sx, 0.475, 0); c.add(l); }
+        for (const sx of [-0.8, 0.8]) {
+            const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.65), monMat); mon.position.set(sx, 1.55, -0.2); mon.rotation.x = -0.12; c.add(mon);
+            const bz = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.71, 0.05), dark); bz.position.set(sx, 1.55, -0.23); bz.rotation.x = -0.12; c.add(bz);
+            const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 0.06), metal); st.position.set(sx, 1.15, -0.22); c.add(st);
         }
     }
-
-    // ---------- piles de pneus (instanciées : un seul dessin) ----------
-    const tyreGeo = new THREE.TorusGeometry(0.42, 0.2, 14, 28);
-    const stacks = [];
-    for (const x of [-14, -12.6, -11.2, 13, 14.4]) stacks.push([x, -HALF + 1.2]);
-    for (const x of [-14.2, 14.2]) for (const z of [13, 11.6]) stacks.push([x, z]);
-    const tyres = new THREE.InstancedMesh(tyreGeo, new THREE.MeshStandardMaterial({ color: '#0b0b0b', roughness: 0.9 }), stacks.length * 5);
-    const rims = new THREE.InstancedMesh(new THREE.TorusGeometry(0.4, 0.025, 6, 28), new THREE.MeshBasicMaterial({ color: '#d9e4dd' }), stacks.length * 5);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0));
-    let n = 0;
-    for (const [x, z] of stacks) for (let k = 0; k < 5; k++) {
-        m4.compose(new THREE.Vector3(x, 0.2 + k * 0.4, z), q, new THREE.Vector3(1, 1, 1)); tyres.setMatrixAt(n, m4);
-        m4.compose(new THREE.Vector3(x, 0.2 + k * 0.4 + 0.2, z), q, new THREE.Vector3(1, 1, 1)); rims.setMatrixAt(n, m4); n++;
+    for (const z of [-4.25, 4.25, -13.2, 13.2]) { console3(-HALF + 0.8, z, 1); console3(HALF - 0.8, z, -1); }
+    // flight cases empilés (fret des courses)
+    const caseTex = canvasTex(256, 192, (g, w, h) => {
+        g.fillStyle = '#20302a'; g.fillRect(0, 0, w, h);
+        g.strokeStyle = '#8a9690'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
+        g.fillStyle = GREEN_LIGHT; g.fillRect(w / 2 - 22, h / 2 - 5, 44, 10);
+        g.fillStyle = '#8a9690'; for (const x of [28, w - 28]) g.fillRect(x - 10, h / 2 - 10, 20, 20);
+    });
+    const caseFront = new THREE.MeshStandardMaterial({ map: caseTex, roughness: 0.55, metalness: 0.35 });
+    const caseSide = new THREE.MeshStandardMaterial({ color: '#16211c', roughness: 0.6, metalness: 0.3 });
+    const caseMats = Array(6).fill(caseSide); caseMats[4] = caseFront; caseMats[5] = caseFront;
+    const casePlan = [[-14, -HALF + 1.2, 3], [-12.4, -HALF + 1.2, 2], [-10.8, -HALF + 1.2, 1], [13, -HALF + 1.2, 2], [14.4, -HALF + 1.2, 3], [-14.2, 13, 2], [-14.2, 11.6, 1], [14.2, 13, 1], [14.2, 11.6, 3]];
+    for (const [x, z, n] of casePlan) for (let k = 0; k < n; k++) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.7, 0.9), caseMats);
+        b.position.set(x + (k % 2) * 0.04, 0.37 + k * 0.7, z); b.rotation.y = (x + z + k) * 0.05; group.add(b);
     }
-    group.add(tyres, rims);
 
     // ---------- tache de lumière sous la voiture ----------
     const poolTex = canvasTex(256, 256, (g, w, h) => {
@@ -229,34 +230,23 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     envScene.remove(group);
     pmrem.dispose();
 
-    // ---------- déco : banderoles, établi, chariots ----------
-    const banTex = canvasTex(256, 768, (g, w, h) => {
-        const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, GREEN); gr.addColorStop(1, '#0a3d27'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-        g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28);
-        g.fillStyle = '#fff'; g.font = '900 52px "Segoe UI", Arial, sans-serif'; g.save(); g.translate(w / 2 + 18, h - 70); g.rotate(-Math.PI / 2); g.fillText('CARZERO', 0, 0); g.restore();
-        g.fillStyle = GREEN_LIGHT; g.fillRect(40, 70, 40, 40); g.fillRect(100, 70, 40, 40); g.fillRect(160, 70, 40, 40);
-    });
-    for (const x of [-9, -6.3, 6.3, 9]) {
-        const b = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 4.5), new THREE.MeshStandardMaterial({ map: banTex, roughness: 0.8 }));
-        b.position.set(x, 5.7, HALF - 0.08); b.rotation.y = Math.PI; group.add(b);
+    // ---------- tableaux au mur du fond : planning et chronométrage ----------
+    function board(w3, h3, title, rows, x) {
+        const t = canvasTex(1024, 512, (g, w, h) => {
+            g.fillStyle = '#0a1511'; g.fillRect(0, 0, w, h);
+            g.fillStyle = GREEN; g.fillRect(0, 0, w, 92);
+            g.fillStyle = '#fff'; g.font = '800 54px "Segoe UI", Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText(title, 36, 48);
+            g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 2;
+            for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(36 + i * 119, 110); g.lineTo(36 + i * 119, h - 24); g.stroke(); }
+            rows.forEach(([a, l, c], i) => { const y = 130 + i * 68; g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(36, y, w - 72, 50); g.fillStyle = c; g.fillRect(36 + a * 119, y + 8, l * 119, 34); });
+        });
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w3, h3), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+        m.position.set(x, 4.3, -HALF + 0.06); group.add(m);
+        const fr = new THREE.Mesh(new THREE.BoxGeometry(w3 + 0.2, h3 + 0.2, 0.06), dark); fr.position.set(x, 4.3, -HALF + 0.03); group.add(fr);
     }
-    // établi + panneau à outils au fond à gauche
-    const pegTex = canvasTex(512, 256, (g, w, h) => {
-        g.fillStyle = '#1b2a24'; g.fillRect(0, 0, w, h);
-        g.fillStyle = 'rgba(255,255,255,0.1)'; for (let x = 12; x < w; x += 24) for (let y = 12; y < h; y += 24) g.fillRect(x, y, 3, 3);
-        const tools = [[40, '#c0392b', 90], [100, '#d9e4dd', 120], [160, GREEN_LIGHT, 80], [220, '#d9e4dd', 130], [280, '#e0a030', 100], [340, '#d9e4dd', 110], [400, '#c0392b', 90], [460, '#d9e4dd', 120]];
-        for (const [x, c, l] of tools) { g.fillStyle = c; g.fillRect(x, 40, 16, l); g.fillRect(x - 6, 40, 28, 18); }
-    });
-    const bench = new THREE.Group(); bench.position.set(9.6, 0, -HALF + 0.9);
-    const steel = new THREE.MeshStandardMaterial({ color: '#8a9690', metalness: 0.8, roughness: 0.35 }), dk = new THREE.MeshStandardMaterial({ color: '#16211c', roughness: 0.7 });
-    const benchTop = new THREE.Mesh(new THREE.BoxGeometry(5, 0.12, 1.3), steel); benchTop.position.y = 1.15; bench.add(benchTop);
-    for (const sx of [-2.3, 2.3]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 1.1), dk); l.position.set(sx, 0.55, 0); bench.add(l); }
-    const drawers = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 1.15), new THREE.MeshStandardMaterial({ map: cabTex, roughness: 0.55, metalness: 0.3 })); drawers.position.set(1.4, 0.55, 0.05); bench.add(drawers);
-    const peg = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.5), new THREE.MeshStandardMaterial({ map: pegTex, roughness: 0.8 })); peg.position.set(0, 2.9, -0.62); bench.add(peg);
-    group.add(bench);
-    // chariots à outils
-    const trolleyGeo = new THREE.BoxGeometry(1.5, 1.3, 0.9), trolleyMat = new THREE.MeshStandardMaterial({ color: '#c0392b', roughness: 0.5, metalness: 0.4 });
-    for (const [x, z, r] of [[-13.2, 9.4, 0.3], [13.0, -9.2, -0.4]]) { const t = new THREE.Mesh(trolleyGeo, trolleyMat); t.position.set(x, 0.75, z); t.rotation.y = r; group.add(t); const lid = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.06, 0.95), steel); lid.position.set(x, 1.43, z); lid.rotation.y = r; group.add(lid); }
+    const G1 = '#43B97F', G2 = '#2f8f63', WH = '#e8f5ee';
+    board(6.2, 3.1, 'PLANNING', [[0, 2, G1], [1.5, 3, WH], [3, 2.5, G2], [0.5, 1.5, G2], [4.5, 3, G1]], -12.2);
+    board(6.2, 3.1, 'LOGISTIQUE', [[0.5, 3, G2], [2, 2, WH], [1, 3.5, G1], [4, 2.5, G2], [3, 3, WH]], 9.8);
 
     // ---------- fenêtres : cadres, vitres, taches de soleil ----------
     const frameMat = new THREE.MeshStandardMaterial({ color: '#10181a', metalness: 0.7, roughness: 0.4 });
@@ -274,22 +264,19 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         sun.rotation.x = -Math.PI / 2; sun.position.set(-side * 5, 0.015, 0); sun.renderOrder = 2; f.add(sun);
     }
 
-    // ---------- dehors vivant : piste + voitures de course, et mécanos ----------
+    // ---------- dehors vivant : la piste vue depuis la salle de contrôle ----------
     const OUT_Y = 2.4;
     const outA = createOutside({ HALF, withSky: true });
     const outB = createOutside({ HALF, withSky: false }); outB.group.rotation.y = Math.PI;
     outA.group.position.y = outB.group.position.y = OUT_Y;   // la piste est à hauteur des fenêtres : on voit les voitures depuis le sol du garage
     group.add(outA.group, outB.group);
-    const stackX = [-14, -12.6, -11.2, 13, 14.4];
-    const mechs = createMechanics({ HALF, carAt: { x: 0, z: -1.2 }, tyreStacks: stackX, cabinetZ: [-11, -6.6, -2.2, 2.2, 6.6, 11] });
-    group.add(mechs.group);
-    function update(dt) { if (!group.visible) return; outA.update(dt); outB.update(dt); mechs.update(dt); }
+    function update(dt) { if (!group.visible) return; outA.update(dt); outB.update(dt); }
 
     // ---------- miroir au sol (ordinateur seulement : il redessine la scène une 2e fois) ----------
     let mirror = null;
     if (reflections) {
         mirror = new Reflector(new THREE.PlaneGeometry(HALF * 2, HALF * 2), {
-            color: 0x2c3431, textureWidth: Math.floor(window.innerWidth * 0.5), textureHeight: Math.floor(window.innerHeight * 0.5), clipBias: 0.003
+            color: 0x2c3431, textureWidth: Math.floor(window.innerWidth * renderer.getPixelRatio() * 0.6), textureHeight: Math.floor(window.innerHeight * renderer.getPixelRatio() * 0.6), clipBias: 0.003
         });
         mirror.rotation.x = -Math.PI / 2; mirror.position.y = 0.001;
         group.add(mirror);
@@ -306,7 +293,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 3;
 
     return {
-        group, envMap, shadow, update, debug: { outA, outB, mechs }, setScreen, setScreenPose, screenCenter: new THREE.Vector3(SIGN_X, SIGN_Y + 1.2, -HALF),
+        group, envMap, shadow, update, debug: { outA, outB }, setScreen, setScreenPose, screenCenter: new THREE.Vector3(SIGN_X, SIGN_Y + 1.2, -HALF),
         setFloorY(y) { group.position.y = y; },
         setVisible(v) { group.visible = v; }
     };

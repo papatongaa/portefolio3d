@@ -410,3 +410,4 @@ body.garage3d:not(.globe-mode) .garage-bg { opacity: 0; }
 #me-panel .m-stats { margin: 18px 0 4px; }
 #me-panel .m-link { margin-top: 20px; }
 body.garage3d.globe-mode .garage-bg { opacity: 0; }
+.q-btn { opacity: 0.55; font-size: 0.7rem; }

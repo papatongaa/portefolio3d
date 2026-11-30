@@ -89,40 +89,40 @@ function trackMap(c, cx, cy, sc, t, marks) {
 
 // ---------- ÉCRAN GAUCHE : le pilote ----------
 function drawLeft(c, t, intro) {
-    header(c, 'DRIVER // DATA', t, intro);
+    header(c, 'PILOTE // DONNÉES', t, intro);
     const a = (d) => { c.globalAlpha = ease(intro * 2 - d); };
     // identité
-    a(0.1); text(c, 'TANGUY PAVAT', 28, 100, '#fff', 40, 'bold'); text(c, 'MOTORSPORT MANAGEMENT  ·  MASTER 2, UNIVERSITY OF LILLE', 28, 126, CY, 17, 'bold');
+    a(0.1); text(c, 'TANGUY PAVAT', 28, 100, '#fff', 40, 'bold'); text(c, 'MANAGEMENT DU SPORT AUTO  ·  MASTER 2, UNIVERSITÉ DE LILLE', 28, 126, CY, 17, 'bold');
     // jauge pays
-    a(0.2); panel(c, 24, 146, 250, 232, 'COUNTRIES');
-    ring(c, 149, 258, 66, 0.77 * ease(intro * 1.5 - 0.3), CY, 'VISITED', '23', null, t);
+    a(0.2); panel(c, 24, 146, 250, 232, 'PAYS');
+    ring(c, 149, 258, 66, 0.77 * ease(intro * 1.5 - 0.3), CY, 'VISITÉS', '23', null, t);
     // langues
-    a(0.35); panel(c, 290, 146, 356, 232, 'LANGUAGES');
-    [['FRENCH', 1, 'NATIVE'], ['ENGLISH', 0.85, 'FLUENT'], ['GERMAN', 0.55, 'CONVERSATIONAL'], ['LITHUANIAN', 0.25, 'BASIC']].forEach(([n, v, l], i) => {
+    a(0.35); panel(c, 290, 146, 356, 232, 'LANGUES');
+    [['FRANÇAIS', 1, 'LANGUE MATERNELLE'], ['ANGLAIS', 0.85, 'COURANT'], ['ALLEMAND', 0.55, 'CONVERSATIONNEL'], ['LITUANIEN', 0.25, 'NOTIONS']].forEach(([n, v, l], i) => {
         const y = 188 + i * 46;
         text(c, n, 306, y, TXT, 20, 'bold'); text(c, l, 630, y, DIM, 15, '', 'right');
         segBar(c, 306, y + 10, 324, v, i === 0 ? GR : CY, intro, 0.4 + i * 0.1);
     });
     // circuit = parcours
-    a(0.5); panel(c, 662, 146, 338, 232, 'CAREER LAP');
-    trackMap(c, 832, 268, 78, t, [[0.02, '2019', GR, -14, -12], [0.25, '2023', CY, 14, 6], [0.5, '2026', CY, 12, 22], [0.78, 'NEXT', AM, -14, 6]]);
+    a(0.5); panel(c, 662, 146, 338, 232, 'TOUR DE PISTE');
+    trackMap(c, 832, 268, 78, t, [[0.02, '2019', GR, -14, -12], [0.25, '2023', CY, 14, 6], [0.5, '2026', CY, 12, 22], [0.78, 'SUITE', AM, -14, 6]]);
     // bas : objectif
     a(0.7); panel(c, 24, 392, 976, 62, null);
-    text(c, 'NEXT STEP', 42, 421, DIM, 15, 'bold'); text(c, 'END-OF-STUDIES INTERNSHIP', 42, 444, '#fff', 20, 'bold');
-    text(c, 'FROM FEBRUARY 2027  ·  6 MONTHS', 330, 444, AM, 18, 'bold');
-    text(c, 'LONG-TERM TARGET', 700, 421, DIM, 15, 'bold'); text(c, 'TEAM PRINCIPAL', 700, 444, CY, 20, 'bold');
+    text(c, 'PROCHAINE ÉTAPE', 42, 421, DIM, 15, 'bold'); text(c, 'STAGE DE FIN D\'ÉTUDES', 42, 444, '#fff', 20, 'bold');
+    text(c, 'DÈS FÉVRIER 2027  ·  6 MOIS', 330, 444, AM, 18, 'bold');
+    text(c, 'OBJECTIF LONG TERME', 700, 421, DIM, 15, 'bold'); text(c, 'TEAM PRINCIPAL', 700, 444, CY, 20, 'bold');
     c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(870, 432, 112, 8);
     c.fillStyle = CY; c.fillRect(870, 432, 112 * (0.35 + 0.05 * Math.sin(t)), 8);
     c.globalAlpha = 1;
 }
 
 // ---------- ÉCRAN DROIT : compétences + contact ----------
-const SKILLS = [['LOGISTICS & PLANNING', 0.9, 1.3], ['PROCESS AUTOMATION', 0.85, 2.7], ['APP DEVELOPMENT', 0.75, 4.1], ['TEAM COORDINATION', 0.8, 5.3], ['DATA & REPORTING', 0.7, 6.9]];
+const SKILLS = [['LOGISTIQUE & PLANNING', 0.9, 1.3], ['AUTOMATISATION', 0.85, 2.7], ['DÉVELOPPEMENT APP', 0.75, 4.1], ['COORDINATION D\'ÉQUIPE', 0.8, 5.3], ['DONNÉES & REPORTING', 0.7, 6.9]];
 const TOOLS = ['FLUTTER', 'SUPABASE', 'APPS SCRIPT', 'GLIDE', 'EXCEL', 'TRELLO', 'XERO'];
 function drawRight(c, t, intro) {
-    header(c, 'CAREER // TELEMETRY', t, intro);
+    header(c, 'PARCOURS // TÉLÉMÉTRIE', t, intro);
     const a = (d) => { c.globalAlpha = ease(intro * 2 - d); };
-    a(0.15); panel(c, 24, 72, 622, 318, 'SKILLS · LIVE TRACES');
+    a(0.15); panel(c, 24, 72, 622, 318, 'COMPÉTENCES · COURBES EN DIRECT');
     SKILLS.forEach(([n, v, seed], i) => {
         const y = 118 + i * 54, x0 = 250, w = 330, h = 40, k = ease(intro * 1.5 - 0.2 - i * 0.08);
         text(c, n, 42, y + 24, TXT, 17, 'bold');
@@ -140,18 +140,18 @@ function drawRight(c, t, intro) {
         text(c, String(Math.round(v * 100 * k)), 612, y + 27, '#fff', 24, 'bold', 'right');
     });
     // contact : "radio des stands"
-    a(0.45); panel(c, 662, 72, 338, 318, 'PIT RADIO · CONTACT');
+    a(0.45); panel(c, 662, 72, 338, 318, 'RADIO DES STANDS · CONTACT');
     // ondes radio animées
     for (let i = 0; i < 3; i++) { const r = 14 + ((t * 18 + i * 12) % 36); c.strokeStyle = `rgba(0,210,255,${0.5 - r / 100})`; c.lineWidth = 2; c.beginPath(); c.arc(960, 102, r, 0, 7); c.stroke(); }
     c.fillStyle = CY; c.beginPath(); c.arc(960, 102, 6, 0, 7); c.fill();
-    text(c, 'EMAIL', 680, 126, DIM, 14, 'bold'); text(c, 'tanguypavat8@gmail.com', 680, 150, '#fff', 21, 'bold');
-    text(c, 'PHONE', 680, 178, DIM, 14, 'bold'); text(c, '+33 6 28 37 39 78', 680, 203, '#fff', 22, 'bold');
+    text(c, 'E-MAIL', 680, 126, DIM, 14, 'bold'); text(c, 'tanguypavat8@gmail.com', 680, 150, '#fff', 21, 'bold');
+    text(c, 'TÉLÉPHONE', 680, 178, DIM, 14, 'bold'); text(c, '+33 6 28 37 39 78', 680, 203, '#fff', 22, 'bold');
     text(c, 'LINKEDIN', 680, 231, DIM, 14, 'bold'); text(c, 'linkedin.com/in/tanguy-pavat', 680, 255, '#fff', 20, 'bold');
-    text(c, 'BASED IN', 680, 283, DIM, 14, 'bold'); text(c, 'Lille & Romans-sur-Isère, France', 680, 307, '#fff', 19, 'bold');
-    text(c, 'AVAILABLE', 680, 336, DIM, 14, 'bold'); text(c, 'From February 2027 · 6 months', 680, 360, AM, 19, 'bold');
+    text(c, 'BASÉ À', 680, 283, DIM, 14, 'bold'); text(c, 'Lille & Romans-sur-Isère', 680, 307, '#fff', 19, 'bold');
+    text(c, 'DISPONIBLE', 680, 336, DIM, 14, 'bold'); text(c, 'Dès février 2027 · 6 mois', 680, 360, AM, 19, 'bold');
     // outils : bande défilante
     a(0.7); panel(c, 24, 400, 976, 54, null);
-    text(c, 'TOOLS', 42, 434, DIM, 16, 'bold');
+    text(c, 'OUTILS', 42, 434, DIM, 16, 'bold');
     c.save(); c.beginPath(); c.rect(120, 404, 872, 46); c.clip();
     const seg = TOOLS.join('   ·   ') + '   ·   ';
     font(c, 22, 'bold'); const sw = c.measureText(seg).width, off = (t * 60) % sw;
@@ -193,8 +193,8 @@ class CockpitScreen {
     }
 }
 
-const LEFT = { title: 'DRIVER // DATA', draw: drawLeft };
-const RIGHT = { title: 'CAREER // TELEMETRY', draw: drawRight };
+const LEFT = { title: 'PILOTE // DONNÉES', draw: drawLeft };
+const RIGHT = { title: 'PARCOURS // TÉLÉMÉTRIE', draw: drawRight };
 
 export function createCockpitScreens({ maxAnisotropy = 8 } = {}) {
     const group = new THREE.Group();

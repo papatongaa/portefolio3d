@@ -32,7 +32,11 @@ scene.add(camera);
 
 const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
 renderer.setSize(sizes.width, sizes.height);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// Qualité : "auto" mesure la fluidité au début et baisse la finesse si l'ordinateur peine. Choix manuel : ?q=haute ou ?q=basse
+const qParam = new URLSearchParams(location.search).get('q');
+let quality = (qParam === 'haute' || qParam === 'basse') ? qParam : 'auto';
+const ratioFor = (q) => q === 'basse' ? 1 : Math.min(window.devicePixelRatio || 1, q === 'haute' ? 3 : 2.5);
+renderer.setPixelRatio(ratioFor(quality));
 
 // --- GLOBE (onglet Experience) ---
 const globe = createGlobe({
@@ -49,7 +53,7 @@ const rig = new THREE.Group();
 scene.add(rig);
 
 // --- GARAGE 3D (remplace l'ancienne image floue) ---
-const garage = createGarage({ renderer, reflections: window.innerWidth > 900 && !location.search.includes('noreflect') });
+const garage = createGarage({ renderer, reflections: window.innerWidth > 900 && !location.search.includes('noreflect'), texScale: (window.innerWidth > 900 && quality !== 'basse' && renderer.capabilities.maxTextureSize >= 4096) ? 2 : 1 });
 rig.add(garage.group);
 scene.environment = garage.envMap;          // les reflets de la voiture viennent du garage
 garage.setFloorY(-3.95);
@@ -426,7 +430,7 @@ function leaveGlobe() {
 }
 // --- NAVIGATION (menu du haut) ---
 
-document.querySelectorAll('.cam-btn').forEach(btn => {
+document.querySelectorAll('.cam-btn:not(.q-btn)').forEach(btn => {
     btn.addEventListener('click', (e) => {
         e.preventDefault();
         const target = e.currentTarget.getAttribute('data-target');
@@ -532,7 +536,7 @@ function showOnScreen(key, index) {
     gsap.to('.panel', { opacity: 0, duration: 0.4 });
     document.querySelectorAll('.panel').forEach(p => p.style.pointerEvents = 'none');
     if (d.link) { shLink.textContent = d.link.label; shLink.href = d.link.href; shLink.classList.remove('hidden'); }
-    else if (d.goto) { shLink.textContent = 'See it on the globe →'; shLink.href = '#'; shLink.dataset.goto = d.goto; shLink.classList.remove('hidden'); }
+    else if (d.goto) { shLink.textContent = 'Voir sur le globe →'; shLink.href = '#'; shLink.dataset.goto = d.goto; shLink.classList.remove('hidden'); }
     else shLink.classList.add('hidden');
     if (!d.goto) delete shLink.dataset.goto;
     screenHud.classList.remove('hidden');
@@ -859,7 +863,29 @@ const tick = () => {
         }
     }
     renderer.render(scene, camera);
+    // qualité auto : si l'ordinateur est lent (moins de 28 images/s pendant 4 s), on baisse la finesse
+    if (quality === 'auto' && !qDone && clock.elapsedTime > 6) {
+        qFrames++; qTime += delta;
+        if (qTime > 4) {
+            qDone = true;
+            if (qFrames / qTime < 28 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); renderer.setSize(sizes.width, sizes.height); }
+        }
+    }
     requestAnimationFrame(tick);
 };
+let qFrames = 0, qTime = 0, qDone = false;
 
 tick();
+
+// Bouton "Qualité" : Auto → Haute → Basse (recharge la page avec ?q=)
+const qualityBtn = document.getElementById('quality-btn');
+if (qualityBtn) {
+    qualityBtn.textContent = 'Qualité : ' + (quality === 'haute' ? 'Haute' : quality === 'basse' ? 'Basse' : 'Auto');
+    qualityBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const next = quality === 'auto' ? 'haute' : quality === 'haute' ? 'basse' : 'auto';
+        const u = new URL(location.href);
+        if (next === 'auto') u.searchParams.delete('q'); else u.searchParams.set('q', next);
+        location.href = u.toString();
+    });
+}
