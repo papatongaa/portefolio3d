@@ -411,3 +411,7 @@ body.garage3d:not(.globe-mode) .garage-bg { opacity: 0; }
 #me-panel .m-link { margin-top: 20px; }
 body.garage3d.globe-mode .garage-bg { opacity: 0; }
 .q-btn { opacity: 0.55; font-size: 0.7rem; }
+#modal-content .m-sec { margin: 22px 0 8px; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(0,210,255,0.85); }
+#modal-content .m-video { display: block; width: 100%; max-width: 280px; border-radius: 12px; border: 1px solid rgba(0,210,255,0.25); margin: 0 auto; }
+#modal-content .m-phones { grid-template-columns: 1fr 1fr; }
+#modal-content .m-note { font-size: 0.75rem; opacity: 0.6; margin-top: 8px; }

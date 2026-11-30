@@ -82,8 +82,8 @@ export const PLACES = [
     {
         id: 'paulricard', country: '250', type: 'gp', from: 'lille',
         name: 'Paul Ricard', lat: 43.2506, lon: 5.7919,
-        eyebrow: 'SPORT AUTO · FRANCE', title: 'Circuit Paul Ricard', hook: 'Le Castellet · 2022 et 2023',
-        text: '', photos: []
+        eyebrow: 'COMMISSAIRE TECHNIQUE · FRANCE', title: 'Circuit Paul Ricard', hook: 'Le Castellet · Ultimate Cup Series 2022 · GT World Challenge 2023',
+        text: 'Commissaire technique sur deux événements au Castellet : l\'Ultimate Cup Series en 2022, puis le GT World Challenge en 2023.', photos: []
     },
     {
         id: 'lemans', country: '250', type: 'gp', from: 'lille',

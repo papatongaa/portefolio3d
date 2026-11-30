@@ -44,6 +44,11 @@ export const panelsData = {
         <p>Avec le soutien du <strong>pilote WRC Hayden Paddon</strong>, j'ai voulu remplacer les plannings PDF de 30 pages sur lesquels les équipes de rallye s'appuient encore. À l'ère du numérique, même les plus grandes équipes n'utilisent plus ce genre d'outil. J'ai donc utilisé un outil sans code, Glide, pour gérer la logistique de plusieurs rallyes pendant mon passage dans l'entreprise, tout en codant la même application avec une vision bien plus large : la mettre sur le marché.</p>
         <p>Cette application est devenue <strong>CarZero</strong> : une solution simple, facile à utiliser et 100 % personnalisable pour les équipes de rallye. Pour la construire, j'ai passé des heures à tester et à discuter avec des mécaniciens, des pilotes et des managers, afin de répondre aux besoins de chacun.</p>
         <p>CarZero est disponible sur l'App Store (Play Store très bientôt). Elle est utilisée par PRG, et le sera par Overdrive Racing dès la saison prochaine.</p>
+        <div class="m-sec">Le problème : des messages partout</div>
+        <video class="m-video" controls muted playsinline preload="none" poster="photos/carzero-notifications.jpg" src="photos/carzero-notifications.mp4"></video>
+        <div class="m-sec">L'app</div>
+        <div class="m-photos m-phones"><img src="photos/app-home.png" alt="CarZero : accueil" loading="lazy"><img src="photos/app-schedule.png" alt="CarZero : planning" loading="lazy"><img src="photos/app-cars.png" alt="CarZero : voitures" loading="lazy"><img src="photos/app-places.png" alt="CarZero : lieux" loading="lazy"></div>
+        <p class="m-note">Captures de l'app avec des données de démonstration.</p>
         ${tags(['Flutter', 'Supabase', 'Glide', 'Conception produit'])}
         <a class="m-link" href="https://carzeroapp.com" target="_blank" rel="noopener">Visiter carzeroapp.com ↗</a>
     `,
@@ -105,7 +110,7 @@ export const screenData = {
         stats: [['30 pages', 'de plannings PDF remplacées'], ['Temps réel', 'une seule source d\'information'], ['App Store', 'utilisée par PRG, puis Overdrive Racing']],
         text: 'Avec le soutien du pilote WRC Hayden Paddon, j\'ai voulu remplacer les plannings PDF de 30 pages des équipes de rallye. C\'est devenu CarZero : une solution simple et 100 % personnalisable, testée avec des mécaniciens, des pilotes et des managers.',
         tags: ['Flutter', 'Supabase', 'Glide', 'Conception produit'],
-        images: ['photos/app-1.png', 'photos/app-2.png'],   // captures de l'app (portrait) à mettre dans le dossier photos
+        images: ['photos/app-home.png', 'photos/app-schedule.png'],   // captures de l'app (portrait) dans le dossier photos
         link: { label: 'carzeroapp.com ↗', href: 'https://carzeroapp.com' }
     },
     'template-canada': {
