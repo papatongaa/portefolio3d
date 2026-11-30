@@ -30,13 +30,13 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         for (let y = 0; y <= h; y += u * 2) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
         // boîte de stand autour de la voiture (5 de large sur 11 de long)
         const bw = 5.6 * u, bl = 11.6 * u, cx = w / 2, cy = h / 2;
-        g.strokeStyle = 'rgba(168,216,192,0.55)'; g.lineWidth = 6; g.strokeRect(cx - bw / 2, cy - bl / 2, bw, bl);
-        g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3; g.strokeRect(cx - bw / 2 - 16, cy - bl / 2 - 16, bw + 32, bl + 32);
+        g.strokeStyle = 'rgba(168,216,192,0.5)'; g.lineWidth = 6; g.strokeRect(cx - bw / 2, cy - bl / 2, bw, bl);
+        g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 3; g.strokeRect(cx - bw / 2 - 16, cy - bl / 2 - 16, bw + 32, bl + 32);
         // repères aux 4 coins
         g.fillStyle = 'rgba(168,216,192,0.55)';
         for (const sx of [-1, 1]) for (const sy of [-1, 1]) g.fillRect(cx + sx * bw / 2 - 30, cy + sy * bl / 2 - 30, 60, 60);
     });
-    const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.75, metalness: 0.2, envMapIntensity: 0.45 });
+    const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85, metalness: 0.15, envMapIntensity: 0.22 });
     if (reflections) { floorMat.transparent = true; floorMat.opacity = 0.84; floorMat.depthWrite = false; }
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, HALF * 2), floorMat);
     floor.rotation.x = -Math.PI / 2; floor.position.y = 0.004; floor.renderOrder = 1;
@@ -225,7 +225,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     // ---------- tache de lumière sous la voiture ----------
     const poolTex = canvasTex(256, 256, (g, w, h) => {
         const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-        r.addColorStop(0, 'rgba(120,200,170,0.07)'); r.addColorStop(0.5, 'rgba(60,140,120,0.025)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+        r.addColorStop(0, 'rgba(150,200,180,0.035)'); r.addColorStop(0.5, 'rgba(100,150,140,0.012)'); r.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = r; g.fillRect(0, 0, w, h);
     });
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
