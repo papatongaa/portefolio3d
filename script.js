@@ -448,7 +448,10 @@ window.addEventListener('keydown', (e) => {
     if (!hubMode || meMode || globe.isActive() || modalContainer.classList.contains('open')) return;
     if (e.key === 'ArrowLeft') hubFocus(hubIdx - 1); else if (e.key === 'ArrowRight') hubFocus(hubIdx + 1);
 });
-hubBack.addEventListener('click', () => document.querySelector('.cam-btn[data-target="auto"]').click());
+hubBack.addEventListener('click', () => {
+    if (screenKey) { modalContainer.classList.remove('open'); closeScreen(true); return; }   // une boîte est ouverte : on revient seulement à la voiture
+    document.querySelector('.cam-btn[data-target="auto"]').click();
+});
 
 // --- ZOOM SUR LE GLOBE (sans quitter le garage) ---
 const RIG_K = 1 / GLOBE_R;

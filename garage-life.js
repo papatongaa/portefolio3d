@@ -15,7 +15,7 @@ function canvasTex(w, h, draw, repeat) {
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 /* ============================ DEHORS : ciel, piste, voitures ============================ */
-export function createOutside({ HALF, withSky = true }) {
+export function createOutside({ HALF, withSky = true, flow = 0 }) {   // flow : -1 = les voitures s'éloignent (vers le fond), +1 = elles viennent vers nous, 0 = au hasard
     const root = new THREE.Group(); root.name = 'outside';
     const LEN = 150;                       // demi-longueur de la piste (en z)
 
@@ -149,7 +149,7 @@ export function createOutside({ HALF, withSky = true }) {
             if (!r.active) {
                 r.wait -= dt;
                 if (r.wait <= 0) {
-                    r.active = true; r.dir = Math.random() < 0.5 ? 1 : -1; r.v = rnd(36, 58);
+                    r.active = true; r.dir = flow || (Math.random() < 0.5 ? 1 : -1); r.v = rnd(36, 58);
                     r.lane = rnd(-2.2, 2.2); r.z = -r.dir * (LEN - 20);
                     r.obj.rotation.y = r.dir > 0 ? 0 : Math.PI;
                     r.obj.position.set(TRACK_X + r.lane, 0, r.z);   // placée avant d'être affichée (sinon elle clignote au centre du garage)

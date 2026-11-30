@@ -205,7 +205,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
             const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 0.06), metal); st.position.set(sx, 1.15, -0.22); c.add(st);
         }
     }
-    for (const z of [-3.2, 3.2, -10.2, 10.2]) { console3(-HALF + 0.8, z, 1); console3(HALF - 0.8, z, -1); }
+    for (const z of [-3.2, 3.2]) { console3(-HALF + 0.8, z, 1); console3(HALF - 0.8, z, -1); }
     // flight cases empilés (fret des courses)
     const caseTex = canvasTex(256, 192, (g, w, h) => {
         g.fillStyle = '#20302a'; g.fillRect(0, 0, w, h);
@@ -216,7 +216,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     const caseFront = new THREE.MeshStandardMaterial({ map: caseTex, roughness: 0.55, metalness: 0.35 });
     const caseSide = new THREE.MeshStandardMaterial({ color: '#16211c', roughness: 0.6, metalness: 0.3 });
     const caseMats = Array(6).fill(caseSide); caseMats[4] = caseFront; caseMats[5] = caseFront;
-    const casePlan = [[-11, -HALF + 1.2, 3], [-9.4, -HALF + 1.2, 2], [-7.8, -HALF + 1.2, 1], [10, -HALF + 1.2, 2], [11.2, -HALF + 1.2, 3], [-11, 10.4, 2], [-11, 9, 1], [11, 10.4, 1], [11, 9, 3]];
+    const casePlan = [[-11.3, -HALF + 1.2, 3], [-9.9, -HALF + 1.2, 2], [-8.6, -HALF + 1.2, 1], [10.2, -HALF + 1.2, 2], [11.5, -HALF + 1.2, 3], [-11.4, 10.6, 2], [-11.4, 9.2, 1], [11.4, 10.6, 1], [11.4, 9.2, 3]];
     for (const [x, z, n] of casePlan) for (let k = 0; k < n; k++) {
         const b = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.7, 0.9), caseMats);
         b.position.set(x + (k % 2) * 0.04, 0.37 + k * 0.7, z); b.rotation.y = (x + z + k) * 0.05; group.add(b);
@@ -257,8 +257,8 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
 
     // ---------- dehors vivant : la piste vue depuis la salle de contrôle ----------
     const OUT_Y = 2.4;
-    const outA = createOutside({ HALF, withSky: true });
-    const outB = createOutside({ HALF, withSky: false }); outB.group.rotation.y = Math.PI;
+    const outA = createOutside({ HALF, withSky: true, flow: -1 });   // fenêtre de droite : les voitures s'en vont
+    const outB = createOutside({ HALF, withSky: false, flow: -1 });   // tournée de 180° : fenêtre de gauche, les voitures viennent vers nous outB.group.rotation.y = Math.PI;
     outA.group.position.y = outB.group.position.y = OUT_Y;   // la piste est à hauteur des fenêtres : on voit les voitures depuis le sol du garage
     group.add(outA.group, outB.group);
     function update(dt) { if (!group.visible) return; outA.update(dt); outB.update(dt); }
