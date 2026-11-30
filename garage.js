@@ -5,7 +5,7 @@ import { createOutside } from './garage-life.js';
 // Salle de contrôle / QG 3D aux couleurs CarZero (ex-garage).
 // Le sol du garage est à y = 0 dans ce groupe : on le pose ensuite sous les roues avec setFloorY().
 const GREEN = '#0F5C3A', GREEN_LIGHT = '#43B97F', DARK = '#0C1512';
-const HALF = 16, HEIGHT = 9;
+const HALF = 12.5, HEIGHT = 8;
 
 function canvasTex(w, h, draw, repeat) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -60,7 +60,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         { pos: [HALF, HEIGHT / 2, 0], rot: -Math.PI / 2 }
     ];
     // murs de côté : percés de 3 fenêtres qui donnent sur la piste
-    const WIN_Y0 = 2.5, WIN_Y1 = 6.3, WIN_W = 5.2, WIN_Z = [-8.5, 0, 8.5];
+    const WIN_Y0 = 2.5, WIN_Y1 = 6.3, WIN_W = 4.2, WIN_Z = [-6.3, 0, 6.3];
     const sideTex = wallTex.clone(); sideTex.repeat.set(1 / 6, 1 / 6); sideTex.needsUpdate = true;
     const sideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.85, metalness: 0.05 });
     function sideWallGeo() {
@@ -85,11 +85,11 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, HALF * 2), new THREE.MeshStandardMaterial({ color: '#070c0a', roughness: 1 }));
     ceil.rotation.x = Math.PI / 2; ceil.position.y = HEIGHT; group.add(ceil);
     const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.25, 1.25, 1.25) });
-    for (const x of [-10, -5, 0, 5, 10]) {
+    for (const x of [-8, -4, 0, 4, 8]) {
         const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, HALF * 1.8), lampMat);
         lamp.position.set(x, HEIGHT - 0.1, 0); group.add(lamp);
     }
-    for (const z of [-11, 0, 11]) {      // poutres vertes en travers
+    for (const z of [-8.5, 0, 8.5]) {      // poutres vertes en travers
         const b = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2, 0.07, 0.07), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 1.4, 0.8) }));
         b.position.set(0, HEIGHT - 0.6, z); group.add(b);
     }
@@ -205,7 +205,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
             const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 0.06), metal); st.position.set(sx, 1.15, -0.22); c.add(st);
         }
     }
-    for (const z of [-4.25, 4.25, -13.2, 13.2]) { console3(-HALF + 0.8, z, 1); console3(HALF - 0.8, z, -1); }
+    for (const z of [-3.2, 3.2, -10.2, 10.2]) { console3(-HALF + 0.8, z, 1); console3(HALF - 0.8, z, -1); }
     // flight cases empilés (fret des courses)
     const caseTex = canvasTex(256, 192, (g, w, h) => {
         g.fillStyle = '#20302a'; g.fillRect(0, 0, w, h);
@@ -216,7 +216,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     const caseFront = new THREE.MeshStandardMaterial({ map: caseTex, roughness: 0.55, metalness: 0.35 });
     const caseSide = new THREE.MeshStandardMaterial({ color: '#16211c', roughness: 0.6, metalness: 0.3 });
     const caseMats = Array(6).fill(caseSide); caseMats[4] = caseFront; caseMats[5] = caseFront;
-    const casePlan = [[-14, -HALF + 1.2, 3], [-12.4, -HALF + 1.2, 2], [-10.8, -HALF + 1.2, 1], [13, -HALF + 1.2, 2], [14.4, -HALF + 1.2, 3], [-14.2, 13, 2], [-14.2, 11.6, 1], [14.2, 13, 1], [14.2, 11.6, 3]];
+    const casePlan = [[-11, -HALF + 1.2, 3], [-9.4, -HALF + 1.2, 2], [-7.8, -HALF + 1.2, 1], [10, -HALF + 1.2, 2], [11.2, -HALF + 1.2, 3], [-11, 10.4, 2], [-11, 9, 1], [11, 10.4, 1], [11, 9, 3]];
     for (const [x, z, n] of casePlan) for (let k = 0; k < n; k++) {
         const b = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.7, 0.9), caseMats);
         b.position.set(x + (k % 2) * 0.04, 0.37 + k * 0.7, z); b.rotation.y = (x + z + k) * 0.05; group.add(b);
