@@ -421,7 +421,7 @@ body.garage3d.globe-mode .garage-bg { opacity: 0; }
 .hub-label:hover em { color: #04120c; }
 .hub-arrow { position: fixed; z-index: 12; top: 52%; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: none; color: #fff; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .5s; }
 .hub-arrow.on { opacity: 1; pointer-events: auto; }
-.hub-arrow i { font-style: normal; width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: 50%; background: rgba(8,18,14,0.62); backdrop-filter: blur(8px); font-size: 2rem; line-height: 1; padding-bottom: 5px; transition: background .2s, color .2s; }
+.hub-arrow i { font-style: normal; width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: 50%; background: rgba(8,18,14,0.62); backdrop-filter: blur(8px); transition: background .2s, color .2s; }
 .hub-arrow:hover i { background: var(--accent); color: #04120c; }
 .hub-arrow small { font-size: .65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
 #hub-prev { left: 22px; } #hub-next { right: 22px; }

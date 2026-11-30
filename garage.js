@@ -22,7 +22,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
 
     // ---------- sol : béton poli, quadrillage, boîte de stand peinte ----------
     const floorTex = canvasTex(2048, 2048, (g, w, h) => {
-        g.fillStyle = '#0e1613'; g.fillRect(0, 0, w, h);
+        g.fillStyle = '#0d1117'; g.fillRect(0, 0, w, h);
         for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.025})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
         const u = w / (HALF * 2);            // pixels par unité
         g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 2;
@@ -44,8 +44,8 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
 
     // ---------- murs ----------
     const wallTex = canvasTex(1024, 1024, (g, w, h) => {
-        g.fillStyle = '#16231d'; g.fillRect(0, 0, w, h);
-        g.fillStyle = '#101a16'; g.fillRect(0, h - 190, w, 190);         // plinthe
+        g.fillStyle = '#151b25'; g.fillRect(0, 0, w, h);
+        g.fillStyle = '#0f141c'; g.fillRect(0, h - 190, w, 190);         // plinthe
         g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 4;
         for (const x of [0, 512]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
         for (const y of [h - 190, 600, 0]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
@@ -102,7 +102,8 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     function loadShots(list) { for (const u of list || []) if (!shots.has(u)) { shots.set(u, null); const im = new Image(); im.onload = () => { shots.set(u, im); drawSign(); }; im.src = u; } }
     const signTex = canvasTex(2048 * texScale, 1024 * texScale, () => {});
     signTex.encoding = THREE.LinearEncoding;
-    const font = (w, px) => `${w} ${px}px "Segoe UI", Roboto, Arial, sans-serif`;
+    const font = (w, px) => `${w} ${px}px Inter, "Segoe UI", Roboto, Arial, sans-serif`;
+    if (document.fonts && document.fonts.load) Promise.all(['500', '700', '900'].map((w) => document.fonts.load(`${w} 40px Inter`))).then(() => drawSign()).catch(() => {});
     function wrap(g, text, x, y, maxW, lh, maxLines) {
         const words = text.split(' '); let line = ''; let n = 0;
         for (const w of words) {
@@ -116,36 +117,41 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     function drawSign() {
         const g = signTex.image.getContext('2d'), w = 2048, h = 1024;
         g.setTransform(texScale, 0, 0, texScale, 0, 0);   // on dessine toujours en 2048x1024 : la texture est juste plus fine
-        const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, GREEN); gr.addColorStop(1, '#0a3d27');
+        const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#0d1017'); gr.addColorStop(1, '#141a26');
         g.fillStyle = gr; g.fillRect(0, 0, w, h);
-        g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 8; g.strokeRect(40, 40, w - 80, h - 80);
+        const gl = g.createRadialGradient(w * 0.86, h * 0.1, 0, w * 0.86, h * 0.1, 760); gl.addColorStop(0, 'rgba(67,185,127,0.20)'); gl.addColorStop(1, 'rgba(67,185,127,0)');
+        g.fillStyle = gl; g.fillRect(0, 0, w, h);
+        g.strokeStyle = 'rgba(67,185,127,0.55)'; g.lineWidth = 6; g.beginPath(); g.roundRect(34, 34, w - 68, h - 68, 44); g.stroke();
         g.textBaseline = 'alphabetic';
         const c = currentScreen;
         if (!c) {
-            g.fillStyle = '#fff'; g.font = font(900, 190); g.fillText('TANGUY PAVAT', 130, 500);
-            g.fillStyle = GREEN_LIGHT; g.font = font(600, 62); g.fillText('M O T O R S P O R T   M A N A G E M E N T', 136, 620);
-            g.fillStyle = '#cdeedd'; g.font = font(500, 52); g.fillText('Portfolio  ·  Logistics, planning & apps for racing teams', 136, 730);
-            g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(136, 800, 760, 110);
-            if (iconImg) g.drawImage(iconImg, 156, 812, 86, 86);
-            g.fillStyle = '#fff'; g.font = font(700, 44); g.fillText('Founder of CarZero', 270, 868);
+            const chip = (txt, x, y) => { g.font = font(600, 58); const tw = g.measureText(txt).width + 90; g.fillStyle = '#1a202c'; g.beginPath(); g.roundRect(x, y, tw, 118, 59); g.fill(); g.strokeStyle = '#2b3446'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#e6ebf5'; g.fillText(txt, x + 45, y + 78); return x + tw + 28; };
+            g.fillStyle = GREEN_LIGHT; g.font = font(700, 50); g.fillText('P O R T F O L I O', 150, 235);
+            g.fillStyle = '#fff'; g.font = font(900, 250); g.fillText('Tanguy Pavat', 142, 470);
+            g.fillStyle = '#c3cad8'; g.font = font(500, 96); g.fillText('Motorsport management', 150, 600);
+            let cx = 150; for (const tt of ['Logistics', 'Planning', 'Apps for racing teams']) cx = chip(tt, cx, 690);
+            g.fillStyle = '#181c25'; g.beginPath(); g.roundRect(150, 845, 1180, 120, 34); g.fill(); g.strokeStyle = '#2b3446'; g.lineWidth = 3; g.stroke();
+            if (iconImg) g.drawImage(iconImg, 176, 862, 86, 86);
+            g.fillStyle = '#fff'; g.font = font(700, 52); g.fillText('Founder of CarZero', 290, 925); const fw = g.measureText('Founder of CarZero').width;
+            g.fillStyle = GREEN_LIGHT; g.font = font(600, 44); g.fillText('·  on the App Store', 290 + fw + 24, 925);
         } else {
             const imgs = (c.images || []).map(u => shots.get(u)).filter(Boolean);
             const X = 120, W = imgs.length ? 1250 : w - 240;
             if (iconImg) g.drawImage(iconImg, w - 250, 70, 120, 120);
             g.fillStyle = '#7dffc4'; g.font = font(700, 46); g.fillText(c.eyebrow.split('').join(' ').replace(/ {2,}/g, '   '), X, 140);
             g.fillStyle = '#fff'; g.font = font(900, 130); g.fillText(c.title, X, 290);
-            g.fillStyle = '#cdeedd'; g.font = font(500, imgs.length ? 47 : 54); let y = wrap(g, c.hook, X, 375, W, 66, 2);
+            g.fillStyle = '#c3cad8'; g.font = font(500, imgs.length ? 47 : 54); let y = wrap(g, c.hook, X, 375, W, 66, 2);
             // 3 chiffres clés
             y += 20; const cw = (W - 80) / 3;
             c.stats.forEach(([v, l], i) => {
                 const x = X + i * (cw + 40);
-                g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x, y, cw, 215);
+                g.fillStyle = '#181c25'; g.fillRect(x, y, cw, 215);
                 g.fillStyle = '#43B97F'; g.fillRect(x, y, 8, 215);
                 g.fillStyle = '#fff'; g.font = font(800, v.length > 10 ? 40 : 62); g.fillText(v, x + 32, y + 78);
-                g.fillStyle = '#cdeedd'; g.font = font(500, 38); wrap(g, l, x + 32, y + 132, cw - 56, 46, 2);
+                g.fillStyle = '#c3cad8'; g.font = font(500, 38); wrap(g, l, x + 32, y + 132, cw - 56, 46, 2);
             });
             y += 215 + 70;
-            g.fillStyle = '#e8f5ee'; g.font = font(400, imgs.length ? 39 : 44); y = wrap(g, c.text, X, y, W, imgs.length ? 52 : 58, 4);
+            g.fillStyle = '#d5dbe8'; g.font = font(400, imgs.length ? 39 : 44); y = wrap(g, c.text, X, y, W, imgs.length ? 52 : 58, 4);
             g.fillStyle = GREEN_LIGHT; g.font = font(700, 40);
             g.fillText(c.tags.join('   ·   '), X, h - 70);
             if (imgs.length) {   // captures de l'app, façon téléphones, à droite
@@ -219,7 +225,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     // ---------- tache de lumière sous la voiture ----------
     const poolTex = canvasTex(256, 256, (g, w, h) => {
         const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-        r.addColorStop(0, 'rgba(90,230,160,0.10)'); r.addColorStop(0.5, 'rgba(40,160,110,0.035)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+        r.addColorStop(0, 'rgba(120,200,170,0.07)'); r.addColorStop(0.5, 'rgba(60,140,120,0.025)'); r.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = r; g.fillRect(0, 0, w, h);
     });
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));

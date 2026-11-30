@@ -30,12 +30,12 @@ fitFieldOfView();
 camera.position.set(6, -1, 7);
 scene.add(camera);
 
-const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setSize(sizes.width, sizes.height);
 // Qualité : "auto" mesure la fluidité au début et baisse la finesse si l'ordinateur peine. Choix manuel : ?q=haute ou ?q=basse
 const qParam = new URLSearchParams(location.search).get('q');
 let quality = (qParam === 'haute' || qParam === 'basse') ? qParam : 'auto';
-const ratioFor = (q) => q === 'basse' ? 1 : Math.min(window.devicePixelRatio || 1, q === 'haute' ? 3 : 2.5);
+const ratioFor = (q) => q === 'basse' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 renderer.setPixelRatio(ratioFor(quality));
 
 // --- GLOBE (onglet Experience) ---
@@ -53,7 +53,7 @@ const rig = new THREE.Group();
 scene.add(rig);
 
 // --- GARAGE 3D (remplace l'ancienne image floue) ---
-const garage = createGarage({ renderer, reflections: window.innerWidth > 900 && !location.search.includes('noreflect'), texScale: (window.innerWidth > 900 && quality !== 'basse' && renderer.capabilities.maxTextureSize >= 4096) ? 2 : 1 });
+const garage = createGarage({ renderer, reflections: false, texScale: (window.innerWidth > 900 && quality !== 'basse' && renderer.capabilities.maxTextureSize >= 4096) ? 2 : 1 });
 rig.add(garage.group);
 scene.environment = garage.envMap;          // les reflets de la voiture viennent du garage
 garage.setFloorY(-3.95);
@@ -84,14 +84,6 @@ scene.add(mainLight);
 const fillLight = new THREE.DirectionalLight(0xffeedd, 1.5);
 fillLight.position.set(-5, 3, -5);
 scene.add(fillLight);
-// Éclairage de mise en scène : un projecteur sur la voiture, une lueur verte sur le globe, une lueur fraîche sur Tanguy
-const carSpot = new THREE.SpotLight(0xfff2e0, 3.2, 40, 0.5, 0.7, 1.2);
-carSpot.position.set(1, 9, 5); carSpot.target.position.set(0, -4, -1.2);
-scene.add(carSpot, carSpot.target);
-const globeGlow = new THREE.PointLight(0x43b97f, 7, 12, 1.6); globeGlow.position.set(-5.6, -1.2, 1.8); scene.add(globeGlow);
-const meGlow = new THREE.PointLight(0x7fd8ff, 5, 12, 1.6); meGlow.position.set(5.5, -1.2, 1.8); scene.add(meGlow);
-const backGlow = new THREE.PointLight(0xffc27a, 3, 18, 1.6); backGlow.position.set(0, 1, -9); scene.add(backGlow);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
 
 const pointsData = [
     // 0: App Conception (Capot Moteur).
@@ -238,6 +230,7 @@ loader.load(ENGINE_MODEL_URL, (gltf) => {
     });
     prepareMaterials(engineModel);
 
+    engineModel.visible = false;   // 262 000 triangles cachés dans la voiture : on ne les dessine que pour la vue rayons X
     carGroup.add(engineModel);
 });
 
@@ -273,7 +266,9 @@ function moveCamera(camPos, lookPos) {
 }
 
 // Remet toute la voiture dans son état normal (opacité, couleurs). keepXRay = on laisse la transparence en place.
+let engineHideCall = null;
 function resetCarMaterials(keepXRay = false) {
+    if (!keepXRay) { if (engineHideCall) engineHideCall.kill(); engineHideCall = gsap.delayedCall(0.7, () => { if (engineModel) engineModel.visible = false; }); }
     carGroup.traverse((child) => {
         if (!child.isMesh || !child.material) return;
         const materials = Array.isArray(child.material) ? child.material : [child.material];
@@ -335,26 +330,43 @@ modalContent.addEventListener('click', (e) => {
 // --- HUB : le garage avec trois objets cliquables (voiture, globe, Tanguy) ---
 const HUB_CAR = { x: 0, z: -1.2, s: 0.72, yaw: 0.55 };
 const HUB_CAM = { x: 0, y: -1.7, z: 12.8 }, HUB_LOOK = { x: 0, y: -2.2, z: 0 };
-// Menu tournant : un seul objet est "en avant" (étiquette + flèches), les flèches font tourner globe → voiture → Tanguy
+// Menu tournant : les 3 parties (globe, voiture, Tanguy) tournent sur un anneau. Celle de devant est cliquable.
 const HUB_ORDER = ['globe', 'car', 'me'];
 const HUB_NAME = { globe: 'The Globe', car: 'The Car', me: 'Tanguy' };
-const HUB_X = { globe: -5.6, car: 0, me: 5.5 };
 let hubIdx = 1;
-function hubCamFor(i) {
-    const x = HUB_X[HUB_ORDER[i]];
-    return { cam: { x: HUB_CAM.x + x * 0.28, y: HUB_CAM.y, z: HUB_CAM.z }, look: { x: HUB_LOOK.x + x * 0.5, y: HUB_LOOK.y, z: HUB_LOOK.z } };
+const hubState = { phase: 1, away: 0, carFull: 0 };   // phase = position sur l'anneau · away = les deux autres glissent hors champ · carFull = la voiture vient au centre
+const RING = { z0: -3.0, rx: 6.4, rz: 1.8 };
+const _d = (i, phase) => ((i - phase + 1.5) % 3 + 3) % 3 - 1.5;   // écart signé de l'objet i à l'objet de devant, entre -1.5 et 1.5
+function applyCarousel() {
+    const st = hubState;
+    for (let i = 0; i < 3; i++) {
+        const th = (i - st.phase) * Math.PI * 2 / 3, sn = Math.sin(th), cs = Math.cos(th);
+        const d = _d(i, st.phase), depth = 0.86 + 0.14 * Math.max(0, Math.min(1, (cs + 0.5) / 1.5));
+        const x = RING.rx * sn + Math.sign(d) * Math.min(1, Math.abs(d)) * st.away * 16, z = RING.z0 + RING.rz * cs;
+        const id = HUB_ORDER[i];
+        if (id === 'car') {
+            const s = HUB_CAR.s * depth, y = -3 - 0.95 * (1 - s), f = st.carFull;
+            carGroup.position.set(x + (HUB_CAR.x - x) * f, y + (-3 - y) * f, z + (HUB_CAR.z - z) * f);
+            carGroup.scale.setScalar(s + (1 - s) * f);
+        } else {
+            const root = id === 'globe' ? hub.globeRoot : hub.meRoot;
+            root.position.set(x, 0, z); root.scale.setScalar(depth);
+        }
+    }
 }
 let hubMode = true;
 let hubYaw = HUB_CAR.yaw;
 const hubLabels = Array.from(document.querySelectorAll('.hub-label'));
 const hubBack = document.getElementById('hub-back');
 function carPose(toHub, instant = false) {
-    const s = toHub ? HUB_CAR.s : 1;
-    const to = { x: HUB_CAR.x, z: HUB_CAR.z, y: -3 + (-0.95) * (1 - s) };
-    gsap.killTweensOf(carGroup.position); gsap.killTweensOf(carGroup.scale);
-    if (instant) { carGroup.position.set(to.x, to.y, to.z); carGroup.scale.setScalar(s); return; }
-    gsap.to(carGroup.position, { ...to, duration: 1.3, ease: 'power2.inOut' });
-    gsap.to(carGroup.scale, { x: s, y: s, z: s, duration: 1.3, ease: 'power2.inOut' });
+    gsap.killTweensOf(hubState, 'carFull');
+    if (instant) { hubState.carFull = toHub ? 0 : 1; return; }
+    gsap.to(hubState, { carFull: toHub ? 0 : 1, duration: 1.3, ease: 'power2.inOut' });
+}
+function slideOthers(out, instant = false) {
+    gsap.killTweensOf(hubState, 'away');
+    if (instant) { hubState.away = out ? 1 : 0; return; }
+    gsap.to(hubState, { away: out ? 1 : 0, duration: 0.9, ease: out ? 'power2.in' : 'power2.out' });
 }
 // La voiture reste à sa place dans le garage : c'est la caméra qui vient à elle.
 // Toutes les positions de caméra "voiture" sont écrites pour une voiture au centre : on les décale ici.
@@ -379,14 +391,12 @@ function goHub(instant = false) {
     garage.setScreen(null);
     resetCarMaterials();
     carGroup.visible = true; garage.setVisible(true); showHubObjects(true);
-    carPose(true, instant);
+    carPose(true, instant); slideOthers(false, instant);
     if (instant) {
-        const hc = hubCamFor(hubIdx);
-        camera.position.set(hc.cam.x, hc.cam.y, hc.cam.z); cameraLookAtTarget.set(hc.look.x, hc.look.y, hc.look.z);
+        camera.position.set(HUB_CAM.x, HUB_CAM.y, HUB_CAM.z); cameraLookAtTarget.set(HUB_LOOK.x, HUB_LOOK.y, HUB_LOOK.z);
     } else {
         gsap.killTweensOf(camera.position); gsap.killTweensOf(cameraLookAtTarget);
-        const hc = hubCamFor(hubIdx);
-        moveCamera(hc.cam, hc.look);
+        moveCamera(HUB_CAM, HUB_LOOK);
     }
 }
 // La voiture glisse au centre (les autres objets s'effacent) : on est "dans la voiture"
@@ -395,8 +405,8 @@ function centerCar() {
     hubMode = false;
     document.body.classList.remove('hub');
     garage.setScreenPose(null);
-    carPose(false);
-    showHubObjects(false, 0.4);
+    carPose(false); slideOthers(true);
+    showHubObjects(false, 1.0);
 }
 function enterCar() {
     centerCar();
@@ -414,6 +424,7 @@ function hubPick(e) {
 }
 function hubGo(which) {
     if (!hubMode) return;
+    if (which !== HUB_ORDER[hubIdx]) { hubFocus(HUB_ORDER.indexOf(which)); return; }   // une partie à l'arrière : on la fait d'abord tourner devant
     if (which === 'car') enterCar();
     else if (which === 'globe') document.querySelector('.cam-btn[data-target="front"]').click();
     else if (which === 'me') enterMe();
@@ -422,10 +433,11 @@ hubLabels.forEach((b) => b.addEventListener('click', () => hubGo(b.dataset.hub))
 const hubPrev = document.getElementById('hub-prev'), hubNext = document.getElementById('hub-next');
 function hubFocus(i) {
     if (!hubMode) return;
-    hubIdx = (i + HUB_ORDER.length) % HUB_ORDER.length;
-    const hc = hubCamFor(hubIdx);
-    gsap.killTweensOf(camera.position); gsap.killTweensOf(cameraLookAtTarget);
-    moveCamera(hc.cam, hc.look);
+    const target = ((i % 3) + 3) % 3, cur = Math.round(hubState.phase);
+    const delta = ((target - (((cur % 3) + 3) % 3) + 4) % 3) - 1;   // -1, 0 ou +1 : le chemin le plus court
+    hubIdx = target;
+    gsap.killTweensOf(hubState, 'phase');
+    gsap.to(hubState, { phase: cur + delta, duration: 0.9, ease: 'power2.inOut' });
     hubPrev.querySelector('small').textContent = HUB_NAME[HUB_ORDER[(hubIdx + 2) % 3]];
     hubNext.querySelector('small').textContent = HUB_NAME[HUB_ORDER[(hubIdx + 1) % 3]];
 }
@@ -449,6 +461,8 @@ function rigTo(on, duration = 1.5) {
     gsap.to(rig.scale, { x: to.s, y: to.s, z: to.s, duration, ease: 'power2.inOut' });
 }
 function zoomToGlobe() {
+    if (hubIdx !== 0) { hubFocus(0); gsap.delayedCall(0.95, zoomToGlobe); return; }   // le globe vient d'abord devant
+    slideOthers(true);
     hubMode = false; document.body.classList.remove('hub');
     isAutoRotating = false; isCockpitView = false; uiVisible = false;
     gsap.to('.panel', { opacity: 0, duration: 0.4 });
@@ -462,7 +476,7 @@ function zoomToGlobe() {
 function leaveGlobe() {
     globe.hide(); closeGlobeCard();
     hub.setGlobeVisible(true);
-    rigTo(false, 1.5);
+    rigTo(false, 1.5); slideOthers(false);
 }
 // --- NAVIGATION (menu du haut) ---
 
@@ -631,6 +645,7 @@ document.querySelectorAll('.panel').forEach((panel, index) => {
 
             // 2. On remet toute la voiture à l'état normal
             resetCarMaterials(isXRay);
+            if (isXRay && engineModel) { if (engineHideCall) engineHideCall.kill(); engineModel.visible = true; }
 
             // 3. Effet Rayon X pour le Panel 0 : tout devient transparent sauf le moteur
             if (isXRay && engineModel) {
@@ -798,14 +813,15 @@ function avatarCamera() {
     return { cam, look };
 }
 // Clic sur l'hologramme : la caméra s'approche, l'hologramme passe à gauche, le panneau s'ouvre à droite.
-const ME_CAM = { x: 5.8, y: -1.0, z: 9.3 }, ME_LOOK = { x: 7.9, y: -1.2, z: -0.3 };   // l'avatar est à droite du garage
+const ME_CAM = { x: 0.3, y: -1.0, z: 8.4 }, ME_LOOK = { x: 2.4, y: -1.2, z: -1.2 };   // l'avatar est devant : il se met à gauche de l'écran, le panneau à droite
 function enterMe() {
     if (meMode) return;
     meMode = true;
     isCockpitView = false; isAutoRotating = false;
     cockpitScreens.hide(); resetScreenFocus();
     const mobile = sizes.width < 700;
-    moveCamera(mobile ? { x: 5.5, y: -1.2, z: 9.4 } : ME_CAM, mobile ? { x: 5.5, y: -0.6, z: -0.3 } : ME_LOOK);
+    slideOthers(true);
+    moveCamera(mobile ? { x: 0, y: -1.2, z: 8.5 } : ME_CAM, mobile ? { x: 0, y: -0.6, z: -1.2 } : ME_LOOK);
     gsap.delayedCall(0.9, () => { if (meMode) { mePanel.classList.remove('hidden'); requestAnimationFrame(() => mePanel.classList.add('visible')); } });
 }
 function exitMe() {
@@ -813,6 +829,7 @@ function exitMe() {
     meMode = false;
     mePanel.classList.remove('visible');
     setTimeout(() => { if (!meMode) mePanel.classList.add('hidden'); }, 600);
+    slideOthers(false);
 }
 document.getElementById('me-back').addEventListener('click', () => { exitMe(); goHub(); });
 
@@ -847,21 +864,23 @@ const labelPt = new THREE.Vector3();
 
 const loaderEl = () => document.getElementById('loader');
 goHub(true);
+window.__renderer = renderer;
 const tick = () => {
     const delta = Math.min(clock.getDelta(), 0.1); // 0.1 max : évite un saut après un changement d'onglet
     if (isAutoRotating) carGroup.rotation.y -= AUTO_ROTATE_SPEED * delta;
+    applyCarousel();
     hub.update(delta, camera);
     garage.update(delta);
     {   // étiquettes au-dessus des trois objets
         const showL = hubMode && !meMode && !globe.isActive() && loaderEl().classList.contains('hidden');
         hubLabels.forEach((b) => {
-            if (showL) {
-                if (b.dataset.hub === 'car') labelPt.set(carGroup.position.x, -3.95, carGroup.position.z + 5.6);
-                else hub.labelPoint(b.dataset.hub, labelPt);
+            if (showL && b.dataset.hub === HUB_ORDER[hubIdx] && Math.abs(hubState.phase - Math.round(hubState.phase)) < 0.04) {
+                const rp = b.dataset.hub === 'car' ? carGroup.position : b.dataset.hub === 'globe' ? hub.globeRoot.position : hub.meRoot.position;
+                labelPt.set(rp.x, -3.95, rp.z + 5.2);
                 labelPt.project(camera);
                 b.style.transform = `translate(${((labelPt.x * 0.5 + 0.5) * sizes.width).toFixed(0)}px, ${((-labelPt.y * 0.5 + 0.5) * sizes.height).toFixed(0)}px) translate(-50%, -100%)`;
             }
-            b.classList.toggle('on', showL && b.dataset.hub === HUB_ORDER[hubIdx]);
+            b.classList.toggle('on', showL && b.dataset.hub === HUB_ORDER[hubIdx] && Math.abs(hubState.phase - Math.round(hubState.phase)) < 0.04);
         });
         hubPrev.classList.toggle('on', showL); hubNext.classList.toggle('on', showL);
         hubBack.classList.toggle('on', !hubMode && !meMode);

@@ -17,7 +17,7 @@ function glowDisc(r, color, opacity) {
 
 function pedestal(r, h) {
     const g = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.08, h, 48), new THREE.MeshStandardMaterial({ color: '#12201a', roughness: 0.5, metalness: 0.6 }));
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.08, h, 48), new THREE.MeshStandardMaterial({ color: '#10161d', roughness: 0.5, metalness: 0.6 }));
     base.position.y = h / 2; g.add(base);
     const top = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, 0.05, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 1.5, 0.85) }));
     top.position.y = h + 0.02; g.add(top);
