@@ -335,13 +335,13 @@ const HUB_ORDER = ['globe', 'car', 'me'];
 const HUB_NAME = { globe: 'The Globe', car: 'The Car', me: 'Tanguy' };
 let hubIdx = 1;
 const hubState = { phase: 1, away: 0, carFull: 0 };   // phase = position sur l'anneau · away = les deux autres glissent hors champ · carFull = la voiture vient au centre
-const RING = { z0: -3.0, rx: 6.4, rz: 1.8 };
+const RING = { z0: -4.4, rx: 7.0, rz: 3.2 };
 const _d = (i, phase) => ((i - phase + 1.5) % 3 + 3) % 3 - 1.5;   // écart signé de l'objet i à l'objet de devant, entre -1.5 et 1.5
 function applyCarousel() {
     const st = hubState;
     for (let i = 0; i < 3; i++) {
         const th = (i - st.phase) * Math.PI * 2 / 3, sn = Math.sin(th), cs = Math.cos(th);
-        const d = _d(i, st.phase), depth = 0.86 + 0.14 * Math.max(0, Math.min(1, (cs + 0.5) / 1.5));
+        const d = _d(i, st.phase), depth = 0.7 + 0.42 * Math.max(0, Math.min(1, (cs + 0.5) / 1.5));
         const x = RING.rx * sn + Math.sign(d) * Math.min(1, Math.abs(d)) * st.away * 16, z = RING.z0 + RING.rz * cs;
         const id = HUB_ORDER[i];
         if (id === 'car') {
@@ -350,7 +350,7 @@ function applyCarousel() {
             carGroup.scale.setScalar(s + (1 - s) * f);
         } else {
             const root = id === 'globe' ? hub.globeRoot : hub.meRoot;
-            root.position.set(x, 0, z); root.scale.setScalar(depth);
+            root.position.set(x, 0, z); root.scale.setScalar(depth / 1.12);   // devant = taille normale (le zoom du globe en dépend)
         }
     }
 }
@@ -437,7 +437,7 @@ function hubFocus(i) {
     const delta = ((target - (((cur % 3) + 3) % 3) + 4) % 3) - 1;   // -1, 0 ou +1 : le chemin le plus court
     hubIdx = target;
     gsap.killTweensOf(hubState, 'phase');
-    gsap.to(hubState, { phase: cur + delta, duration: 0.9, ease: 'power2.inOut' });
+    gsap.to(hubState, { phase: cur + delta, duration: 1.7, ease: 'power2.inOut' });
     hubPrev.querySelector('small').textContent = HUB_NAME[HUB_ORDER[(hubIdx + 2) % 3]];
     hubNext.querySelector('small').textContent = HUB_NAME[HUB_ORDER[(hubIdx + 1) % 3]];
 }
@@ -461,7 +461,7 @@ function rigTo(on, duration = 1.5) {
     gsap.to(rig.scale, { x: to.s, y: to.s, z: to.s, duration, ease: 'power2.inOut' });
 }
 function zoomToGlobe() {
-    if (hubIdx !== 0) { hubFocus(0); gsap.delayedCall(0.95, zoomToGlobe); return; }   // le globe vient d'abord devant
+    if (hubIdx !== 0) { hubFocus(0); gsap.delayedCall(1.8, zoomToGlobe); return; }   // le globe vient d'abord devant
     slideOthers(true);
     hubMode = false; document.body.classList.remove('hub');
     isAutoRotating = false; isCockpitView = false; uiVisible = false;
