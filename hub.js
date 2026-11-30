@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 //  - le mini-globe (à gauche) -> Experience
 //  - l'hologramme de Tanguy (au milieu) -> About me
 // Le sol du garage est à y = 0 dans ce groupe ; on le pose avec setFloorY().
-const GREEN = 0x2fcf8a, CYAN = 0x00d2ff;
+const GREEN = 0x9fd8bd, CYAN = 0xa8d8c0;
 
 export const GLOBE_R = 1.45;
 export const HUB_POS = { globe: new THREE.Vector3(-5.6, 0, -0.5), me: new THREE.Vector3(5.5, 0, -0.3) };
@@ -19,7 +19,7 @@ function pedestal(r, h) {
     const g = new THREE.Group();
     const base = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.08, h, 48), new THREE.MeshStandardMaterial({ color: '#10161d', roughness: 0.5, metalness: 0.6 }));
     base.position.y = h / 2; g.add(base);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, 0.05, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 1.5, 0.85) }));
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.96, 0.05, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.78, 0.68) }));
     top.position.y = h + 0.02; g.add(top);
     const ring = glowDisc(r * 1.55, GREEN, 0.7); ring.position.y = 0.02; g.add(ring);
     return g;
@@ -41,7 +41,7 @@ export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatar
     const halo = new THREE.Mesh(new THREE.SphereGeometry(1.62, 48, 32), new THREE.ShaderMaterial({
         transparent: true, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
         vertexShader: 'varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'varying vec3 vN; void main(){ float i = pow(max(0.0, 0.62 - dot(vN, vec3(0.0, 0.0, 1.0))), 3.0); gl_FragColor = vec4(0.0, 0.62, 1.0, 1.0) * i; }'
+        fragmentShader: 'varying vec3 vN; void main(){ float i = pow(max(0.0, 0.62 - dot(vN, vec3(0.0, 0.0, 1.0))), 3.0); gl_FragColor = vec4(0.45, 0.62, 0.85, 1.0) * i; }'
     }));
     ball.add(halo);
     const orbit = glowDisc(2.0, CYAN, 0.5); orbit.rotation.x = Math.PI / 2 - 0.35; ball.add(orbit);

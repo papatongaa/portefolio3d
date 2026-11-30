@@ -7,7 +7,7 @@ const START_VIEW = { lon: -12, lat: 38 };
 
 const COL = {
     ocean: '#050d18', land: '#11253b', border: 'rgba(150,205,255,0.30)', grid: 'rgba(120,180,230,0.07)',
-    home: '#d7413d', work: '#00a9d6', visit: '#2b6c99'
+    home: '#e8a09c', work: '#8fcbe3', visit: '#a3bdd9'
 };
 
 // longitude / latitude (degrés) -> point sur la sphère (lon 0 / lat 0 regarde vers +Z)
@@ -50,7 +50,7 @@ function globeMaterial(tex, transparent) {
             void main(){ vec4 t = texture2D(map, vUv);
                 float f = clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0);
                 vec3 c = t.rgb * (0.40 + 0.60 * pow(f, 0.45));
-                c += vec3(0.0, 0.30, 0.55) * pow(1.0 - f, 3.0) * 0.45;
+                c += vec3(0.18, 0.30, 0.50) * pow(1.0 - f, 3.0) * 0.45;
                 gl_FragColor = vec4(c, t.a * uOpacity); }`
     });
 }
@@ -191,7 +191,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.14, 64, 48), new THREE.ShaderMaterial({
             transparent: true, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
             vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-            fragmentShader: `varying vec3 vN; void main(){ float i = pow(max(0.0, 0.62 - dot(vN, vec3(0.0, 0.0, 1.0))), 3.0); gl_FragColor = vec4(0.0, 0.62, 1.0, 1.0) * i * 1.0; }`
+            fragmentShader: `varying vec3 vN; void main(){ float i = pow(max(0.0, 0.62 - dot(vN, vec3(0.0, 0.0, 1.0))), 3.0); gl_FragColor = vec4(0.45, 0.62, 0.85, 1.0) * i * 1.0; }`
         }));
         root.add(atmosphere);
 
@@ -213,7 +213,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
             }
             const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, d.scope ? 0.0007 : d.work ? 0.0032 : 0.002, 5, false);
             const base = d.work ? 0.95 : 0.6;
-            const mat = new THREE.MeshBasicMaterial({ color: d.work ? 0x00d2ff : 0x6cc0ff, transparent: true, opacity: base });
+            const mat = new THREE.MeshBasicMaterial({ color: d.work ? 0xa8d8c0 : 0xb4cde6, transparent: true, opacity: base });
             const mesh = new THREE.Mesh(geo, mat);
             mesh.userData.base = base; mesh.userData.scope = d.scope || null; mesh.visible = !d.scope;
             mesh.geometry.setDrawRange(0, d.scope ? 96 * 30 : 0);

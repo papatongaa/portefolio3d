@@ -690,7 +690,7 @@ document.querySelectorAll('.panel').forEach((panel, index) => {
             }
 
             // 5. On colore toutes les pièces trouvées
-            const glowColor = new THREE.Color(0x00d2ff);
+            const glowColor = new THREE.Color(0xa8d8c0);
             meshesToHighlight.forEach((mesh) => {
                 gsap.to(mesh.material.emissive, { r: glowColor.r, g: glowColor.g, b: glowColor.b, duration: 1, overwrite: 'auto' });
                 mesh.material.emissiveIntensity = 2.5;

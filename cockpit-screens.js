@@ -5,15 +5,15 @@ import * as THREE from 'three';
 
 const W = 1024, H = 470;          // taille "logique" du dessin
 const RES = 2;                    // résolution du canvas (2 = deux fois plus de pixels que W x H)
-const CY = '#00d2ff', GR = '#2fcf8a', AM = '#ffb020', DIM = '#6f8794', TXT = '#d6e3ea', BG = '#03070b';
-const FONT = '"Segoe UI", Roboto, Arial, sans-serif';
+const CY = '#a8d8c0', GR = '#9fd8bd', AM = '#f1d3a1', DIM = '#6f8794', TXT = '#d6e3ea', BG = '#03070b';
+const FONT = 'Inter, "Segoe UI", Roboto, Arial, sans-serif';
 
 // ---------- petits outils de dessin ----------
 const font = (c, px, w = '') => { c.font = `${w} ${px}px ${FONT}`.trim(); };
 const text = (c, s, x, y, color, px, w = '', align = 'left') => { c.fillStyle = color; font(c, px, w); c.textAlign = align; c.fillText(s, x, y); c.textAlign = 'left'; };
 const panel = (c, x, y, w, h, title) => {
-    c.fillStyle = 'rgba(0,210,255,0.045)'; c.fillRect(x, y, w, h);
-    c.strokeStyle = 'rgba(0,210,255,0.28)'; c.lineWidth = 1.5; c.strokeRect(x, y, w, h);
+    c.fillStyle = 'rgba(168,216,192,0.045)'; c.fillRect(x, y, w, h);
+    c.strokeStyle = 'rgba(168,216,192,0.28)'; c.lineWidth = 1.5; c.strokeRect(x, y, w, h);
     c.fillStyle = CY; c.fillRect(x, y, 22, 3);
     if (title) text(c, title, x + 14, y + 26, DIM, 16, 'bold');
 };
@@ -22,7 +22,7 @@ const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const wave = (x, seed) => Math.sin(x * 1.3 + seed) * 0.5 + Math.sin(x * 2.9 + seed * 2.1) * 0.3 + Math.sin(x * 0.7 + seed * 0.6) * 0.4;
 
 function header(c, title, t, intro) {
-    c.fillStyle = 'rgba(0,210,255,0.10)'; c.fillRect(0, 0, W, 54);
+    c.fillStyle = 'rgba(168,216,192,0.10)'; c.fillRect(0, 0, W, 54);
     c.fillStyle = CY; c.fillRect(0, 52, W * ease(intro * 1.6), 3);
     text(c, title, 28, 36, '#bfd3dc', 24, 'bold');
     // voyant "live" + chrono
@@ -69,7 +69,7 @@ const TRACK = (() => {
 function trackMap(c, cx, cy, sc, t, marks) {
     c.lineJoin = 'round'; c.lineWidth = 12; c.strokeStyle = 'rgba(255,255,255,0.10)'; c.beginPath();
     TRACK.forEach(([x, y], i) => i ? c.lineTo(cx + x * sc, cy + y * sc) : c.moveTo(cx + x * sc, cy + y * sc)); c.closePath(); c.stroke();
-    c.lineWidth = 3; c.strokeStyle = 'rgba(0,210,255,0.55)'; c.stroke();
+    c.lineWidth = 3; c.strokeStyle = 'rgba(168,216,192,0.55)'; c.stroke();
     const N = TRACK.length, head = (t * 0.18) % 1;
     // traînée
     for (let k = 0; k < 40; k++) {
@@ -134,7 +134,7 @@ function drawRight(c, t, intro) {
             px ? c.lineTo(x0 + px, yy) : c.moveTo(x0 + px, yy);
         }
         c.strokeStyle = i % 2 ? CY : GR; c.lineWidth = 2.2; c.stroke();
-        c.lineTo(x0 + w, y + h); c.lineTo(x0, y + h); c.closePath(); c.fillStyle = i % 2 ? 'rgba(0,210,255,0.12)' : 'rgba(47,207,138,0.12)'; c.fill();
+        c.lineTo(x0 + w, y + h); c.lineTo(x0, y + h); c.closePath(); c.fillStyle = i % 2 ? 'rgba(168,216,192,0.12)' : 'rgba(47,207,138,0.12)'; c.fill();
         // curseur de balayage
         const sx = x0 + ((t * 80 + i * 50) % w); c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(sx, y, 2, h);
         text(c, String(Math.round(v * 100 * k)), 612, y + 27, '#fff', 24, 'bold', 'right');
@@ -142,7 +142,7 @@ function drawRight(c, t, intro) {
     // contact : "radio des stands"
     a(0.45); panel(c, 662, 72, 338, 318, 'PIT RADIO · CONTACT');
     // ondes radio animées
-    for (let i = 0; i < 3; i++) { const r = 14 + ((t * 18 + i * 12) % 36); c.strokeStyle = `rgba(0,210,255,${0.5 - r / 100})`; c.lineWidth = 2; c.beginPath(); c.arc(960, 102, r, 0, 7); c.stroke(); }
+    for (let i = 0; i < 3; i++) { const r = 14 + ((t * 18 + i * 12) % 36); c.strokeStyle = `rgba(168,216,192,${0.5 - r / 100})`; c.lineWidth = 2; c.beginPath(); c.arc(960, 102, r, 0, 7); c.stroke(); }
     c.fillStyle = CY; c.beginPath(); c.arc(960, 102, 6, 0, 7); c.fill();
     text(c, 'EMAIL', 680, 126, DIM, 14, 'bold'); text(c, 'tanguypavat8@gmail.com', 680, 150, '#fff', 21, 'bold');
     text(c, 'PHONE', 680, 178, DIM, 14, 'bold'); text(c, '+33 6 28 37 39 78', 680, 203, '#fff', 22, 'bold');

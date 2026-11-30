@@ -4,8 +4,8 @@ import { createOutside } from './garage-life.js';
 
 // Salle de contrôle / QG 3D aux couleurs CarZero (ex-garage).
 // Le sol du garage est à y = 0 dans ce groupe : on le pose ensuite sous les roues avec setFloorY().
-const GREEN = '#0F5C3A', GREEN_LIGHT = '#43B97F', DARK = '#0C1512';
-const HALF = 12.5, HEIGHT = 8;
+const GREEN = '#0F5C3A', GREEN_LIGHT = '#a8d8c0', DARK = '#0C1512';
+const HALF = 11, HEIGHT = 7.6;
 
 function canvasTex(w, h, draw, repeat) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -30,10 +30,10 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         for (let y = 0; y <= h; y += u * 2) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
         // boîte de stand autour de la voiture (5 de large sur 11 de long)
         const bw = 5.6 * u, bl = 11.6 * u, cx = w / 2, cy = h / 2;
-        g.strokeStyle = '#2f8f63'; g.lineWidth = 7; g.strokeRect(cx - bw / 2, cy - bl / 2, bw, bl);
+        g.strokeStyle = 'rgba(168,216,192,0.55)'; g.lineWidth = 6; g.strokeRect(cx - bw / 2, cy - bl / 2, bw, bl);
         g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3; g.strokeRect(cx - bw / 2 - 16, cy - bl / 2 - 16, bw + 32, bl + 32);
         // repères aux 4 coins
-        g.fillStyle = '#2f8f63';
+        g.fillStyle = 'rgba(168,216,192,0.55)';
         for (const sx of [-1, 1]) for (const sy of [-1, 1]) g.fillRect(cx + sx * bw / 2 - 30, cy + sy * bl / 2 - 30, 60, 60);
     });
     const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.75, metalness: 0.2, envMapIntensity: 0.45 });
@@ -60,7 +60,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         { pos: [HALF, HEIGHT / 2, 0], rot: -Math.PI / 2 }
     ];
     // murs de côté : percés de 3 fenêtres qui donnent sur la piste
-    const WIN_Y0 = 2.5, WIN_Y1 = 6.3, WIN_W = 4.2, WIN_Z = [-6.3, 0, 6.3];
+    const WIN_Y0 = 2.5, WIN_Y1 = 6.3, WIN_W = 3.8, WIN_Z = [-5.6, 0, 5.6];
     const sideTex = wallTex.clone(); sideTex.repeat.set(1 / 6, 1 / 6); sideTex.needsUpdate = true;
     const sideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.85, metalness: 0.05 });
     function sideWallGeo() {
@@ -76,7 +76,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         if (side) { m.position.y = 0; m.rotation.y = w.rot; }
         group.add(m);
         // bande lumineuse verte le long du mur
-        const strip = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, 0.07), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 1.5, 0.85) }));
+        const strip = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, 0.07), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.78, 0.68) }));
         strip.position.set(...w.pos); strip.position.y = 1.75; strip.rotation.y = w.rot;
         strip.translateZ(0.02); group.add(strip);
     }
@@ -85,12 +85,12 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, HALF * 2), new THREE.MeshStandardMaterial({ color: '#070c0a', roughness: 1 }));
     ceil.rotation.x = Math.PI / 2; ceil.position.y = HEIGHT; group.add(ceil);
     const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.25, 1.25, 1.25) });
-    for (const x of [-8, -4, 0, 4, 8]) {
+    for (const x of [-7, -3.5, 0, 3.5, 7]) {
         const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, HALF * 1.8), lampMat);
         lamp.position.set(x, HEIGHT - 0.1, 0); group.add(lamp);
     }
-    for (const z of [-8.5, 0, 8.5]) {      // poutres vertes en travers
-        const b = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2, 0.07, 0.07), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 1.4, 0.8) }));
+    for (const z of [-7.5, 0, 7.5]) {      // poutres vertes en travers
+        const b = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2, 0.07, 0.07), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.78, 0.68) }));
         b.position.set(0, HEIGHT - 0.6, z); group.add(b);
     }
 
@@ -119,9 +119,9 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         g.setTransform(texScale, 0, 0, texScale, 0, 0);   // on dessine toujours en 2048x1024 : la texture est juste plus fine
         const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#0d1017'); gr.addColorStop(1, '#141a26');
         g.fillStyle = gr; g.fillRect(0, 0, w, h);
-        const gl = g.createRadialGradient(w * 0.86, h * 0.1, 0, w * 0.86, h * 0.1, 760); gl.addColorStop(0, 'rgba(67,185,127,0.20)'); gl.addColorStop(1, 'rgba(67,185,127,0)');
+        const gl = g.createRadialGradient(w * 0.86, h * 0.1, 0, w * 0.86, h * 0.1, 760); gl.addColorStop(0, 'rgba(168,216,192,0.14)'); gl.addColorStop(1, 'rgba(168,216,192,0)');
         g.fillStyle = gl; g.fillRect(0, 0, w, h);
-        g.strokeStyle = 'rgba(67,185,127,0.55)'; g.lineWidth = 6; g.beginPath(); g.roundRect(34, 34, w - 68, h - 68, 44); g.stroke();
+        g.strokeStyle = 'rgba(168,216,192,0.4)'; g.lineWidth = 6; g.beginPath(); g.roundRect(34, 34, w - 68, h - 68, 44); g.stroke();
         g.textBaseline = 'alphabetic';
         const c = currentScreen;
         if (!c) {
@@ -138,7 +138,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
             const imgs = (c.images || []).map(u => shots.get(u)).filter(Boolean);
             const X = 120, W = imgs.length ? 1250 : w - 240;
             if (iconImg) g.drawImage(iconImg, w - 250, 70, 120, 120);
-            g.fillStyle = '#7dffc4'; g.font = font(700, 46); g.fillText(c.eyebrow.split('').join(' ').replace(/ {2,}/g, '   '), X, 140);
+            g.fillStyle = '#bfe6d3'; g.font = font(700, 46); g.fillText(c.eyebrow.split('').join(' ').replace(/ {2,}/g, '   '), X, 140);
             g.fillStyle = '#fff'; g.font = font(900, 130); g.fillText(c.title, X, 290);
             g.fillStyle = '#c3cad8'; g.font = font(500, imgs.length ? 47 : 54); let y = wrap(g, c.hook, X, 375, W, 66, 2);
             // 3 chiffres clés
@@ -188,11 +188,11 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     const deskTop = new THREE.MeshStandardMaterial({ color: '#1d2b25', roughness: 0.45, metalness: 0.3 });
     const monTex = canvasTex(512, 256, (g, w, h) => {
         g.fillStyle = '#06130e'; g.fillRect(0, 0, w, h);
-        g.strokeStyle = 'rgba(67,185,127,0.25)'; g.lineWidth = 2;
+        g.strokeStyle = 'rgba(168,216,192,0.2)'; g.lineWidth = 2;
         for (let y = 40; y < h; y += 36) { g.beginPath(); g.moveTo(24, y); g.lineTo(w - 24, y); g.stroke(); }
         const bars = [[30, 60, 150], [120, 98, 220], [90, 134, 300], [200, 170, 180], [60, 206, 260]];
         for (const [x, y, l] of bars) { g.fillStyle = '#43B97F'; g.fillRect(x, y - 12, l, 16); }
-        g.fillStyle = '#7dffc4'; g.fillRect(24, 14, 120, 8);
+        g.fillStyle = '#bfe6d3'; g.fillRect(24, 14, 120, 8);
     });
     const monMat = new THREE.MeshBasicMaterial({ map: monTex, toneMapped: false });
     function console3(x, z, face) {            // face = 1 : regarde vers +x ; -1 : vers -x
@@ -216,7 +216,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     const caseFront = new THREE.MeshStandardMaterial({ map: caseTex, roughness: 0.55, metalness: 0.35 });
     const caseSide = new THREE.MeshStandardMaterial({ color: '#16211c', roughness: 0.6, metalness: 0.3 });
     const caseMats = Array(6).fill(caseSide); caseMats[4] = caseFront; caseMats[5] = caseFront;
-    const casePlan = [[-11.3, -HALF + 1.2, 3], [-9.9, -HALF + 1.2, 2], [-8.6, -HALF + 1.2, 1], [10.2, -HALF + 1.2, 2], [11.5, -HALF + 1.2, 3], [-11.4, 10.6, 2], [-11.4, 9.2, 1], [11.4, 10.6, 1], [11.4, 9.2, 3]];
+    const casePlan = [[-9.8, -HALF + 1.2, 3], [-8.4, -HALF + 1.2, 2], [8.8, -HALF + 1.2, 2], [10.1, -HALF + 1.2, 3], [-9.9, 9.2, 2], [-9.9, 7.8, 1], [9.9, 9.2, 1], [9.9, 7.8, 3]];
     for (const [x, z, n] of casePlan) for (let k = 0; k < n; k++) {
         const b = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.7, 0.9), caseMats);
         b.position.set(x + (k % 2) * 0.04, 0.37 + k * 0.7, z); b.rotation.y = (x + z + k) * 0.05; group.add(b);
@@ -250,7 +250,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         bar(0.35, 0.18, WIN_W + 0.3, 0, WIN_Y0); bar(0.35, 0.18, WIN_W + 0.3, 0, WIN_Y1);
         for (const dz of [-WIN_W / 2, 0, WIN_W / 2]) { const v = new THREE.Mesh(new THREE.BoxGeometry(0.3, wh, 0.14), frameMat); v.position.set(0, cy, dz); f.add(v); }
         const gl = new THREE.Mesh(new THREE.PlaneGeometry(WIN_W, wh), glassMat); gl.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2; gl.position.set(0, cy, 0); f.add(gl);
-        const glow = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, WIN_W), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 1.4, 0.8) })); glow.position.set(-side * 0.18, WIN_Y0 - 0.1, 0); f.add(glow);
+        const glow = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, WIN_W), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.78, 0.68) })); glow.position.set(-side * 0.18, WIN_Y0 - 0.1, 0); f.add(glow);
         const sun = new THREE.Mesh(new THREE.PlaneGeometry(6, 9), new THREE.MeshBasicMaterial({ map: sunTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
         sun.rotation.x = -Math.PI / 2; sun.position.set(-side * 5, 0.015, 0); sun.renderOrder = 2; f.add(sun);
     }
