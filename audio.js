@@ -60,7 +60,10 @@ export function createAudio(button) {
     document.addEventListener('visibilitychange', () => { if (ac && started) document.hidden ? ac.suspend() : ac.resume(); });
 
     function render() {
-        button.textContent = muted ? tr('Sound: off', 'Son : coupé') : tr('Sound: on', 'Son : activé');
+        // icône haut-parleur (barré quand le son est coupé) ; le texte va dans l'infobulle
+        const label = muted ? tr('Sound: off', 'Son : coupé') : tr('Sound: on', 'Son : activé');
+        button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/>' + (muted ? '<path d="m22 9-6 6M16 9l6 6"/>' : '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>') + '</svg>';
+        button.title = label; button.setAttribute('aria-label', label);
         button.setAttribute('aria-pressed', String(!muted));
     }
     function startAmbiance() {

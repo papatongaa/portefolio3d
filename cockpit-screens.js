@@ -13,9 +13,10 @@ const FONT = 'Inter, "Segoe UI", Roboto, Arial, sans-serif';
 const font = (c, px, w = '') => { c.font = `${w} ${px}px ${FONT}`.trim(); };
 const text = (c, s, x, y, color, px, w = '', align = 'left') => { c.fillStyle = color; font(c, px, w); c.textAlign = align; c.fillText(s, x, y); c.textAlign = 'left'; };
 const panel = (c, x, y, w, h, title) => {
-    c.fillStyle = 'rgba(168,216,192,0.045)'; c.fillRect(x, y, w, h);
-    c.strokeStyle = 'rgba(168,216,192,0.28)'; c.lineWidth = 1.5; c.strokeRect(x, y, w, h);
-    c.fillStyle = CY; c.fillRect(x, y, 22, 3);
+    const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(168,216,192,0.085)'); g.addColorStop(1, 'rgba(168,216,192,0.02)');
+    c.fillStyle = g; c.beginPath(); c.roundRect(x, y, w, h, 10); c.fill();
+    c.strokeStyle = 'rgba(168,216,192,0.22)'; c.lineWidth = 1.5; c.stroke();
+    c.shadowColor = CY; c.shadowBlur = 10; c.fillStyle = CY; c.fillRect(x + 12, y, 34, 3); c.shadowBlur = 0;
     if (title) text(c, title, x + 14, y + 26, DIM, 16, 'bold');
 };
 const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
@@ -23,7 +24,7 @@ const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const wave = (x, seed) => Math.sin(x * 1.3 + seed) * 0.5 + Math.sin(x * 2.9 + seed * 2.1) * 0.3 + Math.sin(x * 0.7 + seed * 0.6) * 0.4;
 
 function header(c, title, t, intro) {
-    c.fillStyle = 'rgba(168,216,192,0.10)'; c.fillRect(0, 0, W, 54);
+    const hg = c.createLinearGradient(0, 0, W, 0); hg.addColorStop(0, 'rgba(168,216,192,0.16)'); hg.addColorStop(1, 'rgba(168,216,192,0.03)'); c.fillStyle = hg; c.fillRect(0, 0, W, 54);
     c.fillStyle = CY; c.fillRect(0, 52, W * ease(intro * 1.6), 3);
     text(c, title, 28, 36, '#bfd3dc', 24, 'bold');
     // voyant "live" + chrono
@@ -36,7 +37,7 @@ function header(c, title, t, intro) {
 // jauge circulaire
 function ring(c, cx, cy, r, v, color, label, big, sub, t) {
     c.lineWidth = 14; c.strokeStyle = 'rgba(255,255,255,0.08)'; c.beginPath(); c.arc(cx, cy, r, 0.75 * Math.PI, 2.25 * Math.PI); c.stroke();
-    c.strokeStyle = color; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, r, 0.75 * Math.PI, (0.75 + 1.5 * v) * Math.PI); c.stroke(); c.lineCap = 'butt';
+    c.strokeStyle = color; c.lineCap = 'round'; c.shadowColor = color; c.shadowBlur = 18; c.beginPath(); c.arc(cx, cy, r, 0.75 * Math.PI, (0.75 + 1.5 * v) * Math.PI); c.stroke(); c.shadowBlur = 0; c.lineCap = 'butt';
     // graduations
     c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,0.25)';
     for (let i = 0; i <= 20; i++) { const a = (0.75 + 1.5 * i / 20) * Math.PI, r1 = r + 14, r2 = r + (i % 5 === 0 ? 24 : 19); c.beginPath(); c.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); c.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); c.stroke(); }
@@ -52,7 +53,7 @@ function segBar(c, x, y, w, v, color, t, delay) {
         const on = i < Math.round(n * v * k);
         c.fillStyle = on ? color : 'rgba(255,255,255,0.08)';
         c.globalAlpha = on ? 0.65 + 0.35 * Math.sin(t * 3 + i * 0.5) * 0.5 + 0.2 : 1;
-        c.fillRect(x + i * (sw + gap), y, sw, 14);
+        c.beginPath(); c.roundRect(x + i * (sw + gap), y, sw, 14, 3); c.fill();
     }
     c.globalAlpha = 1;
 }
@@ -109,8 +110,9 @@ function drawLeft(c, t, intro) {
     trackMap(c, 832, 268, 78, t, [[0.02, '2019', GR, -14, -12], [0.25, '2023', CY, 14, 6], [0.5, '2026', CY, 12, 22], [0.78, tr('NEXT', 'SUITE'), AM, -14, 6]]);
     // bas : objectif
     a(0.7); panel(c, 24, 392, 976, 62, null);
-    text(c, tr('NEXT STEP', 'PROCHAINE ÉTAPE'), 42, 421, DIM, 15, 'bold'); text(c, tr('END-OF-STUDIES INTERNSHIP', 'STAGE DE FIN D’ÉTUDES'), 42, 444, '#fff', 20, 'bold');
-    text(c, tr('FROM FEBRUARY 2027  ·  6 MONTHS', 'DÈS FÉVRIER 2027  ·  6 MOIS'), 330, 444, AM, 18, 'bold');
+    text(c, tr('NEXT STEP', 'PROCHAINE ÉTAPE'), 42, 421, DIM, 15, 'bold'); const job = tr('END-OF-STUDIES INTERNSHIP', 'STAGE DE FIN D’ÉTUDES');
+    text(c, job, 42, 444, '#fff', 20, 'bold'); const jobW = c.measureText(job).width;   // la date se place juste après, sans chevaucher
+    text(c, tr('FROM FEBRUARY 2027  ·  6 MONTHS', 'DÈS FÉVRIER 2027  ·  6 MOIS'), 42 + jobW + 22, 444, AM, 18, 'bold');
     text(c, tr('LONG-TERM TARGET', 'OBJECTIF À LONG TERME'), 700, 421, DIM, 15, 'bold'); text(c, tr('TEAM PRINCIPAL', 'TEAM PRINCIPAL'), 700, 444, CY, 20, 'bold');
     c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(870, 432, 112, 8);
     c.fillStyle = CY; c.fillRect(870, 432, 112 * (0.35 + 0.05 * Math.sin(t)), 8);
@@ -178,6 +180,9 @@ class CockpitScreen {
         c.setTransform(RES, 0, 0, RES, 0, 0);
         c.globalAlpha = 1; c.clearRect(0, 0, W, H);
         c.fillStyle = BG; c.fillRect(0, 0, W, H);
+        const bg = c.createRadialGradient(W / 2, H * 0.45, 40, W / 2, H / 2, W * 0.7); bg.addColorStop(0, 'rgba(40,80,70,0.35)'); bg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = bg; c.fillRect(0, 0, W, H);
+        c.fillStyle = 'rgba(168,216,192,0.035)'; for (let gx = 0; gx < W; gx += 32) c.fillRect(gx, 0, 1, H); for (let gy = 0; gy < H; gy += 32) c.fillRect(0, gy, W, 1);
         if (bootT < 0.25) {            // démarrage : trait lumineux
             const w = (W - 80) * (bootT / 0.25);
             c.fillStyle = CY; c.fillRect((W - w) / 2, H / 2 - 1, w, 3);

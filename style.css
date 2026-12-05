@@ -150,14 +150,6 @@ body {
 }
 .credits a { color: #777; text-decoration: none; }
 .credits a:hover { color: #fff; }
-/* --- CRÉDITS DES MODÈLES 3D (obligatoires : licence CC BY 4.0) --- */
-.credits {
-    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-    z-index: 15; font-size: 0.65rem; color: #555; letter-spacing: 0.3px;
-    white-space: nowrap;
-}
-.credits a { color: #777; text-decoration: none; }
-.credits a:hover { color: #fff; }
 
 /* --- NAVIGATION QUAND UN ÉCRAN DU COCKPIT EST ZOOMÉ --- */
 #screen-nav {
@@ -405,7 +397,12 @@ body.garage3d:not(.globe-mode) .garage-bg { opacity: 0; }
 #me-panel .m-stats { margin: 18px 0 4px; }
 #me-panel .m-link { margin-top: 20px; }
 body.garage3d.globe-mode .garage-bg { opacity: 0; }
-.q-btn { opacity: 0.55; font-size: 0.7rem; }
+/* Son et Qualité : deux petites icônes (le texte reste dans l'infobulle et pour les lecteurs d'écran) */
+.q-btn { display: inline-flex; align-items: center; justify-content: center; position: relative; width: 30px; height: 30px; border-radius: 50%; color: #c7d0da; opacity: 0.75; border: 1px solid rgba(199, 208, 218, 0.25); }
+.q-btn:hover, .q-btn:focus-visible { opacity: 1; color: #fff; border-color: rgba(255, 255, 255, 0.6); }
+.q-btn.hidden { display: none; }
+.q-btn svg { width: 16px; height: 16px; }
+.q-btn .q-badge { position: absolute; right: -5px; bottom: -4px; font-family: var(--mono); font-size: 0.55rem; font-weight: 700; letter-spacing: 0; color: #0d1117; background: #c7d0da; border-radius: 4px; padding: 1px 3px; line-height: 1; }
 #modal-content .m-sec { margin: 22px 0 8px; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(168,216,192,0.85); }
 #modal-content .m-video { display: block; width: 100%; max-width: 280px; border-radius: 12px; border: 1px solid rgba(168,216,192,0.25); margin: 0 auto; }
 #modal-content .m-phones { grid-template-columns: 1fr 1fr; }
@@ -452,7 +449,9 @@ body.garage3d.globe-mode .garage-bg { opacity: 0; }
 #me-panel .m-stats div { border-left-color: var(--signal); }
 .hub-label span { font-family: var(--mono); }
 .loader-text { color: #9aa4ae; font-family: var(--mono); }
-.credits { color: #7b848e; } .credits a { color: #9aa3ad; }
+/* crédits : petit, dans le coin en bas à gauche, plus lisible au survol */
+.credits { left: 14px; bottom: 8px; transform: none; font-size: 0.6rem; color: #7b848e; opacity: 0.45; transition: opacity 0.3s; } .credits a { color: #9aa3ad; }
+.credits:hover, .credits:focus-within { opacity: 1; }
 
 /* --- Téléphone : flèches du menu en bas (elles cachaient le globe et l'avatar) --- */
 @media (max-width:700px) {
@@ -488,3 +487,39 @@ body.to-overview .cinematic-nav, body.to-overview .hub-label, body.to-overview .
     border: 1px solid rgba(211, 218, 227, 0.45); border-radius: 6px; padding: 5px 8px; transition: border-color 0.2s, color 0.2s;
 }
 .lang-btn:hover, .lang-btn:focus-visible { color: #fff; border-color: #fff; }
+
+/* --- Carte contact en vue cockpit --- */
+#contact-card {
+    position: fixed; left: 24px; bottom: 34px; z-index: 45; width: 330px;
+    padding: 18px 20px; border-radius: 14px; color: #e6ebf5;
+    background: linear-gradient(160deg, rgba(20, 30, 28, 0.92), rgba(8, 12, 14, 0.92));
+    border: 1px solid rgba(168, 216, 192, 0.3); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px); transition: opacity 0.4s, transform 0.4s;
+}
+#contact-card.hidden { opacity: 0; transform: translateY(14px); pointer-events: none; }
+#contact-card .cc-eyebrow { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 2px; color: #a8d8c0; }
+#contact-card .cc-eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: #9fd8bd; box-shadow: 0 0 0 0 rgba(159, 216, 189, 0.6); animation: overviewPulse 2s ease-out infinite; }
+#contact-card h3 { margin: 8px 0 2px; font-size: 1.35rem; font-weight: 800; color: #fff; }
+#contact-card .cc-avail { margin: 0 0 14px; font-size: 0.8rem; color: #f2c14e; }
+#contact-card .cc-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(168, 216, 192, 0.08); }
+#contact-card .cc-main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #fff; font-weight: 600; font-size: 0.92rem; text-decoration: none; }
+#contact-card .cc-main:hover { text-decoration: underline; }
+#contact-card .cc-copy { flex: none; cursor: pointer; font: inherit; font-size: 0.75rem; font-weight: 700; color: #0d1117; background: #a8d8c0; border: 0; border-radius: 999px; padding: 6px 12px; }
+#contact-card .cc-copy:hover { background: #f2c14e; }
+#contact-card .cc-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#contact-card .cc-links a { flex: 1; text-align: center; white-space: nowrap; font-size: 0.8rem; font-weight: 600; color: #cfeaf3; text-decoration: none; padding: 8px 10px; border-radius: 999px; border: 1px solid rgba(168, 216, 192, 0.35); }
+#contact-card .cc-links a:hover, #contact-card .cc-links a:focus-visible { background: rgba(168, 216, 192, 0.15); color: #fff; }
+@media (max-width: 700px) {
+    #contact-card { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 14px 16px; }
+    #contact-card h3 { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) { #contact-card .cc-eyebrow i { animation: none; } }
+/* grand écran : la carte devient un bandeau sous les deux écrans du cockpit */
+@media (min-width: 901px) {
+    #contact-card { left: 50%; bottom: 22px; width: auto; max-width: calc(100vw - 340px); transform: translateX(-50%); display: flex; align-items: center; gap: 22px; padding: 14px 18px; }
+    #contact-card.hidden { transform: translate(-50%, 14px); }
+    #contact-card h3 { margin: 4px 0 0; font-size: 1.15rem; }
+    #contact-card .cc-avail { margin: 2px 0 0; white-space: nowrap; }
+    #contact-card .cc-row { min-width: 300px; }
+    #contact-card .cc-links { margin-top: 0; flex-wrap: nowrap; }
+}

@@ -38,6 +38,7 @@ const STATIC_FR = [
     ['.hub-label[data-hub="globe"]', '<b>Le globe</b><span>Expérience</span><em>Cliquer pour ouvrir →</em>'],
     ['.hub-label[data-hub="me"]', '<b>Tanguy</b><span>À propos</span><em>Cliquer pour ouvrir →</em>'],
     ['.hub-label[data-hub="car"]', '<b>La voiture</b><span>Projets</span><em>Cliquer pour ouvrir →</em>'],
+    ['.credits', 'Modèles 3D : <a href="https://sketchfab.com/3d-models/new-f1-car-2026-new-car-a5bd945a823e43ea958edb930548bd3b" target="_blank" rel="noopener">« NEW F1 CAR 2026 »</a> par <a href="https://sketchfab.com/abuhossain844" target="_blank" rel="noopener">Abu Saif</a> · <a href="https://sketchfab.com/3d-models/motor-v6-turbo-9addd2aefd944cae90a0f7151e039c77" target="_blank" rel="noopener">« Motor V6 Turbo »</a> par <a href="https://sketchfab.com/MAXVERSTAPPEN2025" target="_blank" rel="noopener">MAXVERSTAPPEN2025</a> · <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'],
     ['#hub-back', '✕ Fermer'], ['#me-back', '✕ Fermer'], ['#sn-close', '✕ Retour au cockpit'],
 ];
 const ARIA_FR = [
@@ -60,6 +61,4 @@ export function applyStaticText() {
     ARIA_FR.forEach(([sel, label]) => document.querySelectorAll(sel).forEach((el) => el.setAttribute('aria-label', label)));
     document.querySelectorAll('a[href="/overview/"]').forEach((a) => { a.setAttribute('href', '/overview/fr/'); });
     const ov = document.querySelector('.overview-btn'); if (ov) ov.title = 'Une page de résumé, sans 3D';
-    const snd = document.getElementById('sound-btn'); if (snd) snd.title = 'Son activé / coupé';
-    const q = document.getElementById('quality-btn'); if (q) q.title = 'Qualité d’affichage';
 }

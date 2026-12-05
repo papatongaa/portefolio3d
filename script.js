@@ -1129,7 +1129,11 @@ tick();
 // Bouton "Qualité" : Auto → Haute → Basse (recharge la page avec ?q=)
 const qualityBtn = document.getElementById('quality-btn');
 if (qualityBtn) {
-    qualityBtn.textContent = tr('Quality: ', 'Qualité : ') + (quality === 'haute' ? tr('High', 'Haute') : quality === 'basse' ? tr('Low', 'Basse') : 'Auto');
+    // icône écran + petite lettre A / H / B (Auto, Haute, Basse) ; le texte complet va dans l'infobulle
+    const qName = quality === 'haute' ? tr('High', 'Haute') : quality === 'basse' ? tr('Low', 'Basse') : 'Auto';
+    const qLabel = tr('Display quality: ', 'Qualité d’affichage : ') + qName + tr(' (click to change)', ' (cliquer pour changer)');
+    qualityBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="q-badge" aria-hidden="true">' + qName[0] + '</span>';
+    qualityBtn.title = qLabel; qualityBtn.setAttribute('aria-label', qLabel);
     qualityBtn.addEventListener('click', (e) => {
         e.preventDefault();
         const next = quality === 'auto' ? 'haute' : quality === 'haute' ? 'basse' : 'auto';
@@ -1166,3 +1170,39 @@ addEventListener('pageshow', (e) => {
     camera.position.copy(flySaved.pos); cameraLookAtTarget.copy(flySaved.look); hubMode = flySaved.hub; flySaved = null;
     flyFade.style.opacity = 0; document.body.classList.remove('to-overview');
 });
+
+
+// --- CARTE CONTACT (vue cockpit) : les écrans 3D ne sont pas cliquables, ici tout l'est (mail, téléphone, LinkedIn, CV) ---
+const contactCard = document.getElementById('contact-card');
+const EMAIL = 'tanguypavat8@gmail.com';
+contactCard.innerHTML = `
+    <div class="cc-id">
+    <div class="cc-eyebrow"><i></i>${tr('PIT RADIO · CONTACT', 'RADIO DES STANDS · CONTACT')}</div>
+    <h3>Tanguy Pavat</h3>
+    <p class="cc-avail">${tr('End-of-studies internship · from February 2027 · 6 months', 'Stage de fin d’études · dès février 2027 · 6 mois')}</p>
+    </div>
+    <div class="cc-row">
+        <a class="cc-main" href="mailto:${EMAIL}">${EMAIL}</a>
+        <button type="button" class="cc-copy">${tr('Copy', 'Copier')}</button>
+    </div>
+    <div class="cc-links">
+        <a href="tel:+33628373978">${tr('Call', 'Appeler')}</a>
+        <a href="https://www.linkedin.com/in/tanguy-pavat" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="docs/CV_Tanguy_Pavat.pdf" target="_blank" rel="noopener">CV (PDF) ↓</a>
+    </div>`;
+contactCard.setAttribute('aria-label', tr('Contact details', 'Coordonnées'));
+const copyBtn = contactCard.querySelector('.cc-copy');
+copyBtn.addEventListener('click', () => {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(EMAIL).then(() => {
+        copyBtn.textContent = tr('Copied ✓', 'Copié ✓');
+        setTimeout(() => { copyBtn.textContent = tr('Copy', 'Copier'); }, 1800);
+    }).catch(() => {});
+});
+// la carte apparaît avec les écrans du cockpit et disparaît avec eux
+let contactShown = false;
+(function watchContact() {
+    const on = cockpitScreens.isActive();
+    if (on !== contactShown) { contactShown = on; contactCard.classList.toggle('hidden', !on); }
+    requestAnimationFrame(watchContact);
+})();

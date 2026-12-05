@@ -41,7 +41,7 @@ export const panelsData = {
             ['Own company', 'CarZero, used by Paddon Racing Group']
         ])}
         <p>Just as an engine powers a car and is considered its core component, developing my own motorsport logistics app has been the centerpiece of my career to date.</p>
-        <p>With the support of <strong>WRC driver Hayden Paddon</strong>, I set out to replace the 30-page PDF schedule files that rally teams still rely on. In the digital age, even top-tier racing teams no longer use this kind of tool. So I used a no-code tool called Glide to handle the logistics of a few rallies during my time at the company, while coding the same app with a much broader vision: bringing it to market.</p>
+        <p>With the support of <strong>WRC driver Hayden Paddon</strong>, I set out to replace the 30-page PDF schedule files that rally teams still rely on. In the digital age, even top-tier racing teams still rely on this kind of tool. So I used a no-code tool called Glide to handle the logistics of a few rallies during my time at the company, while coding the same app with a much broader vision: bringing it to market.</p>
         <p>That app became <strong>CarZero</strong>: a simple, easy-to-use and 100% customizable solution for rally teams. Building it meant spending hours testing and talking with mechanics, drivers and managers, to make sure it meets everyone's needs.</p>
         <p>CarZero is available on the App Store (Play Store coming very soon). It is used by PRG, and will be used by Overdrive Racing from next season.</p>
         <div class="m-sec">The problem: messages everywhere</div>
