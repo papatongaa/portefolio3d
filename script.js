@@ -1178,16 +1178,22 @@ document.querySelectorAll('.overview-btn').forEach((btn) => btn.addEventListener
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const d = Math.max((ph / 2) / tanH, (pw / 2) / (tanH * camera.aspect)) * 1.04;   // panneau entier à l'écran
     gsap.killTweensOf(camera.position); gsap.killTweensOf(cameraLookAtTarget);
-    const mat = sign.material, glow = { k: 1 }, fov = { v: camera.fov };
-    const tl = gsap.timeline({ onComplete: go });
-    tl.to(cameraLookAtTarget, { x: center.x, y: center.y, z: center.z, duration: 0.95, ease: 'power2.inOut' }, 0)
-      .to(camera.position, { x: center.x, y: center.y, z: center.z + d, duration: 1.25, ease: 'power2.inOut' }, 0)
-      // avancée vers le nom
-      .to(cameraLookAtTarget, { x: name.x, y: name.y, z: name.z, duration: 0.75, ease: 'power2.in' }, 1.25)
-      .to(camera.position, { x: name.x, y: name.y, z: name.z + d * 0.3, duration: 0.75, ease: 'power2.in' }, 1.25)
-      .to(fov, { v: camera.fov + 8, duration: 0.75, ease: 'power2.in', onUpdate: () => { camera.fov = fov.v; camera.updateProjectionMatrix(); } }, 1.25)
-      .to(glow, { k: 1.7, duration: 0.7, ease: 'power1.in', onUpdate: () => mat.color.setScalar(glow.k) }, 1.25)
-      .to(flyFade, { opacity: 1, duration: 0.35, ease: 'power1.in' }, 1.66);
+    // un seul mouvement continu : la caméra suit une courbe qui passe par la vue de face (sans s'y arrêter)
+    // puis plonge vers le nom ; la visée se tourne vers le panneau dès le début
+    const posCurve = new THREE.CatmullRomCurve3([camera.position.clone(), new THREE.Vector3(center.x, center.y, center.z + d), new THREE.Vector3(name.x, name.y, name.z + d * 0.3)], false, 'centripetal');
+    const look0 = cameraLookAtTarget.clone(), mat = sign.material, fov0 = camera.fov, P = { p: 0 };
+    const DUR = 1.9;
+    gsap.timeline({ onComplete: go })
+      .to(P, { p: 1, duration: DUR, ease: 'power2.in', onUpdate: () => {
+          const p = P.p;
+          posCurve.getPointAt(p, camera.position);
+          const k = 1 - Math.pow(1 - Math.min(1, p * 1.6), 3);           // la visée arrive vite sur le panneau…
+          cameraLookAtTarget.lerpVectors(look0, center, k).lerp(name, Math.max(0, (p - 0.45) / 0.55));   // …puis glisse vers le nom
+          const end = Math.max(0, (p - 0.55) / 0.45);                     // dernière partie : léger élargissement et lueur
+          camera.fov = fov0 + 8 * end * end; camera.updateProjectionMatrix();
+          mat.color.setScalar(1 + 0.7 * end);
+      } }, 0)
+      .to(flyFade, { opacity: 1, duration: 0.35, ease: 'power1.in' }, DUR - 0.3);
 }));
 // retour avec le bouton « précédent » du navigateur : on remet la scène comme avant
 addEventListener('pageshow', (e) => {
