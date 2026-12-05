@@ -240,7 +240,7 @@ function logoTexture(word, fg, ink) {
     const t = new THREE.CanvasTexture(cv); t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
     return { tex: t, aspect: cv.width / cv.height };
 }
-const FIN = { y: 0.455, z: -4.05, w: 0.48 };   // centre du logo sur l'aileron de requin (repère du modèle)
+const COVER = { y: 0.3, z: -3.6, w: 0.5 };   // logo sur les flancs du capot moteur (repère du modèle)
 function addLogos(model) {
     model.updateMatrixWorld(true);
     const white = logoTexture(true, '#ffffff', '#ffffff'), mark = logoTexture(false, '#ffffff', '#ffffff'), green = logoTexture(true, CZ.green, CZ.ink);
@@ -248,18 +248,13 @@ function addLogos(model) {
     const targets = []; model.traverse((o) => { if (o.isMesh) targets.push(o); });
     const ray = new THREE.Raycaster(), P = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(model.matrixWorld);
     const spots = [
+        { from: [1.5, COVER.y, COVER.z], dir: [-1, 0, 0], logo: white, w: COVER.w, depth: 0.1 },   // capot moteur, côté droit
+        { from: [-1.5, COVER.y, COVER.z], dir: [1, 0, 0], logo: white, w: COVER.w, depth: 0.1 },   // capot moteur, côté gauche
         { from: [0, 1.5, -1.25], dir: [0, -1, 0], logo: mark, w: 0.16, up: [0, 0, 1] },   // dessus du nez
         { from: [1.5, 0.18, -4.95], dir: [-1, 0, 0], logo: green, w: 0.36 },    // dérive droite de l'aileron arrière
         { from: [-1.5, 0.18, -4.95], dir: [1, 0, 0], logo: green, w: 0.36 }     // dérive gauche
     ];
     const toModel = new THREE.Matrix4().copy(model.matrixWorld).invert();
-    // aileron de requin du capot moteur : une plaque plate, le logo s'y pose sans déformation (une face de chaque côté)
-    for (const side of [1, -1]) {
-        const w = FIN.w, geo = new THREE.PlaneGeometry(w, w / green.aspect);
-        geo.rotateY(side * Math.PI / 2); geo.translate(side * 0.004, FIN.y, FIN.z);
-        const mat = new THREE.MeshStandardMaterial({ map: green.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: 0.4, metalness: 0.1 });
-        const fin = new THREE.Mesh(geo, mat); fin.userData.decal = true; fin.renderOrder = 2; model.add(fin);
-    }
     for (const sp of spots) {
         const o = P(...sp.from), d = new THREE.Vector3(...sp.dir).transformDirection(model.matrixWorld);
         ray.set(o, d); const hit = ray.intersectObjects(targets, false)[0];
@@ -268,7 +263,7 @@ function addLogos(model) {
         if (n.dot(d) > 0) n.negate();
         const up = new THREE.Vector3(...(sp.up || [0, 1, 0])).transformDirection(model.matrixWorld);
         const rot = new THREE.Matrix4().lookAt(hit.point, hit.point.clone().sub(n), up);
-        const w = sp.w * k, size = new THREE.Vector3(w, w / sp.logo.aspect, 0.25 * k);
+        const w = sp.w * k, size = new THREE.Vector3(w, w / sp.logo.aspect, (sp.depth || 0.25) * k);
         const euler = new THREE.Euler().setFromRotationMatrix(rot), zone = new THREE.Sphere(hit.point, w * 0.6);
         const mat = new THREE.MeshStandardMaterial({ map: sp.logo.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: 0.4, metalness: 0.1 });
         // la carrosserie est en plusieurs morceaux : l'autocollant se pose sur chaque morceau qu'il touche (sauf les pneus)

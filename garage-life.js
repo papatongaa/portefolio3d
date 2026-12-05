@@ -142,7 +142,7 @@ export function createOutside({ HALF, withSky = true, flow = 0 }) {   // flow : 
         const [c, a] = liveries[i % liveries.length];
         const car = makeRacer(c, a); car.visible = false;
         root.add(car);
-        racers.push({ obj: car, active: false, wait: rnd(6, 14 + i * 9), v: 0, dir: 1, lane: 0 });
+        racers.push({ obj: car, active: false, wait: rnd(4, 20 + i * 12), v: 0, dir: 1, lane: 0 });
     }
     function update(dt) {
         for (const r of racers) {
@@ -154,11 +154,13 @@ export function createOutside({ HALF, withSky = true, flow = 0 }) {   // flow : 
                     r.obj.rotation.y = r.dir > 0 ? 0 : Math.PI;
                     r.obj.position.set(TRACK_X + r.lane, 0, r.z);   // placée avant d'être affichée (sinon elle clignote au centre du garage)
                     r.obj.visible = true;
+                    // parfois une bagarre : une 2e voiture suit de très près (intervalles irréguliers, plus naturel)
+                    if (Math.random() < 0.3) { const f = racers.find((o) => !o.active && o.wait > 2); if (f) f.wait = rnd(0.35, 1.3); }
                 }
             } else {
                 r.z += r.dir * r.v * dt;
                 r.obj.position.set(TRACK_X + r.lane, 0, r.z);
-                if (Math.abs(r.z) > LEN - 10 && r.z * r.dir > 0) { r.active = false; r.obj.visible = false; r.wait = rnd(22, 40); }
+                if (Math.abs(r.z) > LEN - 10 && r.z * r.dir > 0) { r.active = false; r.obj.visible = false; r.wait = rnd(14, 52); }
             }
         }
     }

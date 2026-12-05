@@ -10,7 +10,7 @@ const FILES = {
 };
 // F1 V10 qui passe devant les fenêtres : joué avec Web Audio (gauche / droite suivant la voiture).
 // Étouffé (passe-bas) et moins fort : on l'entend à travers les murs de la salle.
-const PASS = { src: 'sounds/passby.mp3', volume: 0.42, muffle: 650, gap: 7 };
+const PASS = { src: 'sounds/passby.mp3', volume: 0.42, muffle: 650 };
 // Feux de départ : le fichier contient un grondement grave très fort (les bips sont 45 dB plus bas).
 // On coupe les graves (passe-haut) et on remonte le reste : on n'entend plus que les bips.
 const INTRO = { src: 'sounds/lights.mp3', cut: 420, gain: 24 };
@@ -40,7 +40,7 @@ export function createAudio(button) {
     // Web Audio : créé tout de suite, il ne joue qu'après le premier clic (resume)
     const Ctx = window.AudioContext || window.webkitAudioContext;
     const ac = Ctx ? new Ctx() : null;
-    let passBuf = null, playing = 0, lastPass = -99;
+    let passBuf = null, playing = 0;
     const load = (src) => exists(src).then((ok) => ok ? fetch(src).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)) : null).catch(() => null);
     const introBuf = ac ? load(INTRO.src) : Promise.resolve(null);
     if (ac) exists(PASS.src).then((ok) => ok && fetch(PASS.src).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((buf) => { passBuf = buf; show(); }).catch(() => {}));
@@ -106,8 +106,7 @@ export function createAudio(button) {
         // Voiture qui passe : offset = où commencer dans le fichier (pour que le pic tombe pile au passage).
         // Renvoie de quoi déplacer le son de gauche à droite pendant le passage.
         passBy(offset) {
-            if (!passBuf || muted || !started || ac.state !== 'running' || playing >= 1 || ac.currentTime - lastPass < PASS.gap) return null;
-            lastPass = ac.currentTime;
+            if (!passBuf || muted || !started || ac.state !== 'running' || playing >= 3) return null;   // 2 voitures presque ensemble : on entend les deux
             const src = ac.createBufferSource(); src.buffer = passBuf;
             const pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
             const g = ac.createGain(), t = ac.currentTime, peak = t + (PASS_PEAK - offset);

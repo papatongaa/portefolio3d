@@ -24,7 +24,7 @@ La voiture est devant à l'arrivée, les deux autres derrière. Flèches ←/→
 - garage-life.js : décor extérieur et voitures des fenêtres (createOutside).
 - hub.js : socles, globe, avatar. globe.js : globe et pins. content.js : textes des boîtes. cockpit-screens.js, places.js.
 - index.html, style.css, portfolio/ (page rouge style F1, aussi en anglais), photos/ (captures de l'app CarZero + vidéo).
-- Logos CarZero sur la voiture : carzero-logo.js (dessin exact de l'app) ; addLogos dans script.js (nez, dérives de l'aileron arrière, aileron de requin du capot : plaques plates, pas sur les pontons car trop courbés).
+- Logos CarZero sur la voiture : carzero-logo.js (dessin exact de l'app) ; addLogos dans script.js (nez, dérives de l'aileron arrière, flancs du capot moteur COVER, petite profondeur de projection ; pas sur les pontons ni sur l'aileron de requin).
 - assets : f1-car.glb (197k triangles, livrée CarZero peinte au chargement par paintLivery dans script.js), avatar.glb (compressé meshopt + WebP, chargé après la voiture), moteur glb (caché sauf vue rayons X).
 
 ## Style
@@ -43,7 +43,7 @@ La voiture est devant à l'arrivée, les deux autres derrière. Flèches ←/→
 Lancer un serveur statique à la racine (ex. `npx http-server -p 8000 -c-1` ; python n'est pas installé) et ouvrir http://localhost:8000. Pas d'étape de build.
 
 ## À faire
-- Sons en place (audio.js, Web Audio) : sounds/lights.mp3 (grondement coupé par passe-haut 420 Hz + gain 24, sinon on n'entend pas les bips ; feux calés : 1,1 s puis chaque seconde, vert à 6,6 s ; « CLICK TO START » si le navigateur bloque le son) et sounds/passby.mp3 (V10 étouffé passe-bas 650 Hz, pic à 3,0 s calé sur le passage aux fenêtres, 1 à la fois, 7 s mini entre deux, rien pendant l'écran de départ). Encore possibles : ambiance.mp3, moteur.mp3, whoosh.mp3, globe.mp3, tanguy.mp3.
+- Sons en place (audio.js, Web Audio) : sounds/lights.mp3 (grondement coupé par passe-haut 420 Hz + gain 24, sinon on n'entend pas les bips ; feux calés : 1,1 s puis chaque seconde, vert à 6,6 s ; « CLICK TO START » si le navigateur bloque le son) et sounds/passby.mp3 (V10 étouffé passe-bas 650 Hz, pic à 3,0 s calé sur le passage aux fenêtres, intervalles irréguliers + bagarres à 2 voitures (garage-life.js), 3 sons max, rien pendant l'écran de départ). Encore possibles : ambiance.mp3, moteur.mp3, whoosh.mp3, globe.mp3, tanguy.mp3.
 - Bouton FR/EN.
 - Tests mobile / pincement.
 - Garder noindex : le lien est donné directement aux recruteurs, Tanguy ne veut pas que le site soit public. Domaine perso éventuel plus tard.
