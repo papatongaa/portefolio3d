@@ -175,6 +175,7 @@ function checkAndStart() {
     if (isModelLoaded && areLightsReady) {
         setTimeout(() => {
             loaderText.innerText = "GREEN GREEN GREEN !";
+            sfx.green();
             lights.forEach(l => {
                 l.classList.remove('red');
                 l.classList.add('green');
@@ -1019,7 +1020,9 @@ const clock = new THREE.Clock();
 // tombe quand la voiture est au plus près (z = 0 sur sa piste), et il suit la voiture de gauche à droite.
 const _carPos = new THREE.Vector3();
 function passBySounds() {
-    if (!garage.group.visible || !document.getElementById('loader').classList.contains('hidden')) return;
+    if (!garage.group.visible) return;
+    // pendant l'écran de départ : les voitures déjà en route resteront muettes (sinon plusieurs démarrent d'un coup)
+    if (!document.getElementById('loader').classList.contains('hidden')) { for (const out of [garage.debug.outA, garage.debug.outB]) for (const r of out.racers) if (r.active) r.heard = true; return; }
     for (const out of [garage.debug.outA, garage.debug.outB]) for (const r of out.racers) {
         if (!r.active) { r.heard = false; r.snd = null; continue; }
         if (!r.heard && r.z * r.dir < 0) {

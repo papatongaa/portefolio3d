@@ -14,6 +14,10 @@ const PASS = { src: 'sounds/passby.mp3', volume: 0.18, muffle: 650 };
 // Feux de départ : le fichier contient un grondement grave très fort (les bips sont 45 dB plus bas).
 // On coupe les graves (passe-haut) et on remonte le reste : on n'entend plus que les bips.
 const INTRO = { src: 'sounds/lights.mp3', cut: 420, gain: 24 };
+// « Green, green, green! » du directeur de course, au passage au vert. Le fichier commence par 3,4 s de silence
+// et une phrase : on ne garde que les trois « green » (morceaux ci-dessous, en secondes), un peu espacés pour ralentir,
+// avec un effet radio (bande étroite, léger grésillement).
+const GREEN = { src: 'sounds/green.mp3', parts: [[4.53, 4.73], [4.73, 4.915], [4.915, 5.18]], pause: 0.13, volume: 0.9 };
 export const PASS_PEAK = 3.0;   // dans passby.mp3, la voiture est au plus près à 3,0 s (le son du moteur chute)
 const PASS_TAIL = 2.5;          // après le passage, le son s'efface en 2 s (la voiture disparaît vite)
 
@@ -43,6 +47,7 @@ export function createAudio(button) {
     let passBuf = null, playing = 0;
     const load = (src) => exists(src).then((ok) => ok ? fetch(src).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)) : null).catch(() => null);
     const introBuf = ac ? load(INTRO.src) : Promise.resolve(null);
+    let greenBuf = null; if (ac) load(GREEN.src).then((b) => { greenBuf = b; });
     if (ac) exists(PASS.src).then((ok) => ok && fetch(PASS.src).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((buf) => { passBuf = buf; show(); }).catch(() => {}));
     const master = ac && ac.createGain();
     if (master) { master.gain.value = muted ? 0 : 1; master.connect(ac.destination); }
@@ -79,6 +84,30 @@ export function createAudio(button) {
         get muted() { return muted; },
         // Son des feux. Rejeté avec 'blocked' si le navigateur attend un clic, 'none' si pas de son.
         // Renvoie { time(), duration } pour caler les feux sur le son.
+        // Annonce radio « green green green »
+        green() {
+            if (!greenBuf || muted || !started || ac.state !== 'running') return;
+            const out = ac.createGain(); out.gain.value = GREEN.volume;
+            const hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), mid = ac.createBiquadFilter();
+            hp.type = 'highpass'; hp.frequency.value = 380; lp.type = 'lowpass'; lp.frequency.value = 3200;
+            mid.type = 'peaking'; mid.frequency.value = 1800; mid.gain.value = 6;
+            const shape = ac.createWaveShaper(), curve = new Float32Array(256);
+            for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(2.2 * x); }
+            shape.curve = curve;
+            hp.connect(lp).connect(mid).connect(shape).connect(out).connect(master);
+            let t = ac.currentTime + 0.05; const t0 = t;
+            for (const [a, b] of GREEN.parts) {
+                const src = ac.createBufferSource(), g = ac.createGain(), len = b - a;
+                src.buffer = greenBuf; src.connect(g).connect(hp);
+                g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.012);
+                g.gain.setValueAtTime(1, t + len - 0.02); g.gain.linearRampToValueAtTime(0, t + len);
+                src.start(t, a, len); t += len + GREEN.pause;
+            }
+            // souffle radio pendant l'annonce
+            const n = ac.createBuffer(1, Math.ceil(ac.sampleRate * (t - t0 + 0.1)), ac.sampleRate), nd = n.getChannelData(0);
+            for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * 0.035;
+            const ns = ac.createBufferSource(); ns.buffer = n; ns.connect(hp); ns.start(t0 - 0.03);
+        },
         async intro() {
             if (!ac || muted) throw 'none';
             const buf = await introBuf;
