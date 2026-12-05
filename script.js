@@ -138,6 +138,7 @@ function silentLights() {
 let synced = false;
 function syncedLights(intro) {
     if (synced) return; synced = true;
+    loaderText.innerText = 'ON THE GRID';
     startDelay = 0;
     const timer = setInterval(() => {
         const t = intro.time();
@@ -156,7 +157,7 @@ function syncedLights(intro) {
         const GO = ['touchend', 'click', 'keydown'];
         const onStart = () => {
             GO.forEach((g) => removeEventListener(g, onStart));
-            loaderEl.classList.remove('wait-click'); loaderText.innerText = 'ENGINE STARTING...';
+            loaderEl.classList.remove('wait-click'); loaderText.innerText = 'FORMATION LAP...';
             sfx.start(); go().catch(silentLights);
         };
         GO.forEach((g) => addEventListener(g, onStart));
@@ -1124,3 +1125,31 @@ if (qualityBtn) {
         location.href = u.toString();
     });
 }
+
+
+// --- QUICK OVERVIEW : la caméra entre dans le grand panneau du fond, puis la page « overview » s'ouvre ---
+const flyFade = document.createElement('div'); flyFade.id = 'fly-fade'; document.body.appendChild(flyFade);
+let flySaved = null;
+document.querySelectorAll('.overview-btn').forEach((btn) => btn.addEventListener('click', (e) => {
+    const url = btn.getAttribute('href');
+    if (!document.getElementById('loader').classList.contains('hidden') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // pas d'animation : lien normal
+    e.preventDefault();
+    if (flySaved) return;
+    flySaved = { pos: camera.position.clone(), look: cameraLookAtTarget.clone(), hub: hubMode };
+    hubMode = false;
+    document.body.classList.add('to-overview');
+    sfx.play('whoosh');
+    const c = garage.group.localToWorld(garage.screenCenter.clone());
+    gsap.killTweensOf(camera.position); gsap.killTweensOf(cameraLookAtTarget);
+    const tl = gsap.timeline({ onComplete: () => { location.href = url; } });
+    tl.to(cameraLookAtTarget, { x: c.x, y: c.y, z: c.z, duration: 1.0, ease: 'power2.inOut' }, 0)
+      .to(camera.position, { x: c.x, y: c.y, z: c.z + 7, duration: 1.0, ease: 'power2.inOut' }, 0)
+      .to(camera.position, { z: c.z + 0.25, duration: 0.9, ease: 'power3.in' }, 1.0)
+      .to(flyFade, { opacity: 1, duration: 0.35, ease: 'power1.in' }, 1.55);
+}));
+// retour avec le bouton « précédent » du navigateur : on remet la scène comme avant
+addEventListener('pageshow', (e) => {
+    if (!e.persisted || !flySaved) return;
+    camera.position.copy(flySaved.pos); cameraLookAtTarget.copy(flySaved.look); hubMode = flySaved.hub; flySaved = null;
+    flyFade.style.opacity = 0; document.body.classList.remove('to-overview');
+});
