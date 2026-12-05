@@ -1,3 +1,4 @@
+import { FR } from './i18n.js';
 // Données du globe (onglet Experience).
 // Pour ajouter un pays : une ligne dans COUNTRIES. Pour ajouter une épingle : un bloc dans PLACES.
 // kind des pays : 'home' = pays d'origine · 'work' = j'y ai travaillé / étudié · 'visit' = visité
@@ -184,3 +185,69 @@ export const PLACES = [
         text: '', photos: []
     },
 ];
+
+// ---------- VERSION FRANÇAISE (bouton FR) : remplace les textes ci-dessus ----------
+// Si tu modifies un texte en anglais plus haut, modifie-le aussi ici.
+const COUNTRIES_FR = {
+    '040': ['Autriche', 'Là où je suis né · revenu 2 fois'],
+    '250': ['France', 'Là où je vis et j’étudie'],
+    '124': ['Canada', 'J’y ai travaillé en 2019 · visité 2 fois'],
+    '440': ['Lituanie', 'Erasmus+ et stage, 2023 – 2025'],
+    '554': ['Nouvelle-Zélande', 'Paddon Racing Group, 2026'],
+    '818': ['Égypte', 'Visité'],
+    '840': ['États-Unis', 'Visités 2 fois'],
+    '826': ['Royaume-Uni', 'Angleterre 2 fois · Écosse 3 fois'],
+    '276': ['Allemagne', 'Visitée 3 fois'],
+    '348': ['Hongrie', 'Visitée'],
+    '380': ['Italie', 'Grand Prix d’Italie, Monza 2023'],
+    '056': ['Belgique', 'Grand Prix de Belgique, Spa 2023'],
+    '724': ['Espagne', 'Visitée'],
+    '620': ['Portugal', 'Visité'],
+    '756': ['Suisse', 'Visitée'],
+    '428': ['Lettonie', 'Visitée'],
+    '246': ['Finlande', 'Visitée'],
+    '504': ['Maroc', 'Visité'],
+    '480': ['Maurice', 'Visitée'],
+    '036': ['Australie', 'Visitée'],
+    '203': ['République tchèque', 'Visitée'],
+    '882': ['Samoa', 'Visité'],
+    '192': ['Cuba', 'Visitée'],
+};
+// [eyebrow, title, hook, text] ; null = on garde l'anglais (noms propres)
+const PLACES_FR = {
+    austria: ['LÀ OÙ TOUT A COMMENCÉ', 'Steyr, Autriche', 'Là où je suis né.', ''],
+    montreal: ['TRAVAIL · CANADA', 'Montreal Skeet Club', 'Été 2019 · Assistant d’exploitation',
+        'À 15 ans, je suis parti seul pour développer mes compétences à l’international, en travaillant un mois au Montreal Skeet Club. J’y ai appris à gérer des groupes de touristes internationaux, gagné une grande autonomie, et pris des initiatives sur un site de plusieurs dizaines d’hectares.'],
+    vilnius: ['ÉTUDES & TRAVAIL · LITUANIE', 'Erasmus+ à Vilnius', '2023 – 2025 · Université de Vilnius · Zala Arms',
+        'Une année Erasmus+ à l’Université de Vilnius, suivie d’un stage en management chez Zala Arms.'],
+    cromwell: ['TRAVAIL · NOUVELLE-ZÉLANDE', 'Paddon Racing Group', 'Avr. – août 2026 · Stagiaire en management',
+        'Cinq mois à Cromwell dans l’équipe de Hayden Paddon : j’ai revu les procédures de gestion et créé un suivi des tâches et un suivi des commandes d’atelier.'],
+    lille: ['ÉTUDES · FRANCE', 'Université de Lille', 'Master 2 · International Sport Administration',
+        'Là où j’étudie, et où je suis délégué de promo : l’interlocuteur principal entre les étudiants et l’équipe pédagogique. C’est aussi la base de beaucoup de mes expériences de bénévolat.'],
+    spa: ['GRAND PRIX · BELGIQUE', 'Grand Prix de Belgique', 'Spa-Francorchamps · 2023', ''],
+    monza: ['GRAND PRIX · ITALIE', 'Grand Prix d’Italie', 'Autodromo Nazionale Monza · 2023', ''],
+    paulricard: ['COMMISSAIRE TECHNIQUE · FRANCE', 'Circuit Paul Ricard', 'Le Castellet · Ultimate Cup Series 2022 · GT World Challenge 2023',
+        'Commissaire technique sur deux événements au Castellet : l’Ultimate Cup Series en 2022, puis le GT World Challenge en 2023.'],
+    lemans: ['ENDURANCE · FRANCE', 'Le Mans', 'GP Explorer 2023 · 24 Heures du Mans 2024', ''],
+    laquais: ['PILOTAGE · FRANCE', 'Circuit du Laquais', 'Stage de pilotage · 2022', ''],
+    romans: ['BÉNÉVOLAT · FRANCE', 'Romans-sur-Isère', 'Expériences de bénévolat', ''],
+    invercargill: ['RALLYE · NOUVELLE-ZÉLANDE', 'Invercargill', 'Rallye avec Paddon Racing Group', ''],
+    dunedin: ['RALLYE · NOUVELLE-ZÉLANDE', 'Dunedin', 'Rallye avec Paddon Racing Group', ''],
+    hastings: ['RALLYE · NOUVELLE-ZÉLANDE', 'Hastings', 'Rallye organisé à distance', ''],
+    whakatane: ['RALLYE · NOUVELLE-ZÉLANDE', 'Whakatane · Bay of Plenty', 'Rallye à venir', ''],
+    'us-ny': ['ÉTATS-UNIS', 'New York', 'Visité · New York', ''],
+    'us-ca': ['ÉTATS-UNIS', 'Californie', 'Visité · Los Angeles', ''],
+    'us-nv': ['ÉTATS-UNIS', 'Nevada', 'Visité · Las Vegas', ''],
+    'us-az': ['ÉTATS-UNIS', 'Arizona', 'Visité', ''],
+    'us-co': ['ÉTATS-UNIS', 'Colorado', 'Visité', ''],
+    algarve: ['COURSE · PORTUGAL', 'Autódromo Internacional do Algarve', 'Porsche Cup · manche Europe du Sud-Ouest', ''],
+};
+const NAMES_FR = { london: 'Londres', edinburgh: 'Édimbourg', hamburg: 'Hambourg', barcelona: 'Barcelone', geneva: 'Genève', havana: 'La Havane', 'us-ny': 'New York', 'algarve': 'Circuit de l’Algarve' };
+if (FR) {
+    for (const [id, [name, note]] of Object.entries(COUNTRIES_FR)) if (COUNTRIES[id]) Object.assign(COUNTRIES[id], { name, note });
+    for (const p of PLACES) {
+        const f = PLACES_FR[p.id];
+        if (f) [p.eyebrow, p.title, p.hook, p.text] = f;
+        if (NAMES_FR[p.id]) p.name = NAMES_FR[p.id];
+    }
+}

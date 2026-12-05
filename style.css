@@ -482,3 +482,9 @@ body.to-overview .cinematic-nav, body.to-overview .hub-label, body.to-overview .
     color: #9aa4ae; font-size: 0.85rem; letter-spacing: 1px; text-decoration: none; border-bottom: 1px solid rgba(154, 164, 174, 0.4);
 }
 .loader-skip:hover, .loader-skip:focus-visible { color: #a8d8c0; border-color: #a8d8c0; }
+/* bouton de langue FR / EN */
+.lang-btn {
+    color: #d3dae3; text-decoration: none; font-size: 0.78rem; font-weight: 700; letter-spacing: 1.5px; line-height: 1;
+    border: 1px solid rgba(211, 218, 227, 0.45); border-radius: 6px; padding: 5px 8px; transition: border-color 0.2s, color 0.2s;
+}
+.lang-btn:hover, .lang-btn:focus-visible { color: #fff; border-color: #fff; }

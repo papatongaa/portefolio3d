@@ -4,7 +4,11 @@ import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { drawCarZeroLogo, logoWidth, CZ } from './carzero-logo.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createCockpitScreens } from './cockpit-screens.js';
-import { panelsData, meCard, screenData } from './content.js';
+import * as contentEn from './content.js';
+import * as contentFr from './content-fr.js';
+import { FR, t as tr, applyStaticText } from './i18n.js';
+applyStaticText();   // textes fixes de la page en français si besoin + bouton FR/EN
+const { panelsData, meCard, screenData } = FR ? contentFr : contentEn;
 import { createGlobe, placeCardHTML } from './globe.js';
 import { createGarage } from './garage.js';
 import { createAvatar } from './avatar.js';
@@ -146,13 +150,17 @@ function syncedLights(intro) {
         if (t >= LIGHTS_OUT || t >= intro.duration) { clearInterval(timer); LIGHT_AT.forEach((_, i) => lightOn(i)); areLightsReady = true; checkAndStart(); }
     }, 25);
 }
+// Changement de langue : la page se recharge sans rejouer les feux (déjà vus)
+const quickStart = sessionStorage.getItem('quickStart') === '1';
+sessionStorage.removeItem('quickStart');
 (function startLights() {
+    if (quickStart) { lights.forEach((l) => l.classList.add('red')); loaderText.innerText = tr('LOADING...', 'CHARGEMENT...'); areLightsReady = true; startDelay = 0; return; }
     if (sfx.muted) return silentLights();
     const go = () => sfx.intro().then((intro) => { sfx.start(); syncedLights(intro); });
     go().catch((e) => {
         if (e !== 'blocked') return silentLights();   // pas de fichier son : feux sans son
         const loaderEl = document.getElementById('loader');
-        loaderText.innerText = 'CLICK TO START'; loaderEl.classList.add('wait-click');
+        loaderText.innerText = tr('CLICK TO START', 'CLIQUEZ POUR DÉMARRER'); loaderEl.classList.add('wait-click');
         // touchend / click : seuls gestes qui débloquent le son sur iPhone / iPad
         const GO = ['touchend', 'click', 'keydown'];
         const onStart = () => {
@@ -174,6 +182,11 @@ manager.onError = (url) => {
 };
 
 function checkAndStart() {
+    if (isModelLoaded && areLightsReady && quickStart) {   // pas de « green green green » : on entre directement
+        const loaderEl = document.getElementById('loader');
+        loaderEl.style.opacity = 0; setTimeout(() => loaderEl.classList.add('hidden'), 500);
+        return;
+    }
     if (isModelLoaded && areLightsReady) {
         setTimeout(() => {
             loaderText.innerText = "GREEN GREEN GREEN !";
@@ -470,7 +483,7 @@ const HUB_VIEW = {   // ordinateur / téléphone en portrait (plus près, anneau
 };
 // Menu tournant : les 3 parties (globe, voiture, Tanguy) tournent sur un anneau. Celle de devant est cliquable.
 const HUB_ORDER = ['globe', 'car', 'me'];
-const HUB_NAME = { globe: 'The Globe', car: 'The Car', me: 'Tanguy' };
+const HUB_NAME = { globe: tr('The Globe', 'Le globe'), car: tr('The Car', 'La voiture'), me: 'Tanguy' };
 let hubIdx = 1;
 const hubState = { phase: 1, away: 0, carFull: 0 };   // phase = position sur l'anneau · away = les deux autres glissent hors champ · carFull = la voiture vient au centre
 const RING = { z0: -3.7, rx: 5.6, rz: 2.5 };
@@ -737,7 +750,7 @@ function showOnScreen(key, index) {
     gsap.to('.panel', { opacity: 0, duration: 0.4 });
     document.querySelectorAll('.panel').forEach(p => p.style.pointerEvents = 'none');
     if (d.link) { shLink.textContent = d.link.label; shLink.href = d.link.href; shLink.classList.remove('hidden'); }
-    else if (d.goto) { shLink.textContent = 'See it on the globe →'; shLink.href = '#'; shLink.dataset.goto = d.goto; shLink.classList.remove('hidden'); }
+    else if (d.goto) { shLink.textContent = tr('See it on the globe →', 'Voir sur le globe →'); shLink.href = '#'; shLink.dataset.goto = d.goto; shLink.classList.remove('hidden'); }
     else shLink.classList.add('hidden');
     if (!d.goto) delete shLink.dataset.goto;
     screenHud.classList.remove('hidden');
@@ -1116,7 +1129,7 @@ tick();
 // Bouton "Qualité" : Auto → Haute → Basse (recharge la page avec ?q=)
 const qualityBtn = document.getElementById('quality-btn');
 if (qualityBtn) {
-    qualityBtn.textContent = 'Quality: ' + (quality === 'haute' ? 'High' : quality === 'basse' ? 'Low' : 'Auto');
+    qualityBtn.textContent = tr('Quality: ', 'Qualité : ') + (quality === 'haute' ? tr('High', 'Haute') : quality === 'basse' ? tr('Low', 'Basse') : 'Auto');
     qualityBtn.addEventListener('click', (e) => {
         e.preventDefault();
         const next = quality === 'auto' ? 'haute' : quality === 'haute' ? 'basse' : 'auto';

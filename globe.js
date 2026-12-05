@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { t as tr } from './i18n.js';
 import { COUNTRIES, PLACES, ORIGIN } from './places.js';
 
 const D2R = Math.PI / 180;
@@ -165,7 +166,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
     }
     function load() {
         if (loading) return loading;
-        el.name.textContent = 'Loading map…';
+        el.name.textContent = tr('Loading map…', 'Chargement de la carte…');
         loading = ensureWorld().then(() => build());
         return loading;
     }
@@ -233,13 +234,13 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         for (const p of PLACES) {
             const b = document.createElement('button');
             b.className = `gpin gpin-${p.type} ${p.lab === 'l' || p.id === 'austria' ? 'lab-l' : ''}`;
-            if (p.type !== 'city') b.setAttribute('aria-label', `${p.name}: open details`);
+            if (p.type !== 'city') b.setAttribute('aria-label', `${p.name}${tr(': open details', ' : ouvrir le détail')}`);
             b.innerHTML = `<i></i><span>${p.name}</span>`;
             if (p.type !== 'city') b.addEventListener('click', (e) => { e.stopPropagation(); onPlace && onPlace(p); });
             el.labels.appendChild(b);
             pinEls.set(p.id, { el: b, p, v: ll(p.lon, p.lat), shown: false });
         }
-        el.name.textContent = 'Experience';
+        el.name.textContent = tr('Experience', 'Expérience');
         if (active) revealArcs();
     }
 
@@ -347,10 +348,10 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
 
     function setFocusUI(id) {
         if (!id) {
-            el.name.textContent = 'Experience';
-            el.sub.textContent = 'Where the sport and the studies took me';
+            el.name.textContent = tr('Experience', 'Expérience');
+            el.sub.textContent = tr('Where the sport and the studies took me', 'Là où le sport et les études m’ont emmené');
             el.back.classList.add('hidden');
-            el.hint.textContent = 'Drag to rotate · scroll to zoom · click a highlighted country';
+            el.hint.textContent = tr('Drag to rotate · scroll to zoom · click a highlighted country', 'Glisser pour tourner · molette pour zoomer · cliquer sur un pays en couleur');
             return;
         }
         const c = COUNTRIES[id];
@@ -358,7 +359,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         el.sub.textContent = c.note;
         el.back.classList.remove('hidden');
         const n = PLACES.filter((p) => p.country === id).length;
-        el.hint.textContent = n ? 'Click a pin to see the story' : 'No pins here yet';
+        el.hint.textContent = n ? tr('Click a pin to see the story', 'Cliquer sur une épingle pour lire l’histoire') : tr('No pins here yet', 'Pas encore d’épingle ici');
     }
 
     // Carte détaillée posée sur le globe, dans la zone du pays

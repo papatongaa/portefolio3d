@@ -8,7 +8,7 @@ Ne jamais afficher ni écrire le token / l'ID de compte Cloudflare.
 
 ## Règles de travail
 - Parler à Tanguy en FRANÇAIS, mots simples, réponses courtes.
-- Le TEXTE DU SITE reste en ANGLAIS (un bouton FR/EN est prévu plus tard). Ne jamais le traduire sans demande.
+- Le site est en ANGLAIS par défaut, avec un bouton FR/EN (i18n.js : langue retenue dans localStorage, ?lang=fr force le français ; au changement, rechargement sans rejouer les feux). Tout texte modifié doit l'être dans les DEUX langues : content.js + content-fr.js, places.js (bloc FR en bas), et les tr('EN', 'FR') dans globe.js, garage.js, cockpit-screens.js, script.js, audio.js, textes fixes de index.html dans i18n.js (STATIC_FR).
 - Ne rien inventer sur Tanguy, CarZero ou ses expériences : uniquement des faits donnés par lui.
 - Publier après chaque étape (commit + push) et vérifier que l'action GitHub passe au vert.
 
@@ -46,6 +46,5 @@ Lancer un serveur statique à la racine (ex. `npx http-server -p 8000 -c-1` ; py
 ## À faire
 - Écran de départ : « FORMATION LAP... » au chargement, « ON THE GRID » pendant les feux.
 - Sons en place (audio.js, Web Audio) : sounds/lights.mp3 (grondement coupé par passe-haut 420 Hz + gain 24, sinon on n'entend pas les bips ; son découpé bip par bip : 1 feu toutes les LIGHT_GAP = 0,925 s (audio.js) ; feux 0,13 s avant le bip car l’affichage a du retard ; « CLICK TO START » si le navigateur bloque le son ; iPhone/iPad : son débloqué seulement sur touchend/click, pas pointerdown ; sans son les feux gardent le rythme d'1 s) et sounds/passby.mp3 (V10 étouffé passe-bas 650 Hz, pic à 3,0 s calé sur le passage aux fenêtres, intervalles irréguliers + bagarres à 2 voitures (garage-life.js), 3 sons max, rien pendant l'écran de départ). sounds/green.mp3 (« green green green » au passage au vert : on garde 4,53–5,18 s en 3 morceaux espacés de 0,05 s, effet radio ; la phrase avant est coupée). Encore possibles : ambiance.mp3, moteur.mp3, whoosh.mp3, globe.mp3, tanguy.mp3.
-- Bouton FR/EN.
 - Tests mobile / pincement.
 - Garder noindex : le lien est donné directement aux recruteurs, Tanguy ne veut pas que le site soit public. Domaine perso éventuel plus tard.

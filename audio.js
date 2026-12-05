@@ -28,6 +28,8 @@ const PASS_TAIL = 2.5;          // après le passage, le son s'efface en 2 s (la
 // (Cloudflare renvoie la page d'accueil pour un fichier absent).
 const exists = (src) => fetch(src, { method: 'HEAD' }).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('audio')).catch(() => false);
 
+import { t as tr } from './i18n.js';
+
 export function createAudio(button) {
     const sounds = {};
     let muted = localStorage.getItem('muted') === '1';
@@ -58,7 +60,7 @@ export function createAudio(button) {
     document.addEventListener('visibilitychange', () => { if (ac && started) document.hidden ? ac.suspend() : ac.resume(); });
 
     function render() {
-        button.textContent = muted ? 'Sound: off' : 'Sound: on';
+        button.textContent = muted ? tr('Sound: off', 'Son : coupé') : tr('Sound: on', 'Son : activé');
         button.setAttribute('aria-pressed', String(!muted));
     }
     function startAmbiance() {
