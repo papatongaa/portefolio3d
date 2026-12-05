@@ -45,7 +45,7 @@ La voiture est devant à l'arrivée, les deux autres derrière. Flèches ←/→
 Lancer un serveur statique à la racine (ex. `npx http-server -p 8000 -c-1` ; python n'est pas installé) et ouvrir http://localhost:8000. Pas d'étape de build.
 
 ## À faire
-- Écran de départ : « FORMATION LAP... » au chargement, « ON THE GRID » pendant les feux.
+- Écran de départ : « FORMATION LAP... » au chargement, « ON THE GRID » pendant les feux. Les feux ne se jouent qu’une fois par visite (sessionStorage introSeen) : retour depuis l’overview, rechargement ou changement de langue = entrée directe. L’ancien hologramme vert de Tanguy est supprimé (hub.js), seul l’avatar 3D reste.
 - Sons en place (audio.js, Web Audio) : sounds/lights.mp3 (grondement coupé par passe-haut 420 Hz + gain 24, sinon on n'entend pas les bips ; son découpé bip par bip : 1 feu toutes les LIGHT_GAP = 0,925 s (audio.js) ; feux 0,13 s avant le bip car l’affichage a du retard ; « CLICK TO START » si le navigateur bloque le son ; iPhone/iPad : son débloqué seulement sur touchend/click, pas pointerdown ; sans son les feux gardent le rythme d'1 s) et sounds/passby.mp3 (V10 étouffé passe-bas 650 Hz, pic à 3,0 s calé sur le passage aux fenêtres, intervalles irréguliers + bagarres à 2 voitures (garage-life.js), 3 sons max, rien pendant l'écran de départ). sounds/green.mp3 (« green green green » au passage au vert : on garde 4,53–5,18 s en 3 morceaux espacés de 0,05 s, effet radio ; la phrase avant est coupée). Encore possibles : ambiance.mp3, moteur.mp3, whoosh.mp3, globe.mp3, tanguy.mp3.
 - Tests mobile / pincement.
 - Garder noindex : le lien est donné directement aux recruteurs, Tanguy ne veut pas que le site soit public. Domaine perso éventuel plus tard.

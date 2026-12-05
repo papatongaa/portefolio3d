@@ -4,7 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // Les deux objets du garage qui accompagnent la voiture :
 //  - le mini-globe (à gauche) -> Experience
-//  - l'hologramme de Tanguy (au milieu) -> About me
+//  - l'avatar 3D de Tanguy -> About me
 // Le sol du garage est à y = 0 dans ce groupe ; on le pose avec setFloorY().
 const GREEN = 0x9fd8bd, CYAN = 0xa8d8c0;
 
@@ -49,40 +49,13 @@ export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatar
     const globeHit = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 4.2, 12), new THREE.MeshBasicMaterial({ visible: false }));
     globeHit.position.y = 2.1; globeRoot.add(globeHit);
 
-    // ---------- hologramme de Tanguy ----------
+    // ---------- Tanguy (socle + avatar 3D ; l'ancien hologramme vert a été supprimé) ----------
     const meRoot = new THREE.Group(); meRoot.position.copy(HUB_POS.me); group.add(meRoot);
     meRoot.add(pedestal(1.0, 0.5));
-    const holoMat = new THREE.ShaderMaterial({
-        transparent: true, depthWrite: false, side: THREE.DoubleSide,
-        uniforms: { map: { value: null }, time: { value: 0 }, ready: { value: 0 } },
-        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: `
-            uniform sampler2D map; uniform float time; uniform float ready; varying vec2 vUv;
-            void main(){
-                vec4 t = texture2D(map, vUv);
-                float lum = dot(t.rgb, vec3(0.3, 0.59, 0.11));
-                vec3 holo = mix(t.rgb * vec3(0.75, 1.5, 1.1), vec3(0.2, 1.0, 0.65) * lum * 2.0, 0.35) * 1.25;
-                float scan = 0.78 + 0.22 * sin(vUv.y * 260.0 - time * 3.0);
-                float band = smoothstep(0.0, 0.04, abs(fract(vUv.y * 0.6 - time * 0.12) - 0.5) - 0.46) * 0.35;
-                float a = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x) * smoothstep(0.0, 0.2, vUv.y) * smoothstep(1.0, 0.9, vUv.y);
-                float flick = 0.93 + 0.07 * sin(time * 23.0) * sin(time * 7.0);
-                gl_FragColor = vec4((holo + band) * scan * flick, a * ready);
-            }`
-    });
-    new THREE.TextureLoader().load(photoUrl, (tex) => {
-        tex.encoding = THREE.LinearEncoding;
-        tex.repeat.set(0.56, 1); tex.offset.set(0.22, 0);   // coupe en portrait, visage au centre
-        holoMat.uniforms.map.value = tex; holoMat.uniforms.ready.value = 1;
-    });
-    const holo = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.8), holoMat);
-    holo.position.y = 0.5 + 0.35 + 1.9; meRoot.add(holo);
-    // faisceau lumineux sous l'hologramme
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.0, 0.9, 40, 1, true), new THREE.MeshBasicMaterial({ color: GREEN, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
-    beam.position.y = 0.5 + 0.45; meRoot.add(beam);
     const meHit = new THREE.Mesh(new THREE.BoxGeometry(2.9, 4.6, 1.2), new THREE.MeshBasicMaterial({ visible: false }));
     meHit.position.y = 2.4; meRoot.add(meHit);
 
-    // ---------- le vrai avatar 3D de Tanguy (Avaturn) : remplace l'hologramme dès qu'il est chargé ----------
+    // ---------- l'avatar 3D de Tanguy (Avaturn), chargé après la voiture ----------
     let mixer = null, avatar = null, avatarYaw = 0;
     const AV_SCALE = 2.0;       // l'avatar fait ~1,89 m : environ 3,8 unités de haut dans le garage
     // avatarWhen : on attend que la voiture soit chargée (4 Mo de moins à l'ouverture du site)
@@ -92,8 +65,7 @@ export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatar
         avatar.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.envMapIntensity = 0.7; }); } });
         meRoot.add(avatar);
         if (gltf.animations && gltf.animations.length) { mixer = new THREE.AnimationMixer(avatar); const a = mixer.clipAction(gltf.animations[0]); a.play(); }
-        holo.visible = false; beam.visible = false;     // plus besoin de l'hologramme
-    }, undefined, () => { /* pas de fichier : l'hologramme reste */ }));
+    }, undefined, () => {}));
 
     let t = 0;
     function update(delta, camera) {
@@ -105,10 +77,6 @@ export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatar
         t += delta;
         ball.rotation.y += delta * 0.18;
         orbit.rotation.z += delta * 0.25;
-        holoMat.uniforms.time.value = t;
-        holo.position.y = 0.5 + 0.35 + 1.9 + Math.sin(t * 1.3) * 0.05;
-        // l'hologramme regarde toujours la caméra (rotation autour de l'axe vertical)
-        if (camera) { const p = camera.position; holo.rotation.y = Math.atan2(p.x - (meRoot.position.x), p.z - (meRoot.position.z)); }
     }
 
     return {

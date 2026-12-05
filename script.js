@@ -151,7 +151,8 @@ function syncedLights(intro) {
     }, 25);
 }
 // Changement de langue : la page se recharge sans rejouer les feux (déjà vus)
-const quickStart = sessionStorage.getItem('quickStart') === '1';
+// Les feux ne se jouent qu'une fois par visite : retour depuis l'overview, rechargement, changement de langue = entrée directe
+const quickStart = sessionStorage.getItem('quickStart') === '1' || sessionStorage.getItem('introSeen') === '1';
 sessionStorage.removeItem('quickStart');
 (function startLights() {
     if (quickStart) { lights.forEach((l) => l.classList.add('red')); loaderText.innerText = tr('LOADING...', 'CHARGEMENT...'); areLightsReady = true; startDelay = 0; return; }
@@ -199,6 +200,7 @@ function checkAndStart() {
                 const loaderEl = document.getElementById('loader');
                 loaderEl.style.opacity = 0;
                 setTimeout(() => loaderEl.classList.add('hidden'), 800);
+                sessionStorage.setItem('introSeen', '1');
             }, 1000);
         }, startDelay);
     }
