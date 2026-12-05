@@ -193,8 +193,6 @@ class CockpitScreen {
             c.globalAlpha = 1; c.textAlign = 'left';
         } else {
             this.def.draw(c, t, Math.min(1, (bootT - 0.5) / 0.5));
-            // fines lignes de balayage
-            c.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < H; y += 4) c.fillRect(0, y, W, 1);
         }
         this.texture.needsUpdate = true;
     }

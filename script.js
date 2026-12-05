@@ -30,9 +30,11 @@ const scene = new THREE.Scene();
 const sizes = { width: window.innerWidth, height: window.innerHeight };
 const camera = new THREE.PerspectiveCamera(45, sizes.width / sizes.height, 0.1, 400);
 // Sur un écran plus haut que large (téléphone), on élargit le champ de vision pour que la voiture rentre dans l'image
+let flySaved = null;   // état de la caméra avant l animation « Quick overview » (null = pas d animation en cours)
+const BASE = { fov: 45 };   // champ de vision normal (le cockpit zoome par-dessus, voir cockpitFov)
 function fitFieldOfView() {
     const aspect = sizes.width / sizes.height;
-    camera.fov = aspect < 1 ? Math.min(70, 45 / Math.pow(aspect, 0.75)) : 45;
+    camera.fov = BASE.fov = aspect < 1 ? Math.min(70, 45 / Math.pow(aspect, 0.75)) : 45;
     camera.updateProjectionMatrix();
 }
 fitFieldOfView();
@@ -708,9 +710,9 @@ document.querySelectorAll('.cam-btn:not(.q-btn)').forEach(btn => {
             camPos = { x: 0, y: 1, z: -6 };
         } else if (target === 'cockpit') {
             rotateCarTo(Math.PI);
-            camPos = { x: 0, y: -2.6, z: 0.5 };
-            lookPos = { x: 0, y: -2.6, z: -10 };
             setTimeout(() => { if (isCockpitView) cockpitScreens.show(); }, 1200);
+            moveToCockpit();
+            return;
         }
 
         moveCar(camPos, lookPos);
@@ -908,6 +910,28 @@ document.getElementById('close-modal').addEventListener('click', () => {
 // --- ÉCRANS DU COCKPIT : clic = on plonge dans l'écran, la page s'affiche en plein écran ---
 const COCKPIT_CAM = { x: 0, y: -2.6, z: 0.5 };
 const COCKPIT_LOOK = { x: 0, y: -2.6, z: -10 };
+// Vue cockpit : on cadre les deux écrans en grand (au lieu de rester assis à la place du pilote, où ils étaient minuscules).
+// Calculé avec la voiture déjà tournée (rotation finale = PI), en laissant de la place en bas pour le bandeau contact.
+function cockpitPose() {
+    // position finale de la voiture en vue cockpit (centrée, taille réelle, tournée) : elle y glisse pendant le trajet
+    const rot = carGroup.rotation.y, pos = carGroup.position.clone(), sc = carGroup.scale.x;
+    carGroup.rotation.y = Math.PI; carGroup.position.set(HUB_CAR.x, -3, HUB_CAR.z); carGroup.scale.setScalar(1); carGroup.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    cockpitScreens.screens.forEach((s) => box.expandByObject(s.plane));
+    carGroup.rotation.y = rot; carGroup.position.copy(pos); carGroup.scale.setScalar(sc); carGroup.updateMatrixWorld(true);
+    const mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+    const eye = offP(COCKPIT_CAM);                       // on reste à la place du pilote : rien ne cache les écrans
+    const cam = new THREE.Vector3(eye.x, eye.y, eye.z);
+    const dist = cam.distanceTo(mid);
+    // téléobjectif : champ de vision juste assez large pour les deux écrans (+ marge, + place pour le bandeau en bas)
+    const halfW = size.x / 2 * 1.3, halfH = size.y / 2 * 1.9;   // 1,3 : les bords les plus proches paraissent plus grands (perspective)
+    const tanV = Math.max(halfW / (dist * camera.aspect), halfH / dist);
+    const fov = Math.min(BASE.fov, THREE.MathUtils.radToDeg(2 * Math.atan(tanV)));
+    const look = mid.clone(); look.y -= dist * tanV * 0.25;   // les écrans montent un peu dans l'image
+    return { cam, look, fov };
+}
+let cockpitFov = null;   // zoom du cockpit (null = champ de vision normal)
+function moveToCockpit() { const p = cockpitPose(); cockpitFov = p.fov; moveCamera(p.cam, p.look); }
 const screenNav = document.getElementById('screen-nav');
 const screenNavLabel = document.getElementById('sn-label');
 let focusedScreen = null;
@@ -920,7 +944,7 @@ function resetScreenFocus() {
 function focusScreen(screen) {
     focusedScreen = screen;
     cockpitScreens.setFocused(screen);
-    const pose = cockpitScreens.focusPose(screen, camera);
+    const f = camera.fov; camera.fov = BASE.fov; const pose = cockpitScreens.focusPose(screen, camera); camera.fov = f;
     gsap.killTweensOf(camera.position); gsap.killTweensOf(cameraLookAtTarget);
     gsap.to(camera.position, { x: pose.position.x, y: pose.position.y, z: pose.position.z, duration: 1.2, ease: "power2.inOut" });
     gsap.to(cameraLookAtTarget, { x: pose.target.x, y: pose.target.y, z: pose.target.z, duration: 1.2, ease: "power2.inOut" });
@@ -930,7 +954,7 @@ function focusScreen(screen) {
 function unfocusScreen() {
     if (!focusedScreen) return;
     resetScreenFocus();
-    moveCar(COCKPIT_CAM, COCKPIT_LOOK);
+    moveToCockpit();
 }
 // les flèches passent d'un écran à l'autre
 function changePage() {
@@ -1082,6 +1106,10 @@ const tick = () => {
     globe.update(delta);
     avatar.update(delta);
     avatar.group.visible = SHOW_AVATAR && !globe.isActive();
+    {   // zoom du cockpit : on revient doucement au champ normal dès qu'on quitte la vue d'ensemble des écrans
+        const want = (cockpitFov && isCockpitView && !focusedScreen) ? cockpitFov : BASE.fov;
+        if (!flySaved && Math.abs(camera.fov - want) > 0.01) { camera.fov += (want - camera.fov) * Math.min(1, delta * 3); camera.updateProjectionMatrix(); }
+    }
     camera.lookAt(cameraLookAtTarget);
     cockpitScreens.update(delta);
 
@@ -1148,7 +1176,7 @@ if (qualityBtn) {
 
 // --- QUICK OVERVIEW : la caméra entre dans le grand panneau du fond, puis la page « overview » s'ouvre ---
 const flyFade = document.createElement('div'); flyFade.id = 'fly-fade'; document.body.appendChild(flyFade);
-let flySaved = null;
+// flySaved : déclaré en haut du fichier (utilisé aussi par tick)
 // Trajet : 1) la caméra vient se placer face au panneau, cadré en entier (la visée arrive un peu avant la caméra,
 // pour un virage doux) ; 2) elle avance vers le nom pendant que le panneau s'illumine ; 3) fondu vers la couleur
 // de la page « overview », puis la page s'ouvre. Depuis le globe ou le cockpit : simple fondu.
@@ -1234,7 +1262,7 @@ copyBtn.addEventListener('click', () => {
 // la carte apparaît avec les écrans du cockpit et disparaît avec eux
 let contactShown = false;
 (function watchContact() {
-    const on = cockpitScreens.isActive();
+    const on = cockpitScreens.isActive() && !focusedScreen;   // caché quand un écran est zoomé (ses boutons sont en bas)
     if (on !== contactShown) { contactShown = on; contactCard.classList.toggle('hidden', !on); }
     requestAnimationFrame(watchContact);
 })();
