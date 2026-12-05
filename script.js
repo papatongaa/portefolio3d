@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
+import { drawCarZeroLogo, logoWidth, CZ } from './carzero-logo.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createCockpitScreens } from './cockpit-screens.js';
 import { panelsData, meCard, screenData } from './content.js';
@@ -175,26 +177,78 @@ function prepareMaterials(model) {
     });
 }
 
-// Livrée CarZero : le modèle est tout en carbone noir (invisible sur le fond sombre).
-// Les pièces n'ont pas de noms utiles : on les trie par matériau et par position (repère du modèle : l'avant est vers z = -0,3).
-const LIVERY = { body: '#16774c', wings: '#86c2a8', carbon: '#202329' };
+// Livrée CarZero (couleurs exactes de l'app, lib/widgets/brand.dart) : le modèle est tout en carbone noir à l'origine.
+// Les pièces n'ont pas de noms utiles : on les trie par matériau et par position (repère du modèle : avant vers z = -0,3, arrière vers z = -5,4).
+const LIVERY = { body: CZ.green, wings: CZ.soft, accent: CZ.greenOnDark, carbon: '#202329' };
 function paintLivery(model) {
     model.updateMatrixWorld(true);
     const inv = new THREE.Matrix4().copy(model.matrixWorld).invert(), m = new THREE.Matrix4();
     const c = new THREE.Vector3(), s = new THREE.Vector3();
     model.traverse((o) => {
-        if (!o.isMesh || !o.material || o.material.name.includes('Rubber')) return;
+        if (!o.isMesh || !o.material) return;
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
         const b = o.geometry.boundingBox.clone().applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld));
         b.getCenter(c); b.getSize(s);
+        // pièce : sert aussi à la surbrillance (on allume toute la pièce, pas seulement ce qui est près du point)
+        if (o.material.name.includes('Rubber')) { o.userData.part = 'wheels'; return; }
         let k = null;
-        if (/FRONT.NOSE/.test(o.name)) k = 'body';                             // toute la carrosserie
-        else if (o.material.name.includes('Plain') || (c.z > -1.0 && s.x > 0.9)) k = 'wings';   // aileron arrière, aileron avant
+        if (/FRONT.NOSE/.test(o.name)) k = 'body';
+        else if (o.material.name.includes('Plain')) { k = 'wings'; o.userData.part = 'rear-wing'; }
+        else if (c.z > -1.0 && s.x > 0.9) { k = 'wings'; o.userData.part = 'front-wing'; }
+        else if (c.y > 0.45) k = 'accent';                                      // haut de la boîte à air
         else if (c.y < -0.12) k = 'carbon';                                     // fond plat, dessous
         if (!k) return;
-        o.material.color.set(LIVERY[k]);
-        if (k !== 'carbon') { o.material.metalness = 0.3; o.material.roughness = 0.36; }
+        // la lumière du garage (principale 2,3) éclaircit fortement : on assombrit la peinture pour retrouver le vrai vert à l'écran
+        o.material.color.set(LIVERY[k]).multiplyScalar(k === 'body' ? 0.5 : k === 'accent' ? 0.7 : 1);
+        if (k !== 'carbon') { o.material.metalness = 0.25; o.material.roughness = 0.38; }
     });
+}
+
+// Logos CarZero posés comme des autocollants (DecalGeometry) : un rayon part de l'extérieur vers la carrosserie,
+// l'autocollant se colle là où il touche. Positions dans le repère du modèle.
+function logoTexture(word, fg, ink) {
+    const h = 240, w = Math.ceil(logoWidth(h, word)) + 40;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h + 40;
+    drawCarZeroLogo(cv.getContext('2d'), 20, 20, h, { c: fg, ink, word });
+    const t = new THREE.CanvasTexture(cv); t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
+    return { tex: t, aspect: cv.width / cv.height };
+}
+function addLogos(model) {
+    model.updateMatrixWorld(true);
+    const white = logoTexture(true, '#ffffff', '#ffffff'), mark = logoTexture(false, '#ffffff', '#ffffff'), green = logoTexture(true, CZ.green, CZ.ink);
+    const k = model.getWorldScale(new THREE.Vector3()).x;
+    const targets = []; model.traverse((o) => { if (o.isMesh) targets.push(o); });
+    const ray = new THREE.Raycaster(), P = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(model.matrixWorld);
+    const spots = [
+        { from: [1.5, 0.06, -3.05], dir: [-1, 0, 0], logo: white, w: 0.85 },    // ponton droit
+        { from: [-1.5, 0.06, -3.05], dir: [1, 0, 0], logo: white, w: 0.85 },    // ponton gauche
+        { from: [0, 1.5, -1.25], dir: [0, -1, 0], logo: mark, w: 0.16, up: [0, 0, 1] },   // dessus du nez
+        { from: [1.5, 0.18, -4.95], dir: [-1, 0, 0], logo: green, w: 0.36 },    // dérive droite de l'aileron arrière
+        { from: [-1.5, 0.18, -4.95], dir: [1, 0, 0], logo: green, w: 0.36 }     // dérive gauche
+    ];
+    const toModel = new THREE.Matrix4().copy(model.matrixWorld).invert();
+    for (const sp of spots) {
+        const o = P(...sp.from), d = new THREE.Vector3(...sp.dir).transformDirection(model.matrixWorld);
+        ray.set(o, d); const hit = ray.intersectObjects(targets, false)[0];
+        if (!hit || !hit.face) continue;
+        const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+        if (n.dot(d) > 0) n.negate();
+        const up = new THREE.Vector3(...(sp.up || [0, 1, 0])).transformDirection(model.matrixWorld);
+        const rot = new THREE.Matrix4().lookAt(hit.point, hit.point.clone().sub(n), up);
+        const w = sp.w * k, size = new THREE.Vector3(w, w / sp.logo.aspect, 0.25 * k);
+        const euler = new THREE.Euler().setFromRotationMatrix(rot), zone = new THREE.Sphere(hit.point, w * 0.6);
+        const mat = new THREE.MeshStandardMaterial({ map: sp.logo.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: 0.4, metalness: 0.1 });
+        // la carrosserie est en plusieurs morceaux : l'autocollant se pose sur chaque morceau qu'il touche (sauf les pneus)
+        for (const t of targets) {
+            if (t.userData.decal || t.userData.part === 'wheels') continue;
+            if (!new THREE.Box3().setFromObject(t).intersectsSphere(zone)) continue;
+            const geo = new DecalGeometry(t, hit.point, euler, size);
+            if (!geo.attributes.position.count) { geo.dispose(); continue; }
+            geo.applyMatrix4(toModel);
+            const decal = new THREE.Mesh(geo, mat); decal.userData.decal = true; decal.renderOrder = 2;
+            model.add(decal);
+        }
+    }
 }
 
 loader.load(CAR_MODEL_URL, (gltf) => {
@@ -214,6 +268,7 @@ loader.load(CAR_MODEL_URL, (gltf) => {
     prepareMaterials(car);
     paintLivery(car);
     carGroup.add(car);
+    addLogos(car);
 
     // le sol du garage se pose pile sous les roues
     carGroup.updateMatrixWorld(true);
@@ -297,7 +352,10 @@ function moveCamera(camPos, lookPos) {
 
 // Remet toute la voiture dans son état normal (opacité, couleurs). keepXRay = on laisse la transparence en place.
 let engineHideCall = null;
+const pulsing = [];   // matériaux en surbrillance (ils pulsent dans tick)
+const PANEL_PART = { 1: 'front-wing', 2: 'wheels', 3: 'rear-wing' };   // boîte -> pièce entière à allumer
 function resetCarMaterials(keepXRay = false) {
+    pulsing.length = 0;
     if (!keepXRay) { if (engineHideCall) engineHideCall.kill(); engineHideCall = gsap.delayedCall(0.7, () => { if (engineModel) engineModel.visible = false; }); }
     carGroup.traverse((child) => {
         if (!child.isMesh || !child.material) return;
@@ -319,6 +377,7 @@ function resetCarMaterials(keepXRay = false) {
                 }
             });
 
+            if (mat.userData.origColor) { const o = mat.userData.origColor; gsap.to(mat.color, { r: o.r, g: o.g, b: o.b, duration: 0.5, overwrite: 'auto' }); }
             if (child.userData.originalEmissive && mat.emissive) {
                 gsap.to(mat.emissive, {
                     r: child.userData.originalEmissive.r,
@@ -719,7 +778,8 @@ document.querySelectorAll('.panel').forEach((panel, index) => {
             const meshesToHighlight = [];
 
             carGroup.traverse((child) => {
-                if (child.isMesh && child.geometry && child.material && child.material.emissive) {
+                if (child.isMesh && !child.userData.decal && child.geometry && child.material && child.material.emissive) {
+                    if (child.userData.part && child.userData.part === PANEL_PART[index]) { meshesToHighlight.push(child); return; }   // toute la pièce
                     if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
                     const center = new THREE.Vector3();
                     child.geometry.boundingBox.getCenter(center);
@@ -735,10 +795,13 @@ document.querySelectorAll('.panel').forEach((panel, index) => {
             }
 
             // 5. On colore toutes les pièces trouvées
-            const glowColor = new THREE.Color(0xf2c14e);   // jaune chrono : se voit aussi sur les ailerons menthe
+            // la pièce est repeinte en jaune chrono et pulse doucement (voir tick) : bien visible, même sur l'aileron clair
+            const glowColor = new THREE.Color(0xf2c14e);
             meshesToHighlight.forEach((mesh) => {
-                gsap.to(mesh.material.emissive, { r: glowColor.r, g: glowColor.g, b: glowColor.b, duration: 1, overwrite: 'auto' });
-                mesh.material.emissiveIntensity = 0.55;   // plus fort, la pièce devient blanche
+                const mat = mesh.material;
+                if (!isXRay) { if (!mat.userData.origColor) mat.userData.origColor = mat.color.clone(); gsap.to(mat.color, { r: glowColor.r, g: glowColor.g, b: glowColor.b, duration: 0.8, overwrite: 'auto' }); }
+                gsap.to(mat.emissive, { r: glowColor.r, g: glowColor.g, b: glowColor.b, duration: 0.8, overwrite: 'auto' });
+                pulsing.push(mat);
             });
         } catch (error) {
             console.warn("Erreur silencieuse de surbrillance 3D :", error);
@@ -969,6 +1032,7 @@ const tick = () => {
             pt.lineEl.setAttribute('y2', targetY);
         }
     }
+    if (pulsing.length) { const k = 0.35 + 0.3 * (0.5 + 0.5 * Math.sin(clock.elapsedTime * 4)); for (const m of pulsing) m.emissiveIntensity = k; }
     renderer.render(scene, camera);
     // qualité auto : si l'ordinateur est lent (moins de 28 images/s pendant 4 s), on baisse la finesse
     if (quality === 'auto' && !qDone && clock.elapsedTime > 6) {
