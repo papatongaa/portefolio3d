@@ -63,11 +63,11 @@ export const panelsData = {
             ['5 months', 'of daily English in New Zealand']
         ])}
         <p>Like a front wing setting the direction of the airflow, my time abroad set the direction of my ambitions very early on.</p>
-        <p>At 15, I set out on my own to develop my international skills, working for one month at the Montreal Skeet Club. I learned how to manage groups of international tourists, developed a high degree of independence, and took the initiative on a facility spanning several dozen hectares.</p>
+        <p>At 15, I set out on my own to develop my international skills, working at the Montreal Skeet Club in July and August 2019. I learned how to manage groups of international tourists, developed a high degree of independence, and took the initiative on a facility spanning several dozen hectares.</p>
         <p>That experience gave me the confidence never to be daunted by the prospect of working abroad, and to spend months in Lithuania and in <strong>New Zealand with Hayden Paddon</strong>.</p>
         ${timeline([
-            ['SUMMER 2019 · CANADA', 'Operations Assistant', 'Montreal Skeet Club'],
-            ['2023 – 2025 · LITHUANIA', 'Erasmus+ year and management internship', 'Vilnius University · Zala Arms'],
+            ['JUL – AUG 2019 · CANADA', 'Club Employee', 'Montreal Skeet Club'],
+            ['2024 – 2025 · LITHUANIA', 'Management internship (Jun – Jul 2024) and Erasmus+ year', 'Zala Arms · Vilnius University'],
             ['APR – AUG 2026 · NEW ZEALAND', 'Management Intern', 'Paddon Racing Group, Cromwell']
         ])}
         <a class="m-link" href="#" data-goto="front">See it on the globe →</a>
@@ -119,7 +119,7 @@ export const screenData = {
         eyebrow: '02 · FRONT WING', title: 'International Experience',
         hook: 'From Montreal at 15 to New Zealand with a WRC team.',
         stats: [['15', 'years old for my first work trip abroad, alone'], ['23', 'countries visited'], ['5 months', 'of daily English in New Zealand']],
-        text: 'Montreal Skeet Club (2019), an Erasmus+ year and management internship in Lithuania (2023-2025), then Paddon Racing Group in Cromwell, New Zealand (April to August 2026).',
+        text: 'Montreal Skeet Club (2019), a management internship and an Erasmus+ year in Lithuania (2024-2025), then Paddon Racing Group in Cromwell, New Zealand (April to August 2026).',
         tags: ['Canada', 'Lithuania', 'New Zealand'],
         goto: 'front'
     },

@@ -8,7 +8,7 @@ export const COUNTRIES = {
     '040': { name: 'Austria',        kind: 'home',  note: 'Where I was born · back 2 more times', box: [9.5, 46.3, 17.2, 49.1] },
     '250': { name: 'France',         kind: 'work',  note: 'Where I live and study',               box: [-5.2, 41.3, 9.7, 51.2] },
     '124': { name: 'Canada',         kind: 'work',  note: 'Worked there in 2019 · visited 2 times', box: [-141, 41.5, -52, 62] },
-    '440': { name: 'Lithuania',      kind: 'work',  note: 'Erasmus+ and internship, 2023 – 2025', box: [20.9, 53.8, 26.9, 56.5] },
+    '440': { name: 'Lithuania',      kind: 'work',  note: 'Erasmus+ and internship, 2024 – 2025', box: [20.9, 53.8, 26.9, 56.5] },
     '554': { name: 'New Zealand',    kind: 'work',  note: 'Paddon Racing Group, 2026',            box: [166.3, -47.4, 178.6, -34.3] },
     '818': { name: 'Egypt',          kind: 'visit', note: 'Visited',                              box: [24.7, 22, 36.9, 31.7] },
     '840': { name: 'United States',  kind: 'visit', note: 'Visited 2 times',                      box: [-125, 24.5, -66.9, 49.4] },
@@ -47,14 +47,14 @@ export const PLACES = [
     {
         id: 'montreal', country: '124', type: 'work', world: true, arc: true,
         name: 'Montreal', lat: 45.5017, lon: -73.5673,
-        eyebrow: 'WORK · CANADA', title: 'Montreal Skeet Club', hook: 'Summer 2019 · Operations Assistant',
-        text: 'At 15, I set out on my own to develop my international skills, working for one month at the Montreal Skeet Club. I learned how to manage groups of international tourists, developed a high degree of independence, and took the initiative on a facility spanning several dozen hectares.'
+        eyebrow: 'WORK · CANADA', title: 'Montreal Skeet Club', hook: 'July – August 2019 · Club Employee',
+        text: 'At 15, I set out on my own to develop my international skills, working at the Montreal Skeet Club in July and August 2019. I learned how to manage groups of international tourists, developed a high degree of independence, and took the initiative on a facility spanning several dozen hectares.'
     },
     {
         id: 'vilnius', country: '440', type: 'work', world: true, arc: true,
         name: 'Vilnius', lat: 54.6872, lon: 25.2797,
-        eyebrow: 'STUDY & WORK · LITHUANIA', title: 'Erasmus+ in Vilnius', hook: '2023 – 2025 · Vilnius University · Zala Arms',
-        text: 'An Erasmus+ year at Vilnius University, followed by a management internship at Zala Arms.'
+        eyebrow: 'STUDY & WORK · LITHUANIA', title: 'Erasmus+ in Vilnius', hook: '2024 – 2025 · Vilnius University · Zala Arms',
+        text: 'A management internship at Zala Arms (June – July 2024) and an Erasmus+ year at Vilnius University (2024 – 2025).'
     },
     {
         id: 'cromwell', country: '554', type: 'work', world: true, arc: true,
@@ -192,7 +192,7 @@ const COUNTRIES_FR = {
     '040': ['Autriche', 'Là où je suis né · revenu 2 fois'],
     '250': ['France', 'Là où je vis et j’étudie'],
     '124': ['Canada', 'J’y ai travaillé en 2019 · visité 2 fois'],
-    '440': ['Lituanie', 'Erasmus+ et stage, 2023 – 2025'],
+    '440': ['Lituanie', 'Erasmus+ et stage, 2024 – 2025'],
     '554': ['Nouvelle-Zélande', 'Paddon Racing Group, 2026'],
     '818': ['Égypte', 'Visité'],
     '840': ['États-Unis', 'Visités 2 fois'],
@@ -216,10 +216,10 @@ const COUNTRIES_FR = {
 // [eyebrow, title, hook, text] ; null = on garde l'anglais (noms propres)
 const PLACES_FR = {
     austria: ['LÀ OÙ TOUT A COMMENCÉ', 'Steyr, Autriche', 'Là où je suis né.', ''],
-    montreal: ['TRAVAIL · CANADA', 'Montreal Skeet Club', 'Été 2019 · Assistant d’exploitation',
-        'À 15 ans, je suis parti seul pour développer mes compétences à l’international, en travaillant un mois au Montreal Skeet Club. J’y ai appris à gérer des groupes de touristes internationaux, gagné une grande autonomie, et pris des initiatives sur un site de plusieurs dizaines d’hectares.'],
-    vilnius: ['ÉTUDES & TRAVAIL · LITUANIE', 'Erasmus+ à Vilnius', '2023 – 2025 · Université de Vilnius · Zala Arms',
-        'Une année Erasmus+ à l’Université de Vilnius, suivie d’un stage en management chez Zala Arms.'],
+    montreal: ['TRAVAIL · CANADA', 'Montreal Skeet Club', 'Juillet – août 2019 · Employé de club',
+        'À 15 ans, je suis parti seul pour développer mes compétences à l’international, en travaillant au Montreal Skeet Club en juillet et août 2019. J’y ai appris à gérer des groupes de touristes internationaux, gagné une grande autonomie, et pris des initiatives sur un site de plusieurs dizaines d’hectares.'],
+    vilnius: ['ÉTUDES & TRAVAIL · LITUANIE', 'Erasmus+ à Vilnius', '2024 – 2025 · Université de Vilnius · Zala Arms',
+        'Un stage en management chez Zala Arms (juin – juillet 2024) et une année Erasmus+ à l’Université de Vilnius (2024 – 2025).'],
     cromwell: ['TRAVAIL · NOUVELLE-ZÉLANDE', 'Paddon Racing Group', 'Avr. – août 2026 · Stagiaire en management',
         'Cinq mois à Cromwell dans l’équipe de Hayden Paddon : j’ai revu les procédures de gestion et créé un suivi des tâches et un suivi des commandes d’atelier.'],
     lille: ['ÉTUDES · FRANCE', 'Université de Lille', 'Master 2 · International Sport Administration',

@@ -60,11 +60,11 @@ export const panelsData = {
             ['5 mois', 'd’anglais au quotidien en Nouvelle-Zélande']
         ])}
         <p>Comme l’aileron avant oriente l’air, mes expériences à l’étranger ont orienté mes ambitions très tôt.</p>
-        <p>À 15 ans, je suis parti seul pour développer mes compétences à l’international, en travaillant un mois au Montreal Skeet Club. J’y ai appris à gérer des groupes de touristes internationaux, gagné une grande autonomie, et pris des initiatives sur un site de plusieurs dizaines d’hectares.</p>
+        <p>À 15 ans, je suis parti seul pour développer mes compétences à l’international, en travaillant au Montreal Skeet Club en juillet et août 2019. J’y ai appris à gérer des groupes de touristes internationaux, gagné une grande autonomie, et pris des initiatives sur un site de plusieurs dizaines d’hectares.</p>
         <p>Cette expérience m’a donné la confiance de ne jamais craindre de travailler à l’étranger, et de passer des mois en Lituanie et en <strong>Nouvelle-Zélande avec Hayden Paddon</strong>.</p>
         ${timeline([
-            ['ÉTÉ 2019 · CANADA', 'Assistant d’exploitation', 'Montreal Skeet Club'],
-            ['2023 – 2025 · LITUANIE', 'Année Erasmus+ et stage en management', 'Université de Vilnius · Zala Arms'],
+            ['JUIL. – AOÛT 2019 · CANADA', 'Employé de club', 'Montreal Skeet Club'],
+            ['2024 – 2025 · LITUANIE', 'Stage en management (juin – juil. 2024) et année Erasmus+', 'Zala Arms · Université de Vilnius'],
             ['AVR. – AOÛT 2026 · NOUVELLE-ZÉLANDE', 'Stagiaire en management', 'Paddon Racing Group, Cromwell']
         ])}
         <a class="m-link" href="#" data-goto="front">Voir sur le globe →</a>
@@ -114,7 +114,7 @@ export const screenData = {
         eyebrow: '02 · AILERON AVANT', title: 'Expérience internationale',
         hook: 'De Montréal à 15 ans à la Nouvelle-Zélande avec une équipe WRC.',
         stats: [['15', 'ans pour mon premier séjour de travail à l’étranger, seul'], ['23', 'pays visités'], ['5 mois', 'd’anglais au quotidien en Nouvelle-Zélande']],
-        text: 'Montreal Skeet Club (2019), une année Erasmus+ et un stage en management en Lituanie (2023-2025), puis Paddon Racing Group à Cromwell, Nouvelle-Zélande (avril à août 2026).',
+        text: 'Montreal Skeet Club (2019), un stage en management et une année Erasmus+ en Lituanie (2024-2025), puis Paddon Racing Group à Cromwell, Nouvelle-Zélande (avril à août 2026).',
         tags: ['Canada', 'Lituanie', 'Nouvelle-Zélande'],
         goto: 'front'
     },
