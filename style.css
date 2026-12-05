@@ -453,3 +453,10 @@ body.garage3d.globe-mode .garage-bg { opacity: 0; }
 .hub-label span { font-family: var(--mono); }
 .loader-text { color: #9aa4ae; font-family: var(--mono); }
 .credits { color: #7b848e; } .credits a { color: #9aa3ad; }
+
+/* --- Téléphone : flèches du menu en bas (elles cachaient le globe et l'avatar) --- */
+@media (max-width:700px) {
+    .hub-arrow { top: auto; bottom: 9vh; }
+    .hub-arrow i { width: 48px; height: 48px; }
+    #hub-prev { left: 14px; } #hub-next { right: 14px; }
+}

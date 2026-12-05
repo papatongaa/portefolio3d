@@ -266,6 +266,8 @@ window.addEventListener('resize', () => {
     fitFieldOfView();
     renderer.setSize(sizes.width, sizes.height);
     globe.resize(sizes.width, sizes.height);
+    fitHub();
+    if (hubMode && !gsap.isTweening(camera.position)) { camera.position.set(HUB_CAM.x, HUB_CAM.y, HUB_CAM.z); cameraLookAtTarget.set(HUB_LOOK.x, HUB_LOOK.y, HUB_LOOK.z); }
 });
 
 let isAutoRotating = true;
@@ -356,12 +358,21 @@ modalContent.addEventListener('click', (e) => {
 const HUB_CAR = { x: 0, z: -1.2, s: 0.72, yaw: 0.55 };
 // Caméra un peu en hauteur : les objets se dessinent plus bas que le panneau mural et ne le cachent plus
 const HUB_CAM = { x: 0, y: 0.1, z: 11.4 }, HUB_LOOK = { x: 0, y: -1.9, z: 0 };
+const HUB_VIEW = {   // ordinateur / téléphone en portrait (plus près, anneau plus serré : les objets remplissent l'écran)
+    desk: { cam: { x: 0, y: 0.1, z: 11.4 }, look: { x: 0, y: -1.9, z: 0 }, rx: 5.6 },
+    phone: { cam: { x: 0, y: -0.7, z: 9.2 }, look: { x: 0, y: -2.1, z: -2 }, rx: 3.3 }
+};
 // Menu tournant : les 3 parties (globe, voiture, Tanguy) tournent sur un anneau. Celle de devant est cliquable.
 const HUB_ORDER = ['globe', 'car', 'me'];
 const HUB_NAME = { globe: 'The Globe', car: 'The Car', me: 'Tanguy' };
 let hubIdx = 1;
 const hubState = { phase: 1, away: 0, carFull: 0 };   // phase = position sur l'anneau · away = les deux autres glissent hors champ · carFull = la voiture vient au centre
 const RING = { z0: -3.7, rx: 5.6, rz: 2.5 };
+function fitHub() {
+    const v = sizes.width / sizes.height < 0.9 ? HUB_VIEW.phone : HUB_VIEW.desk;
+    Object.assign(HUB_CAM, v.cam); Object.assign(HUB_LOOK, v.look); RING.rx = v.rx;
+}
+fitHub();
 const _d = (i, phase) => ((i - phase + 1.5) % 3 + 3) % 3 - 1.5;   // écart signé de l'objet i à l'objet de devant, entre -1.5 et 1.5
 function applyCarousel() {
     const st = hubState;
