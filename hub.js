@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // Les deux objets du garage qui accompagnent la voiture :
 //  - le mini-globe (à gauche) -> Experience
@@ -85,7 +86,8 @@ export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatar
     let mixer = null, avatar = null, avatarYaw = 0;
     const AV_SCALE = 2.0;       // l'avatar fait ~1,89 m : environ 3,8 unités de haut dans le garage
     // avatarWhen : on attend que la voiture soit chargée (4 Mo de moins à l'ouverture du site)
-    Promise.resolve(avatarWhen).then(() => new GLTFLoader().load(avatarUrl, (gltf) => {
+    Promise.resolve(avatarWhen).then(() => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(avatarUrl,   // avatar compressé (meshopt + WebP) : 1,3 Mo
+         (gltf) => {
         avatar = gltf.scene; avatar.scale.setScalar(AV_SCALE); avatar.position.y = 0.55;
         avatar.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.envMapIntensity = 0.7; }); } });
         meRoot.add(avatar);
