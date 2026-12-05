@@ -419,9 +419,9 @@ modalContent.addEventListener('click', (e) => {
 // --- HUB : le garage avec trois objets cliquables (voiture, globe, Tanguy) ---
 const HUB_CAR = { x: 0, z: -1.2, s: 0.72, yaw: 0.55 };
 // Caméra un peu en hauteur : les objets se dessinent plus bas que le panneau mural et ne le cachent plus
-const HUB_CAM = { x: 0, y: 0.1, z: 11.4 }, HUB_LOOK = { x: 0, y: -1.9, z: 0 };
+const HUB_CAM = { x: 0, y: -0.6, z: 9.6 }, HUB_LOOK = { x: 0, y: -2.0, z: 0 };
 const HUB_VIEW = {   // ordinateur / téléphone en portrait (plus près, anneau plus serré : les objets remplissent l'écran)
-    desk: { cam: { x: 0, y: 0.1, z: 11.4 }, look: { x: 0, y: -1.9, z: 0 }, rx: 5.6 },
+    desk: { cam: { x: 0, y: -0.6, z: 9.6 }, look: { x: 0, y: -2.0, z: 0 }, rx: 5.6 },
     phone: { cam: { x: 0, y: -0.7, z: 9.2 }, look: { x: 0, y: -2.1, z: -2 }, rx: 3.3 }
 };
 // Menu tournant : les 3 parties (globe, voiture, Tanguy) tournent sur un anneau. Celle de devant est cliquable.
