@@ -241,6 +241,19 @@ function logoTexture(word, fg, ink) {
     return { tex: t, aspect: cv.width / cv.height };
 }
 const COVER = { y: 0.29, z: -3.6, w: 0.7 };   // logo sur les flancs du capot moteur (repère du modèle)
+// Garde seulement les triangles tournés vers l'autocollant : sinon il traverse les pièces fines
+// (dérives de l'aileron) et apparaît en miroir sur l'autre face.
+function keepFacing(geo, n) {
+    const p = geo.attributes.position, no = geo.attributes.normal, uv = geo.attributes.uv, keep = [];
+    for (let i = 0; i < p.count; i += 3) {
+        const d = (no.getX(i) + no.getX(i + 1) + no.getX(i + 2)) * n.x + (no.getY(i) + no.getY(i + 1) + no.getY(i + 2)) * n.y + (no.getZ(i) + no.getZ(i + 1) + no.getZ(i + 2)) * n.z;
+        if (d > 0) keep.push(i, i + 1, i + 2);
+    }
+    if (!keep.length) { geo.dispose(); return null; }
+    const out = new THREE.BufferGeometry(), pick = (a, k) => new THREE.BufferAttribute(Float32Array.from(keep.flatMap((i) => Array.from({ length: k }, (_, j) => a.array[i * k + j]))), k);
+    out.setAttribute('position', pick(p, 3)); out.setAttribute('normal', pick(no, 3)); out.setAttribute('uv', pick(uv, 2));
+    geo.dispose(); return out;
+}
 function addLogos(model) {
     model.updateMatrixWorld(true);
     const white = logoTexture(true, '#ffffff', '#ffffff'), mark = logoTexture(false, '#ffffff', '#ffffff'), green = logoTexture(true, CZ.green, CZ.ink);
@@ -250,7 +263,7 @@ function addLogos(model) {
     const spots = [
         { from: [1.5, COVER.y, COVER.z], dir: [-1, 0, 0], logo: white, w: COVER.w, depth: 0.1 },   // capot moteur, côté droit
         { from: [-1.5, COVER.y, COVER.z], dir: [1, 0, 0], logo: white, w: COVER.w, depth: 0.1 },   // capot moteur, côté gauche
-        { from: [0, 1.5, -1.25], dir: [0, -1, 0], logo: mark, w: 0.16, up: [0, 0, 1] },   // dessus du nez
+        { from: [0, 1.5, -1.25], dir: [0, -1, 0], logo: mark, w: 0.16, up: [0, 0, -1] },   // dessus du nez (droit vu de l'avant)
         { from: [1.5, 0.18, -4.95], dir: [-1, 0, 0], logo: green, w: 0.36 },    // dérive droite de l'aileron arrière
         { from: [-1.5, 0.18, -4.95], dir: [1, 0, 0], logo: green, w: 0.36 }     // dérive gauche
     ];
@@ -270,8 +283,8 @@ function addLogos(model) {
         for (const t of targets) {
             if (t.userData.decal || t.userData.part === 'wheels') continue;
             if (!new THREE.Box3().setFromObject(t).intersectsSphere(zone)) continue;
-            const geo = new DecalGeometry(t, hit.point, euler, size);
-            if (!geo.attributes.position.count) { geo.dispose(); continue; }
+            const geo = keepFacing(new DecalGeometry(t, hit.point, euler, size), n);
+            if (!geo) continue;
             geo.applyMatrix4(toModel);
             const decal = new THREE.Mesh(geo, mat); decal.userData.decal = true; decal.renderOrder = 2;
             model.add(decal);
