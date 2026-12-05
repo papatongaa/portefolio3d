@@ -147,6 +147,14 @@ export function CarZero({ c }: { c: Content }) {
               </li>
             ))}
           </ul>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {carzero.stores.map((st) => (
+              <a key={st.href} href={st.href} target="_blank" rel="noopener noreferrer" className="block leading-none transition-opacity hover:opacity-85">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={st.img} alt={st.alt} width={st.w * 1.2} height={st.h * 1.2} className={st.h === 50 ? "-my-[6px] h-[60px] w-auto" : "h-12 w-auto"} />
+              </a>
+            ))}
+          </div>
         </div>
         <div className="relative mx-auto w-full max-w-[420px]">
           <div className="absolute -inset-6 -skew-y-6 rounded-3xl bg-pf-green/20 blur-2xl" aria-hidden />

@@ -209,6 +209,10 @@ export const contentEn: Content = {
   ],
   carzero: {
     ...fr.carzero,
+    stores: [
+      { href: "https://apps.apple.com/app/carzero/id6833532484", img: "/sites/portfolio/app-store-en.svg", alt: "Download on the App Store", w: 120, h: 40 },
+      { href: "https://play.google.com/store/apps/details?id=com.carzero.app&hl=en", img: "/sites/portfolio/google-play-en.png", alt: "Get it on Google Play", w: 129, h: 50 },
+    ],
     intro: "The engine of my journey so far: my own logistics app for motorsport.",
     figures: [
       { value: "5", label: "rallies run with CarZero" },

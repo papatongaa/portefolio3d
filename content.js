@@ -51,6 +51,7 @@ export const panelsData = {
         <div class="m-photos m-phones"><img src="photos/app-home.png" alt="CarZero: home" loading="lazy"><img src="photos/app-schedule.png" alt="CarZero: schedule" loading="lazy"><img src="photos/app-cars.png" alt="CarZero: cars" loading="lazy"><img src="photos/app-places.png" alt="CarZero: locations" loading="lazy"></div>
         <p class="m-note">App screenshots with demo data.</p>
         ${tags(['Flutter', 'Supabase', 'Glide', 'Product design'])}
+        <div class="m-stores"><a href="https://apps.apple.com/app/carzero/id6833532484" target="_blank" rel="noopener"><img class="m-store-apple" src="assets/badges/app-store-en.svg" alt="Download on the App Store"></a><a href="https://play.google.com/store/apps/details?id=com.carzero.app&hl=en" target="_blank" rel="noopener"><img class="m-store-google" src="assets/badges/google-play-en.png" alt="Get it on Google Play"></a></div>
         <a class="m-link" href="https://carzeroapp.com" target="_blank" rel="noopener">Visit carzeroapp.com ↗</a>
     `,
 

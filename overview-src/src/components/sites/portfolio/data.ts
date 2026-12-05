@@ -141,6 +141,10 @@ export const carzero = {
   visual: asset("carzero-promo.jpg"),
   visualAlt: "Visuel CarZero : un changement de plan de ravitaillement partagé sur tous les téléphones de l'équipe",
   icon: asset("carzero-icon.png"),
+  stores: [
+    { href: "https://apps.apple.com/fr/app/carzero/id6833532484", img: asset("app-store-fr.svg"), alt: "Télécharger dans l’App Store", w: 127, h: 40 },
+    { href: "https://play.google.com/store/apps/details?id=com.carzero.app&hl=fr", img: asset("google-play-fr.png"), alt: "Disponible sur Google Play", w: 129, h: 50 },
+  ],
 };
 
 export type EducationCard = { title: string; school: string; period: string; points: string[]; large?: boolean };
