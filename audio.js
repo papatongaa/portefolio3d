@@ -17,7 +17,7 @@ const INTRO = { src: 'sounds/lights.mp3', cut: 420, gain: 24 };
 // « Green, green, green! » du directeur de course, au passage au vert. Le fichier commence par 3,4 s de silence
 // et une phrase : on ne garde que les trois « green » (morceaux ci-dessous, en secondes), un peu espacés pour ralentir,
 // avec un effet radio (bande étroite, léger grésillement).
-const GREEN = { src: 'sounds/green.mp3', parts: [[4.53, 4.73], [4.73, 4.915], [4.915, 5.18]], pause: 0.13, volume: 0.9 };
+const GREEN = { src: 'sounds/green.mp3', parts: [[4.53, 4.73], [4.73, 4.915], [4.915, 5.18]], pause: 0.05, volume: 0.9 };
 export const PASS_PEAK = 3.0;   // dans passby.mp3, la voiture est au plus près à 3,0 s (le son du moteur chute)
 const PASS_TAIL = 2.5;          // après le passage, le son s'efface en 2 s (la voiture disparaît vite)
 
@@ -62,14 +62,22 @@ export function createAudio(button) {
         const a = sounds.ambiance;
         if (a && !muted) a.play().catch(() => {});
     }
+// iPhone / iPad (Safari et Chrome) : le son n'est débloqué qu'au relâchement du doigt (touchend / click),
+    // pas au moment où on le pose. On essaie donc à chaque geste jusqu'à ce que le son marche.
+    if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) { } }   // iPhone : jouer même en mode silencieux
+    function unlock() {
+        if (!ac || ac.state === 'running') return;
+        ac.resume().catch(() => {});
+        const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, 22050); b.connect(ac.destination); b.start(0);   // astuce iOS : un son vide joué pendant le geste
+    }
     function start() {
+        unlock();
         if (started) return;
         started = true; startAmbiance();
-        if (ac) ac.resume().catch(() => {});
     }
-    // premier clic (ou touche) n'importe où : le son est autorisé
-    window.addEventListener('pointerdown', start, { once: true });
-    window.addEventListener('keydown', start, { once: true });
+    const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+    const onGesture = () => { start(); if (!ac || ac.state === 'running') GESTURES.forEach((g) => removeEventListener(g, onGesture, true)); };
+    GESTURES.forEach((g) => addEventListener(g, onGesture, true));
 
     button.addEventListener('click', (e) => {
         e.preventDefault();
@@ -113,8 +121,8 @@ export function createAudio(button) {
             const buf = await introBuf;
             if (!buf) throw 'none';
             if (ac.state !== 'running') {
-                ac.resume().catch(() => {});
-                await new Promise((res) => setTimeout(res, 250));
+                unlock();
+                for (let i = 0; i < 12 && ac.state !== 'running'; i++) await new Promise((res) => setTimeout(res, 50));
                 if (ac.state !== 'running') throw 'blocked';
             }
             const src = ac.createBufferSource(); src.buffer = buf;

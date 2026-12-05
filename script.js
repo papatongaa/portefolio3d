@@ -130,11 +130,10 @@ let currentLight = 0;
 const LIGHT_AT = [0.97, 1.97, 2.97, 3.97, 4.97], LIGHTS_OUT = 6.5;   // un peu avant le bip : l’affichage a toujours un léger retard
 let startDelay = 400;
 function lightOn(i) { if (i < 5 && !lights[i].classList.contains('red')) lights[i].classList.add('red'); }
+// sans son : même rythme qu'avec le son (un feu par seconde), mesuré à l'horloge
 function silentLights() {
-    const seq = setInterval(() => {
-        if (currentLight < 5) lightOn(currentLight++);
-        else { clearInterval(seq); areLightsReady = true; checkAndStart(); }
-    }, 400);
+    const t0 = performance.now();
+    syncedLights({ time: () => (performance.now() - t0) / 1000, duration: LIGHTS_OUT });
 }
 let synced = false;
 function syncedLights(intro) {
@@ -153,12 +152,14 @@ function syncedLights(intro) {
         if (e !== 'blocked') return silentLights();   // pas de fichier son : feux sans son
         const loaderEl = document.getElementById('loader');
         loaderText.innerText = 'CLICK TO START'; loaderEl.classList.add('wait-click');
+        // touchend / click : seuls gestes qui débloquent le son sur iPhone / iPad
+        const GO = ['touchend', 'click', 'keydown'];
         const onStart = () => {
-            removeEventListener('pointerdown', onStart); removeEventListener('keydown', onStart);
+            GO.forEach((g) => removeEventListener(g, onStart));
             loaderEl.classList.remove('wait-click'); loaderText.innerText = 'ENGINE STARTING...';
             sfx.start(); go().catch(silentLights);
         };
-        addEventListener('pointerdown', onStart); addEventListener('keydown', onStart);
+        GO.forEach((g) => addEventListener(g, onStart));
     });
 })();
 
