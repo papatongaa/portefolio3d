@@ -142,16 +142,17 @@ function drawRight(c, t, intro) {
         const sx = x0 + ((t * 80 + i * 50) % w); c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(sx, y, 2, h);
         text(c, String(Math.round(v * 100 * k)), 612, y + 27, '#fff', 24, 'bold', 'right');
     });
-    // contact : "radio des stands"
-    a(0.45); panel(c, 662, 72, 338, 318, tr('PIT RADIO · CONTACT', 'RADIO DES STANDS · CONTACT'));
-    // ondes radio animées
-    for (let i = 0; i < 3; i++) { const r = 14 + ((t * 18 + i * 12) % 36); c.strokeStyle = `rgba(168,216,192,${0.5 - r / 100})`; c.lineWidth = 2; c.beginPath(); c.arc(960, 102, r, 0, 7); c.stroke(); }
-    c.fillStyle = CY; c.beginPath(); c.arc(960, 102, 6, 0, 7); c.fill();
-    text(c, 'EMAIL', 680, 126, DIM, 14, 'bold'); text(c, 'tanguypavat8@gmail.com', 680, 150, '#fff', 21, 'bold');
-    text(c, tr('PHONE', 'TÉLÉPHONE'), 680, 178, DIM, 14, 'bold'); text(c, '+33 6 28 37 39 78', 680, 203, '#fff', 22, 'bold');
-    text(c, 'LINKEDIN', 680, 231, DIM, 14, 'bold'); text(c, 'linkedin.com/in/tanguy-pavat', 680, 255, '#fff', 20, 'bold');
-    text(c, tr('BASED IN', 'BASÉ À'), 680, 283, DIM, 14, 'bold'); text(c, 'Lille & Romans-sur-Isère, France', 680, 307, '#fff', 19, 'bold');
-    text(c, tr('AVAILABLE', 'DISPONIBLE'), 680, 336, DIM, 14, 'bold'); text(c, tr('From February 2027 · 6 months', 'Dès février 2027 · 6 mois'), 680, 360, AM, 19, 'bold');
+    // chiffres clés (le contact est dans le bandeau cliquable sous les écrans) : compteurs qui montent à l'ouverture
+    a(0.45); panel(c, 662, 72, 338, 318, tr('KEY FIGURES', 'CHIFFRES CLÉS'));
+    const FIG = [[5, '', tr('RALLIES RUN WITH CARZERO', 'RALLYES GÉRÉS AVEC CARZERO'), GR], [60, '+', tr('PEOPLE USING THE APP', 'PERSONNES SUR L’APP'), CY], [20, ' h', tr('SAVED EACH MONTH AT PRG', 'GAGNÉES PAR MOIS CHEZ PRG'), AM]];
+    FIG.forEach(([n, suf, label, col], i) => {
+        const y = 112 + i * 92, k = ease(intro * 1.7 - 0.45 - i * 0.12);
+        if (i) { c.fillStyle = 'rgba(168,216,192,0.12)'; c.fillRect(680, y - 10, 302, 1); }
+        c.shadowColor = col; c.shadowBlur = 14;
+        text(c, (i === 2 ? '~' : '') + Math.round(n * k) + suf, 680, y + 46, col, 50, 'bold');
+        c.shadowBlur = 0;
+        text(c, label, 682, y + 72, DIM, 14, 'bold');
+    });
     // outils : bande défilante
     a(0.7); panel(c, 24, 400, 976, 54, null);
     text(c, tr('TOOLS', 'OUTILS'), 42, 434, DIM, 16, 'bold');

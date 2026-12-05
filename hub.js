@@ -56,13 +56,17 @@ export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatar
     meHit.position.y = 2.4; meRoot.add(meHit);
 
     // ---------- l'avatar 3D de Tanguy (Avaturn), chargé après la voiture ----------
-    let mixer = null, avatar = null, avatarYaw = 0;
+    let mixer = null, avatar = null, avatarYaw = 0, fadeT = -1;
+    const fadeMats = [];   // [matériau, transparent d'origine] pendant le fondu d'apparition
     const AV_SCALE = 2.0;       // l'avatar fait ~1,89 m : environ 3,8 unités de haut dans le garage
     // avatarWhen : on attend que la voiture soit chargée (4 Mo de moins à l'ouverture du site)
     Promise.resolve(avatarWhen).then(() => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(avatarUrl,   // avatar compressé (meshopt + WebP) : 1,3 Mo
          (gltf) => {
         avatar = gltf.scene; avatar.scale.setScalar(AV_SCALE); avatar.position.y = 0.55;
         avatar.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.envMapIntensity = 0.7; }); } });
+        // apparition en fondu (sinon il surgit d'un coup sur le socle) : matériaux transparents le temps du fondu
+        avatar.traverse((o) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { fadeMats.push([m, m.transparent]); m.transparent = true; m.opacity = 0; }); });
+        fadeT = 0;
         meRoot.add(avatar);
         if (gltf.animations && gltf.animations.length) { mixer = new THREE.AnimationMixer(avatar); const a = mixer.clipAction(gltf.animations[0]); a.play(); }
     }, undefined, () => {}));
@@ -70,6 +74,11 @@ export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatar
     let t = 0;
     function update(delta, camera) {
         if (mixer) mixer.update(delta);
+        if (fadeT >= 0) {   // fondu d'apparition de l'avatar (0,8 s), puis on rend les matériaux opaques comme avant
+            fadeT = Math.min(1, fadeT + delta / 0.8);
+            fadeMats.forEach(([m]) => { m.opacity = fadeT; });
+            if (fadeT >= 1) { fadeMats.forEach(([m, tr]) => { m.transparent = tr; m.needsUpdate = true; }); fadeMats.length = 0; fadeT = -1; }
+        }
         if (avatar && camera) {      // il tourne doucement la tête (le corps) vers le visiteur, sans faire un tour complet
             const p = camera.position, want = THREE.MathUtils.clamp(Math.atan2(p.x - (meRoot.position.x + group.position.x), p.z - (meRoot.position.z + group.position.z)), -0.9, 0.9);
             avatarYaw += (want - avatarYaw) * Math.min(1, delta * 2.5); avatar.rotation.y = avatarYaw;
