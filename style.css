@@ -61,7 +61,7 @@ body {
 }
 .logo { font-size: 1.2rem; font-weight: 800; letter-spacing: 2px; }
 .logo span { color: #888; font-weight: 400; }
-.nav-links { display: flex; gap: 30px; }
+.nav-links { display: flex; gap: 30px; align-items: center; }
 .cam-btn {
     color: #aaa; text-decoration: none; font-size: 0.85rem;
     text-transform: uppercase; letter-spacing: 1.5px; transition: color 0.3s;
@@ -469,7 +469,7 @@ body.garage3d.globe-mode .garage-bg { opacity: 0; }
 /* --- Quick overview : version une page, sans 3D, pour un recruteur pressé --- */
 .overview-btn {
     color: #0d1117; background: #a8d8c0; text-decoration: none; font-size: 0.82rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
-    border-radius: 999px; padding: 7px 16px; white-space: nowrap; transition: background 0.2s, transform 0.2s;
+    border-radius: 999px; padding: 6px 16px; line-height: 1; white-space: nowrap; transition: background 0.2s, transform 0.2s;
     animation: overviewPulse 2.6s ease-out infinite;
 }
 .overview-btn:hover, .overview-btn:focus-visible { background: #f2c14e; transform: translateY(-1px); animation: none; }
