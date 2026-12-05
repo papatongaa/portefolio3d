@@ -7,6 +7,9 @@ import { createGlobe, placeCardHTML } from './globe.js';
 import { createGarage } from './garage.js';
 import { createAvatar } from './avatar.js';
 import { createHub, GLOBE_R } from './hub.js';
+import { createAudio } from './audio.js';
+
+const sfx = createAudio(document.getElementById('sound-btn'));   // sons : fichiers dans sounds/ (voir audio.js)
 
 // Chemins des modèles (en minuscules : les serveurs web, eux, font la différence entre "Models" et "models")
 const CAR_MODEL_URL = 'assets/f1-car.glb';
@@ -446,6 +449,7 @@ function centerCar() {
     showHubObjects(false, 1.0);
 }
 function enterCar() {
+    if (hubMode) sfx.play('moteur');
     centerCar();
     isAutoRotating = true; isCockpitView = false; uiVisible = true;
     gsap.to('.panel', { opacity: 1, duration: 0.6, delay: 0.9 });
@@ -475,6 +479,7 @@ function hubFocus(i) {
     hubIdx = target;
     gsap.killTweensOf(hubState, 'phase');
     gsap.to(hubState, { phase: cur + delta, duration: 1.7, ease: 'power2.inOut' });
+    if (delta) sfx.play('whoosh');
     hubPrev.querySelector('small').textContent = HUB_NAME[HUB_ORDER[(hubIdx + 2) % 3]];
     hubNext.querySelector('small').textContent = HUB_NAME[HUB_ORDER[(hubIdx + 1) % 3]];
 }
@@ -502,6 +507,7 @@ function rigTo(on, duration = 1.5) {
 }
 function zoomToGlobe() {
     if (hubIdx !== 0) { hubFocus(0); gsap.delayedCall(1.8, zoomToGlobe); return; }   // le globe vient d'abord devant
+    sfx.play('globe');
     slideOthers(true);
     hubMode = false; document.body.classList.remove('hub');
     isAutoRotating = false; isCockpitView = false; uiVisible = false;
@@ -859,6 +865,7 @@ const ME_CAM = { x: 0.3, y: -1.0, z: 8.4 }, ME_LOOK = { x: 2.4, y: -1.2, z: -1.2
 function enterMe() {
     if (meMode) return;
     meMode = true;
+    sfx.play('tanguy');
     isCockpitView = false; isAutoRotating = false;
     cockpitScreens.hide(); resetScreenFocus();
     const mobile = sizes.width < 700;

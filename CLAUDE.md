@@ -24,10 +24,12 @@ La voiture est devant à l'arrivée, les deux autres derrière. Flèches ←/→
 - garage-life.js : décor extérieur et voitures des fenêtres (createOutside).
 - hub.js : socles, globe, avatar. globe.js : globe et pins. content.js : textes des boîtes. cockpit-screens.js, places.js.
 - index.html, style.css, portfolio/ (page rouge style F1, aussi en anglais), photos/ (captures de l'app CarZero + vidéo).
-- assets : f1-car.glb (493k triangles, lourd), moteur glb (caché sauf vue rayons X).
+- assets : f1-car.glb (197k triangles, livrée CarZero peinte au chargement par paintLivery dans script.js), avatar.glb (compressé meshopt + WebP, chargé après la voiture), moteur glb (caché sauf vue rayons X).
 
 ## Style
-- Palette PASTEL (menthe #a8d8c0, rose #e8a09c, bleu #8fcbe3 / #a3bdd9). Pas de néon.
+- Palette PASTEL (menthe #a8d8c0, rose #e8a09c, bleu #8fcbe3 / #a3bdd9). Pas de néon. Jaune chrono #f2c14e pour numéros, chiffres et surbrillance.
+- Chiffres et sur-titres en JetBrains Mono (look écran de chrono) ; le reste en Inter.
+- Le panneau mural reste (Tanguy y tient) : contenu centré en haut au menu, version « About me » à gauche en vue Tanguy, vide derrière le globe.
 - Police Inter partout (c'est celle de CarZero).
 - Cartes d'info : fond sombre uni.
 - Lumière modérée : ambiante 0.2, principale 2.3, secondaire 0.8. Pas de tone mapping ACES ni de projecteurs en plus (ça surexpose).
@@ -40,9 +42,7 @@ La voiture est devant à l'arrivée, les deux autres derrière. Flèches ←/→
 Lancer un serveur statique à la racine (ex. `python -m http.server 8000`) et ouvrir http://localhost:8000. Pas d'étape de build.
 
 ## À faire
-- Sons : Tanguy enverra des mp3 (ambiance en boucle, moteur au clic voiture, whoosh de rotation, son globe/Tanguy). Démarrage au premier clic, bouton muet, compresser les fichiers.
+- Sons : le code est prêt (audio.js). Déposer les mp3 compressés dans sounds/ : ambiance.mp3, moteur.mp3, whoosh.mp3, globe.mp3, tanguy.mp3. Le bouton « Sound » apparaît tout seul.
 - Bouton FR/EN.
-- Peindre la voiture aux couleurs de CarZero.
 - Tests mobile / pincement.
-- Alléger la voiture (493k triangles) avec Blender, si Tanguy est d'accord.
 - À la fin : retirer noindex et brancher un domaine perso.
