@@ -14,6 +14,9 @@ const PASS = { src: 'sounds/passby.mp3', volume: 0.18, muffle: 650 };
 // Feux de départ : le fichier contient un grondement grave très fort (les bips sont 45 dB plus bas).
 // On coupe les graves (passe-haut) et on remonte le reste : on n'entend plus que les bips.
 const INTRO = { src: 'sounds/lights.mp3', cut: 420, gain: 24 };
+// Dans le fichier, les bips sont à 1,1 s puis toutes les 1 s. On découpe le son bip par bip pour les rapprocher
+// (LIGHT_GAP entre deux feux) sans changer la hauteur du son.
+export const LIGHT_GAP = 0.85;
 // « Green, green, green! » du directeur de course, au passage au vert. Le fichier commence par 3,4 s de silence
 // et une phrase : on ne garde que les trois « green » (morceaux ci-dessous, en secondes), un peu espacés pour ralentir,
 // avec un effet radio (bande étroite, léger grésillement).
@@ -125,14 +128,24 @@ export function createAudio(button) {
                 for (let i = 0; i < 12 && ac.state !== 'running'; i++) await new Promise((res) => setTimeout(res, 50));
                 if (ac.state !== 'running') throw 'blocked';
             }
-            const src = ac.createBufferSource(); src.buffer = buf;
             const hp1 = ac.createBiquadFilter(), hp2 = ac.createBiquadFilter();
             hp1.type = hp2.type = 'highpass'; hp1.frequency.value = hp2.frequency.value = INTRO.cut;
             const g = ac.createGain(); g.gain.value = INTRO.gain;
             const comp = ac.createDynamicsCompressor();   // garde-fou : jamais de saturation
-            src.connect(hp1).connect(hp2).connect(g).connect(comp).connect(master);
-            const t0 = ac.currentTime + 0.05; src.start(t0);
-            return { time: () => ac.currentTime - t0, duration: buf.duration };
+            hp1.connect(hp2).connect(g).connect(comp).connect(master);
+            const t0 = ac.currentTime + 0.05;
+            // morceaux [début dans le fichier, fin, moment où le jouer]
+            const parts = [[0, 1.0, 0]];
+            for (let k = 0; k < 5; k++) parts.push([1.0 + k, k < 4 ? 2.0 + k : buf.duration, 1.0 + k * LIGHT_GAP]);
+            for (const [a, b, at] of parts) {
+                const src = ac.createBufferSource(), f = ac.createGain(), len = b - a, t = t0 + at;
+                src.buffer = buf; src.connect(f).connect(hp1);
+                f.gain.setValueAtTime(0, t); f.gain.linearRampToValueAtTime(1, t + 0.008);
+                f.gain.setValueAtTime(1, t + len - 0.01); f.gain.linearRampToValueAtTime(0, t + len);
+                src.start(t, a, len);
+            }
+            const end = parts[5][2] + (buf.duration - parts[5][0]);
+            return { time: () => ac.currentTime - t0, duration: end };
         },
         start,
         play(name) {

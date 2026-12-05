@@ -9,7 +9,7 @@ import { createGlobe, placeCardHTML } from './globe.js';
 import { createGarage } from './garage.js';
 import { createAvatar } from './avatar.js';
 import { createHub, GLOBE_R } from './hub.js';
-import { createAudio, PASS_PEAK } from './audio.js';
+import { createAudio, PASS_PEAK, LIGHT_GAP } from './audio.js';
 
 const sfx = createAudio(document.getElementById('sound-btn'));   // sons : fichiers dans sounds/ (voir audio.js)
 
@@ -127,7 +127,7 @@ let currentLight = 0;
 // Les feux suivent le son sounds/lights.mp3 : bips à 1,1 s puis chaque seconde, extinction à 6,6 s.
 // Les navigateurs bloquent le son avant un clic : on affiche « CLICK TO START » et les feux partent au clic.
 // Son coupé (ou fichier absent) : les feux s'allument seuls, comme avant.
-const LIGHT_AT = [0.97, 1.97, 2.97, 3.97, 4.97], LIGHTS_OUT = 6.5;   // un peu avant le bip : l’affichage a toujours un léger retard
+const LIGHT_AT = [0, 1, 2, 3, 4].map((k) => 0.97 + k * LIGHT_GAP), LIGHTS_OUT = 6.5 - 4 * (1 - LIGHT_GAP);   // un peu avant le bip : l’affichage a toujours un léger retard
 let startDelay = 400;
 function lightOn(i) { if (i < 5 && !lights[i].classList.contains('red')) lights[i].classList.add('red'); }
 // sans son : même rythme qu'avec le son (un feu par seconde), mesuré à l'horloge
