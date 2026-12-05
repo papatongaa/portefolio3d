@@ -16,7 +16,7 @@ const PASS = { src: 'sounds/passby.mp3', volume: 0.18, muffle: 650 };
 const INTRO = { src: 'sounds/lights.mp3', cut: 420, gain: 24 };
 // Dans le fichier, les bips sont à 1,1 s puis toutes les 1 s. On découpe le son bip par bip pour les rapprocher
 // (LIGHT_GAP entre deux feux) sans changer la hauteur du son.
-export const LIGHT_GAP = 0.85;
+export const LIGHT_GAP = 0.925;
 // « Green, green, green! » du directeur de course, au passage au vert. Le fichier commence par 3,4 s de silence
 // et une phrase : on ne garde que les trois « green » (morceaux ci-dessous, en secondes), un peu espacés pour ralentir,
 // avec un effet radio (bande étroite, léger grésillement).
