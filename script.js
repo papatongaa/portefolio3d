@@ -9,7 +9,7 @@ import { createGlobe, placeCardHTML } from './globe.js';
 import { createGarage } from './garage.js';
 import { createAvatar } from './avatar.js';
 import { createHub, GLOBE_R } from './hub.js';
-import { createAudio } from './audio.js';
+import { createAudio, PASS_PEAK } from './audio.js';
 
 const sfx = createAudio(document.getElementById('sound-btn'));   // sons : fichiers dans sounds/ (voir audio.js)
 
@@ -124,16 +124,44 @@ let isModelLoaded = false;
 let areLightsReady = false;
 let currentLight = 0;
 
-const lightSequence = setInterval(() => {
-    if (currentLight < 5) {
-        lights[currentLight].classList.add('red');
-        currentLight++;
-    } else {
-        clearInterval(lightSequence);
-        areLightsReady = true;
-        checkAndStart();
-    }
-}, 400);
+// Les feux suivent le son sounds/lights.mp3 : bips à 1,1 s puis chaque seconde, extinction à 6,6 s.
+// Les navigateurs bloquent le son avant un clic : on affiche « CLICK TO START » et les feux partent au clic.
+// Son coupé (ou fichier absent) : les feux s'allument seuls, comme avant.
+const LIGHT_AT = [1.1, 2.1, 3.1, 4.1, 5.1], LIGHTS_OUT = 6.6;
+let startDelay = 400;
+function lightOn(i) { if (i < 5 && !lights[i].classList.contains('red')) lights[i].classList.add('red'); }
+function silentLights() {
+    const seq = setInterval(() => {
+        if (currentLight < 5) lightOn(currentLight++);
+        else { clearInterval(seq); areLightsReady = true; checkAndStart(); }
+    }, 400);
+}
+let synced = false;
+function syncedLights(intro) {
+    if (synced) return; synced = true;
+    startDelay = 0;
+    const timer = setInterval(() => {
+        const t = intro.currentTime;
+        LIGHT_AT.forEach((at, i) => { if (t >= at) lightOn(i); });
+        if (t >= LIGHTS_OUT || intro.ended) { clearInterval(timer); LIGHT_AT.forEach((_, i) => lightOn(i)); areLightsReady = true; checkAndStart(); }
+    }, 25);
+}
+(function startLights() {
+    if (sfx.muted) return silentLights();
+    const intro = new Audio('sounds/lights.mp3'); intro.volume = 0.8;
+    const go = () => intro.play().then(() => { sfx.start(); syncedLights(intro); });
+    go().catch((e) => {
+        if (e.name !== 'NotAllowedError') return silentLights();   // pas de fichier son : feux sans son
+        const loaderEl = document.getElementById('loader');
+        loaderText.innerText = 'CLICK TO START'; loaderEl.classList.add('wait-click');
+        const onStart = () => {
+            removeEventListener('pointerdown', onStart); removeEventListener('keydown', onStart);
+            loaderEl.classList.remove('wait-click'); loaderText.innerText = 'ENGINE STARTING...';
+            sfx.start(); go().catch(silentLights);
+        };
+        addEventListener('pointerdown', onStart); addEventListener('keydown', onStart);
+    });
+})();
 
 manager.onLoad = () => {
     isModelLoaded = true;
@@ -157,7 +185,7 @@ function checkAndStart() {
                 loaderEl.style.opacity = 0;
                 setTimeout(() => loaderEl.classList.add('hidden'), 800);
             }, 1000);
-        }, 400);
+        }, startDelay);
     }
 }
 
@@ -973,6 +1001,24 @@ window.addEventListener('keydown', (e) => {
 
 // --- BOUCLE D'ANIMATION ---
 const clock = new THREE.Clock();
+
+// Son des voitures qui passent derrière les fenêtres : il démarre pour que le moment le plus fort (PASS_PEAK)
+// tombe quand la voiture est au plus près (z = 0 sur sa piste), et il suit la voiture de gauche à droite.
+const _carPos = new THREE.Vector3();
+function passBySounds() {
+    if (!garage.group.visible) return;
+    for (const out of [garage.debug.outA, garage.debug.outB]) for (const r of out.racers) {
+        if (!r.active) { r.heard = false; r.snd = null; continue; }
+        if (!r.heard && r.z * r.dir < 0) {
+            const left = Math.abs(r.z) / r.v;   // secondes avant le passage
+            if (left <= PASS_PEAK) { r.heard = true; r.snd = sfx.passBy(PASS_PEAK - left); }
+        }
+        if (r.snd) {
+            r.obj.getWorldPosition(_carPos).applyMatrix4(camera.matrixWorldInverse);
+            r.snd.setPan(THREE.MathUtils.clamp(_carPos.x / 14, -0.8, 0.8));
+        }
+    }
+}
 const screenPosition = new THREE.Vector3();
 const labelPt = new THREE.Vector3();
 
@@ -985,6 +1031,7 @@ const tick = () => {
     applyCarousel();
     hub.update(delta, camera);
     garage.update(delta);
+    passBySounds();
     {   // étiquettes au-dessus des trois objets
         const showL = hubMode && !meMode && !globe.isActive() && loaderEl().classList.contains('hidden');
         hubLabels.forEach((b) => {

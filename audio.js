@@ -8,23 +8,40 @@ const FILES = {
     globe: { src: 'sounds/globe.mp3', volume: 0.5 },                      // ouverture du globe
     tanguy: { src: 'sounds/tanguy.mp3', volume: 0.5 }                     // ouverture de la vue Tanguy
 };
+// F1 V10 qui passe devant les fenêtres : joué avec Web Audio (gauche / droite suivant la voiture).
+const PASS = { src: 'sounds/passby.mp3', volume: 0.75 };
+export const PASS_PEAK = 3.0;   // dans passby.mp3, la voiture est au plus près à 3,0 s (le son du moteur chute)
+const PASS_TAIL = 2.5;          // après le passage, le son s'efface en 2 s (la voiture disparaît vite)
+
+// On vérifie que le fichier existe vraiment et que c'est bien du son
+// (Cloudflare renvoie la page d'accueil pour un fichier absent).
+const exists = (src) => fetch(src, { method: 'HEAD' }).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('audio')).catch(() => false);
 
 export function createAudio(button) {
     const sounds = {};
     let muted = localStorage.getItem('muted') === '1';
     let started = false;
+    const show = () => button.classList.remove('hidden');
 
-    // On vérifie que le fichier existe vraiment et que c'est bien du son
-    // (Cloudflare renvoie la page d'accueil pour un fichier absent).
     for (const [name, f] of Object.entries(FILES)) {
-        fetch(f.src, { method: 'HEAD' }).then((r) => {
-            if (!r.ok || !(r.headers.get('content-type') || '').startsWith('audio')) return;
+        exists(f.src).then((ok) => {
+            if (!ok) return;
             const a = new Audio(f.src);
             a.preload = 'auto'; a.loop = !!f.loop; a.volume = f.volume;
-            sounds[name] = a; button.classList.remove('hidden');
+            sounds[name] = a; show();
             if (name === 'ambiance' && started) startAmbiance();
-        }).catch(() => {});
+        });
     }
+
+    // Web Audio : créé tout de suite, il ne joue qu'après le premier clic (resume)
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ac = Ctx ? new Ctx() : null;
+    let passBuf = null, playing = 0;
+    if (ac) exists(PASS.src).then((ok) => ok && fetch(PASS.src).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((buf) => { passBuf = buf; show(); }).catch(() => {}));
+    const master = ac && ac.createGain();
+    if (master) { master.gain.value = muted ? 0 : 1; master.connect(ac.destination); }
+    // l'onglet caché : on coupe (sinon les voitures continuent à passer dans le vide)
+    document.addEventListener('visibilitychange', () => { if (ac && started) document.hidden ? ac.suspend() : ac.resume(); });
 
     function render() {
         button.textContent = muted ? 'Sound: off' : 'Sound: on';
@@ -34,22 +51,47 @@ export function createAudio(button) {
         const a = sounds.ambiance;
         if (a && !muted) a.play().catch(() => {});
     }
-    // premier clic n'importe où : l'ambiance démarre
-    window.addEventListener('pointerdown', () => { if (!started) { started = true; startAmbiance(); } }, { once: true });
+    function start() {
+        if (started) return;
+        started = true; startAmbiance();
+        if (ac) ac.resume().catch(() => {});
+    }
+    // premier clic (ou touche) n'importe où : le son est autorisé
+    window.addEventListener('pointerdown', start, { once: true });
+    window.addEventListener('keydown', start, { once: true });
 
     button.addEventListener('click', (e) => {
         e.preventDefault();
         muted = !muted; localStorage.setItem('muted', muted ? '1' : '0'); render();
+        if (master) master.gain.setTargetAtTime(muted ? 0 : 1, ac.currentTime, 0.05);
         if (muted) Object.values(sounds).forEach((a) => a.pause());
-        else { started = true; startAmbiance(); }
+        else { started = false; start(); }
     });
     render();
 
     return {
+        get muted() { return muted; },
+        start,
         play(name) {
             const a = sounds[name];
             if (!a || muted || !started) return;
             a.currentTime = 0; a.play().catch(() => {});
+        },
+        // Voiture qui passe : offset = où commencer dans le fichier (pour que le pic tombe pile au passage).
+        // Renvoie de quoi déplacer le son de gauche à droite pendant le passage.
+        passBy(offset) {
+            if (!passBuf || muted || !started || ac.state !== 'running' || playing >= 2) return null;
+            const src = ac.createBufferSource(); src.buffer = passBuf;
+            const pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+            const g = ac.createGain(), t = ac.currentTime, peak = t + (PASS_PEAK - offset);
+            g.gain.setValueAtTime(0, t);
+            g.gain.linearRampToValueAtTime(PASS.volume, t + 0.12);
+            g.gain.setValueAtTime(PASS.volume, peak + PASS_TAIL - 2);
+            g.gain.linearRampToValueAtTime(0, peak + PASS_TAIL);
+            src.connect(g); (pan ? g.connect(pan) : g).connect(master);
+            src.start(t, Math.max(0, offset)); src.stop(peak + PASS_TAIL + 0.1);
+            playing++; src.onended = () => playing--;
+            return { setPan(p) { if (pan) pan.pan.setTargetAtTime(p, ac.currentTime, 0.05); } };
         }
     };
 }

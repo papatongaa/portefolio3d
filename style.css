@@ -460,3 +460,8 @@ body.garage3d.globe-mode .garage-bg { opacity: 0; }
     .hub-arrow i { width: 48px; height: 48px; }
     #hub-prev { left: 14px; } #hub-next { right: 14px; }
 }
+
+/* --- Écran de départ : attente du clic pour lancer le son des feux --- */
+#loader.wait-click { cursor: pointer; }
+#loader.wait-click .loader-text { color: #f2c14e; animation: clickPulse 1.2s ease-in-out infinite; }
+@keyframes clickPulse { 50% { opacity: 0.45; } }
