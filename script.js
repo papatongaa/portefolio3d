@@ -141,17 +141,16 @@ function syncedLights(intro) {
     if (synced) return; synced = true;
     startDelay = 0;
     const timer = setInterval(() => {
-        const t = intro.currentTime;
+        const t = intro.time();
         LIGHT_AT.forEach((at, i) => { if (t >= at) lightOn(i); });
-        if (t >= LIGHTS_OUT || intro.ended) { clearInterval(timer); LIGHT_AT.forEach((_, i) => lightOn(i)); areLightsReady = true; checkAndStart(); }
+        if (t >= LIGHTS_OUT || t >= intro.duration) { clearInterval(timer); LIGHT_AT.forEach((_, i) => lightOn(i)); areLightsReady = true; checkAndStart(); }
     }, 25);
 }
 (function startLights() {
     if (sfx.muted) return silentLights();
-    const intro = new Audio('sounds/lights.mp3'); intro.volume = 0.8;
-    const go = () => intro.play().then(() => { sfx.start(); syncedLights(intro); });
+    const go = () => sfx.intro().then((intro) => { sfx.start(); syncedLights(intro); });
     go().catch((e) => {
-        if (e.name !== 'NotAllowedError') return silentLights();   // pas de fichier son : feux sans son
+        if (e !== 'blocked') return silentLights();   // pas de fichier son : feux sans son
         const loaderEl = document.getElementById('loader');
         loaderText.innerText = 'CLICK TO START'; loaderEl.classList.add('wait-click');
         const onStart = () => {
@@ -241,6 +240,7 @@ function logoTexture(word, fg, ink) {
     const t = new THREE.CanvasTexture(cv); t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
     return { tex: t, aspect: cv.width / cv.height };
 }
+const FIN = { y: 0.455, z: -4.05, w: 0.48 };   // centre du logo sur l'aileron de requin (repère du modèle)
 function addLogos(model) {
     model.updateMatrixWorld(true);
     const white = logoTexture(true, '#ffffff', '#ffffff'), mark = logoTexture(false, '#ffffff', '#ffffff'), green = logoTexture(true, CZ.green, CZ.ink);
@@ -248,13 +248,18 @@ function addLogos(model) {
     const targets = []; model.traverse((o) => { if (o.isMesh) targets.push(o); });
     const ray = new THREE.Raycaster(), P = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(model.matrixWorld);
     const spots = [
-        { from: [1.5, 0.06, -3.05], dir: [-1, 0, 0], logo: white, w: 0.85 },    // ponton droit
-        { from: [-1.5, 0.06, -3.05], dir: [1, 0, 0], logo: white, w: 0.85 },    // ponton gauche
         { from: [0, 1.5, -1.25], dir: [0, -1, 0], logo: mark, w: 0.16, up: [0, 0, 1] },   // dessus du nez
         { from: [1.5, 0.18, -4.95], dir: [-1, 0, 0], logo: green, w: 0.36 },    // dérive droite de l'aileron arrière
         { from: [-1.5, 0.18, -4.95], dir: [1, 0, 0], logo: green, w: 0.36 }     // dérive gauche
     ];
     const toModel = new THREE.Matrix4().copy(model.matrixWorld).invert();
+    // aileron de requin du capot moteur : une plaque plate, le logo s'y pose sans déformation (une face de chaque côté)
+    for (const side of [1, -1]) {
+        const w = FIN.w, geo = new THREE.PlaneGeometry(w, w / green.aspect);
+        geo.rotateY(side * Math.PI / 2); geo.translate(side * 0.004, FIN.y, FIN.z);
+        const mat = new THREE.MeshStandardMaterial({ map: green.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: 0.4, metalness: 0.1 });
+        const fin = new THREE.Mesh(geo, mat); fin.userData.decal = true; fin.renderOrder = 2; model.add(fin);
+    }
     for (const sp of spots) {
         const o = P(...sp.from), d = new THREE.Vector3(...sp.dir).transformDirection(model.matrixWorld);
         ray.set(o, d); const hit = ray.intersectObjects(targets, false)[0];
@@ -1006,7 +1011,7 @@ const clock = new THREE.Clock();
 // tombe quand la voiture est au plus près (z = 0 sur sa piste), et il suit la voiture de gauche à droite.
 const _carPos = new THREE.Vector3();
 function passBySounds() {
-    if (!garage.group.visible) return;
+    if (!garage.group.visible || !document.getElementById('loader').classList.contains('hidden')) return;
     for (const out of [garage.debug.outA, garage.debug.outB]) for (const r of out.racers) {
         if (!r.active) { r.heard = false; r.snd = null; continue; }
         if (!r.heard && r.z * r.dir < 0) {

@@ -142,7 +142,7 @@ export function createOutside({ HALF, withSky = true, flow = 0 }) {   // flow : 
         const [c, a] = liveries[i % liveries.length];
         const car = makeRacer(c, a); car.visible = false;
         root.add(car);
-        racers.push({ obj: car, active: false, wait: rnd(2, 6 + i * 3), v: 0, dir: 1, lane: 0 });
+        racers.push({ obj: car, active: false, wait: rnd(6, 14 + i * 9), v: 0, dir: 1, lane: 0 });
     }
     function update(dt) {
         for (const r of racers) {
@@ -158,7 +158,7 @@ export function createOutside({ HALF, withSky = true, flow = 0 }) {   // flow : 
             } else {
                 r.z += r.dir * r.v * dt;
                 r.obj.position.set(TRACK_X + r.lane, 0, r.z);
-                if (Math.abs(r.z) > LEN - 10 && r.z * r.dir > 0) { r.active = false; r.obj.visible = false; r.wait = rnd(5, 14); }
+                if (Math.abs(r.z) > LEN - 10 && r.z * r.dir > 0) { r.active = false; r.obj.visible = false; r.wait = rnd(22, 40); }
             }
         }
     }

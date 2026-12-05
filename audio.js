@@ -9,7 +9,11 @@ const FILES = {
     tanguy: { src: 'sounds/tanguy.mp3', volume: 0.5 }                     // ouverture de la vue Tanguy
 };
 // F1 V10 qui passe devant les fenêtres : joué avec Web Audio (gauche / droite suivant la voiture).
-const PASS = { src: 'sounds/passby.mp3', volume: 0.75 };
+// Étouffé (passe-bas) et moins fort : on l'entend à travers les murs de la salle.
+const PASS = { src: 'sounds/passby.mp3', volume: 0.42, muffle: 650, gap: 7 };
+// Feux de départ : le fichier contient un grondement grave très fort (les bips sont 45 dB plus bas).
+// On coupe les graves (passe-haut) et on remonte le reste : on n'entend plus que les bips.
+const INTRO = { src: 'sounds/lights.mp3', cut: 420, gain: 24 };
 export const PASS_PEAK = 3.0;   // dans passby.mp3, la voiture est au plus près à 3,0 s (le son du moteur chute)
 const PASS_TAIL = 2.5;          // après le passage, le son s'efface en 2 s (la voiture disparaît vite)
 
@@ -36,7 +40,9 @@ export function createAudio(button) {
     // Web Audio : créé tout de suite, il ne joue qu'après le premier clic (resume)
     const Ctx = window.AudioContext || window.webkitAudioContext;
     const ac = Ctx ? new Ctx() : null;
-    let passBuf = null, playing = 0;
+    let passBuf = null, playing = 0, lastPass = -99;
+    const load = (src) => exists(src).then((ok) => ok ? fetch(src).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)) : null).catch(() => null);
+    const introBuf = ac ? load(INTRO.src) : Promise.resolve(null);
     if (ac) exists(PASS.src).then((ok) => ok && fetch(PASS.src).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((buf) => { passBuf = buf; show(); }).catch(() => {}));
     const master = ac && ac.createGain();
     if (master) { master.gain.value = muted ? 0 : 1; master.connect(ac.destination); }
@@ -71,6 +77,26 @@ export function createAudio(button) {
 
     return {
         get muted() { return muted; },
+        // Son des feux. Rejeté avec 'blocked' si le navigateur attend un clic, 'none' si pas de son.
+        // Renvoie { time(), duration } pour caler les feux sur le son.
+        async intro() {
+            if (!ac || muted) throw 'none';
+            const buf = await introBuf;
+            if (!buf) throw 'none';
+            if (ac.state !== 'running') {
+                ac.resume().catch(() => {});
+                await new Promise((res) => setTimeout(res, 250));
+                if (ac.state !== 'running') throw 'blocked';
+            }
+            const src = ac.createBufferSource(); src.buffer = buf;
+            const hp1 = ac.createBiquadFilter(), hp2 = ac.createBiquadFilter();
+            hp1.type = hp2.type = 'highpass'; hp1.frequency.value = hp2.frequency.value = INTRO.cut;
+            const g = ac.createGain(); g.gain.value = INTRO.gain;
+            const comp = ac.createDynamicsCompressor();   // garde-fou : jamais de saturation
+            src.connect(hp1).connect(hp2).connect(g).connect(comp).connect(master);
+            const t0 = ac.currentTime + 0.05; src.start(t0);
+            return { time: () => ac.currentTime - t0, duration: buf.duration };
+        },
         start,
         play(name) {
             const a = sounds[name];
@@ -80,7 +106,8 @@ export function createAudio(button) {
         // Voiture qui passe : offset = où commencer dans le fichier (pour que le pic tombe pile au passage).
         // Renvoie de quoi déplacer le son de gauche à droite pendant le passage.
         passBy(offset) {
-            if (!passBuf || muted || !started || ac.state !== 'running' || playing >= 2) return null;
+            if (!passBuf || muted || !started || ac.state !== 'running' || playing >= 1 || ac.currentTime - lastPass < PASS.gap) return null;
+            lastPass = ac.currentTime;
             const src = ac.createBufferSource(); src.buffer = passBuf;
             const pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
             const g = ac.createGain(), t = ac.currentTime, peak = t + (PASS_PEAK - offset);
@@ -88,7 +115,8 @@ export function createAudio(button) {
             g.gain.linearRampToValueAtTime(PASS.volume, t + 0.12);
             g.gain.setValueAtTime(PASS.volume, peak + PASS_TAIL - 2);
             g.gain.linearRampToValueAtTime(0, peak + PASS_TAIL);
-            src.connect(g); (pan ? g.connect(pan) : g).connect(master);
+            const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = PASS.muffle; lp.Q.value = 0.5;
+            src.connect(lp).connect(g); (pan ? g.connect(pan) : g).connect(master);
             src.start(t, Math.max(0, offset)); src.stop(peak + PASS_TAIL + 0.1);
             playing++; src.onended = () => playing--;
             return { setPan(p) { if (pan) pan.pan.setTargetAtTime(p, ac.currentTime, 0.05); } };
