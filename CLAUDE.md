@@ -43,7 +43,7 @@ La voiture est devant à l'arrivée, les deux autres derrière. Flèches ←/→
 Lancer un serveur statique à la racine (ex. `npx http-server -p 8000 -c-1` ; python n'est pas installé) et ouvrir http://localhost:8000. Pas d'étape de build.
 
 ## À faire
-- Sons en place (audio.js, Web Audio) : sounds/lights.mp3 (grondement coupé par passe-haut 420 Hz + gain 24, sinon on n'entend pas les bips ; feux calés : 1,1 s puis chaque seconde, vert à 6,6 s ; « CLICK TO START » si le navigateur bloque le son) et sounds/passby.mp3 (V10 étouffé passe-bas 650 Hz, pic à 3,0 s calé sur le passage aux fenêtres, intervalles irréguliers + bagarres à 2 voitures (garage-life.js), 3 sons max, rien pendant l'écran de départ). Encore possibles : ambiance.mp3, moteur.mp3, whoosh.mp3, globe.mp3, tanguy.mp3.
+- Sons en place (audio.js, Web Audio) : sounds/lights.mp3 (grondement coupé par passe-haut 420 Hz + gain 24, sinon on n'entend pas les bips ; feux calés : 1,1 s puis chaque seconde, vert à 6,5 s ; feux 0,13 s avant le bip car l’affichage a du retard ; « CLICK TO START » si le navigateur bloque le son) et sounds/passby.mp3 (V10 étouffé passe-bas 650 Hz, pic à 3,0 s calé sur le passage aux fenêtres, intervalles irréguliers + bagarres à 2 voitures (garage-life.js), 3 sons max, rien pendant l'écran de départ). Encore possibles : ambiance.mp3, moteur.mp3, whoosh.mp3, globe.mp3, tanguy.mp3.
 - Bouton FR/EN.
 - Tests mobile / pincement.
 - Garder noindex : le lien est donné directement aux recruteurs, Tanguy ne veut pas que le site soit public. Domaine perso éventuel plus tard.

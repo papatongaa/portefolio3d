@@ -127,7 +127,7 @@ let currentLight = 0;
 // Les feux suivent le son sounds/lights.mp3 : bips à 1,1 s puis chaque seconde, extinction à 6,6 s.
 // Les navigateurs bloquent le son avant un clic : on affiche « CLICK TO START » et les feux partent au clic.
 // Son coupé (ou fichier absent) : les feux s'allument seuls, comme avant.
-const LIGHT_AT = [1.1, 2.1, 3.1, 4.1, 5.1], LIGHTS_OUT = 6.6;
+const LIGHT_AT = [0.97, 1.97, 2.97, 3.97, 4.97], LIGHTS_OUT = 6.5;   // un peu avant le bip : l’affichage a toujours un léger retard
 let startDelay = 400;
 function lightOn(i) { if (i < 5 && !lights[i].classList.contains('red')) lights[i].classList.add('red'); }
 function silentLights() {
@@ -240,7 +240,7 @@ function logoTexture(word, fg, ink) {
     const t = new THREE.CanvasTexture(cv); t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
     return { tex: t, aspect: cv.width / cv.height };
 }
-const COVER = { y: 0.3, z: -3.6, w: 0.5 };   // logo sur les flancs du capot moteur (repère du modèle)
+const COVER = { y: 0.29, z: -3.6, w: 0.7 };   // logo sur les flancs du capot moteur (repère du modèle)
 function addLogos(model) {
     model.updateMatrixWorld(true);
     const white = logoTexture(true, '#ffffff', '#ffffff'), mark = logoTexture(false, '#ffffff', '#ffffff'), green = logoTexture(true, CZ.green, CZ.ink);
