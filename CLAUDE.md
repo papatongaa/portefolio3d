@@ -10,6 +10,7 @@ Ne jamais afficher ni écrire le token / l'ID de compte Cloudflare.
 - Parler à Tanguy en FRANÇAIS, mots simples, réponses courtes.
 - Le site est en ANGLAIS par défaut, avec un bouton FR/EN (i18n.js : langue retenue dans localStorage, ?lang=fr force le français ; au changement, rechargement sans rejouer les feux). Tout texte modifié doit l'être dans les DEUX langues : content.js + content-fr.js, places.js (bloc FR en bas), et les tr('EN', 'FR') dans globe.js, garage.js, cockpit-screens.js, script.js, audio.js, textes fixes de index.html dans i18n.js (STATIC_FR).
 - Ne rien inventer sur Tanguy, CarZero ou ses expériences : uniquement des faits donnés par lui.
+- Anglais BRITANNIQUE (organise, centre, customise). Chiffres réels donnés par Tanguy (déc. 2026) : CarZero 5 rallyes, 60+ personnes ; atelier PRG ~20 h gagnées par mois (feuilles d’heures 1 h au lieu d’une journée = ~8 h, suivi des commandes ~10 h, livraisons NZ Couriers ~2 h).
 - Publier après chaque étape (commit + push) et vérifier que l'action GitHub passe au vert.
 
 ## Concept de la scène

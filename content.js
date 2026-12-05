@@ -1,6 +1,7 @@
 // Contenu des 4 fiches (le tiroir qui s'ouvre quand on clique sur une carte).
 // Les clés ("template-app"…) correspondent aux data-modal des cartes dans index.html.
 // Pour modifier un texte : change simplement la phrase entre les guillemets.
+// Anglais BRITANNIQUE (organise, centre, customise…). Version française : content-fr.js (à modifier aussi).
 
 const head = (num, part, title, hook) => `
     <div class="m-eyebrow">${num} · ${part}</div>
@@ -34,16 +35,16 @@ export const panelsData = {
 
     // 01 · Moteur
     'template-app': `
-        ${head('01', 'ENGINE', 'App Conception', 'A logistics app for rally teams, built from scratch.')}
+        ${head('01', 'ENGINE', 'Building CarZero', 'A logistics app for rally teams, built from scratch.')}
         ${stats([
-            ['30 pages', 'of PDF schedules replaced'],
-            ['Real-time', 'one source of truth for the whole team'],
-            ['Own company', 'CarZero, used by Paddon Racing Group']
+            ['5 rallies', 'run with CarZero so far'],
+            ['60+ people', 'using the app across those rallies'],
+            ['30 pages', 'of PDF schedules replaced']
         ])}
-        <p>Just as an engine powers a car and is considered its core component, developing my own motorsport logistics app has been the centerpiece of my career to date.</p>
-        <p>With the support of <strong>WRC driver Hayden Paddon</strong>, I set out to replace the 30-page PDF schedule files that rally teams still rely on. In the digital age, even top-tier racing teams still rely on this kind of tool. So I used a no-code tool called Glide to handle the logistics of a few rallies during my time at the company, while coding the same app with a much broader vision: bringing it to market.</p>
-        <p>That app became <strong>CarZero</strong>: a simple, easy-to-use and 100% customizable solution for rally teams. Building it meant spending hours testing and talking with mechanics, drivers and managers, to make sure it meets everyone's needs.</p>
-        <p>CarZero is available on the App Store (Play Store coming very soon). It is used by PRG, and will be used by Overdrive Racing from next season.</p>
+        <p>The engine of my journey so far: my own logistics app for motorsport.</p>
+        <p>With the support of <strong>WRC driver Hayden Paddon</strong>, I set out to replace the 30-page PDF schedule files that rally teams still rely on. In the digital age, even top-tier racing teams still use this kind of tool. So I used a no-code tool called Glide to handle the logistics of a few rallies during my time at the company, while coding the same app with a much broader vision: bringing it to market.</p>
+        <p>That app became <strong>CarZero</strong>: a simple, easy-to-use and fully customisable solution for rally teams. Building it meant spending hours testing and talking with mechanics, drivers and managers, to make sure it meets everyone's needs.</p>
+        <p>So far, CarZero has run <strong>5 rallies</strong>, with more than <strong>60 people</strong> using it. It is available on the App Store (Play Store coming very soon), used by PRG, and will be used by Overdrive Racing from next season.</p>
         <div class="m-sec">The problem: messages everywhere</div>
         <video class="m-video" controls muted playsinline preload="none" poster="photos/carzero-notifications.jpg" src="photos/carzero-notifications.mp4"></video>
         <div class="m-sec">The app</div>
@@ -61,7 +62,7 @@ export const panelsData = {
             ['23', 'countries visited'],
             ['5 months', 'of daily English in New Zealand']
         ])}
-        <p>Just as the front wing directs the airflow over the entire car, my experiences abroad shaped my ambitions and dreams from a very early age.</p>
+        <p>Like a front wing setting the direction of the airflow, my time abroad set the direction of my ambitions very early on.</p>
         <p>At 15, I set out on my own to develop my international skills, working for one month at the Montreal Skeet Club. I learned how to manage groups of international tourists, developed a high degree of independence, and took the initiative on a facility spanning several dozen hectares.</p>
         <p>That experience gave me the confidence never to be daunted by the prospect of working abroad, and to spend months in Lithuania and in <strong>New Zealand with Hayden Paddon</strong>.</p>
         ${timeline([
@@ -74,28 +75,29 @@ export const panelsData = {
 
     // 03 · Roues
     'template-tracker': `
-        ${head('03', 'WHEELS', 'Order Tracker', 'Making the workshop move as fast as the car.')}
+        ${head('03', 'WHEELS', 'Workshop Systems', 'Making the workshop move as fast as the car.')}
         ${stats([
-            ['2 tools', 'a job tracking system and a workshop order tracker'],
-            ['Apps Script', 'plus custom Chrome extensions'],
-            ['Excel', 'automated template for customer quotes']
+            ['~20 h', 'saved every month in the workshop'],
+            ['1 h', 'to review the team\'s timesheets, instead of a full day'],
+            ['~10 h', 'saved each month by the order tracker']
         ])}
-        <p>Just as the wheels are where all of a car's work finally meets the road, a workshop only performs if every order reaches the right person at the right time.</p>
+        <p>Where all the work meets the road: a workshop only performs if every order reaches the right person at the right time.</p>
         <p>At Paddon Racing Group, I overhauled management procedures and built a <strong>job tracking system</strong> and a <strong>workshop order tracker</strong> that streamlined technical workflows.</p>
-        <p>The tracker relies on custom <strong>Google Apps Script</strong> and Chrome extensions: it connects the management tools to each other and removes administrative friction in the workshop. I also created an automated <strong>Excel cost template</strong> that produces customer quotes.</p>
+        <p>These tools rely on custom <strong>Google Apps Script</strong> and Chrome extensions: they connect the management tools to each other and remove administrative friction in the workshop. Reviewing the team's timesheets now takes one hour instead of a full day (about 8 hours saved a month), the order tracker saves around 10 hours a month, and deliveries with <strong>NZ Couriers</strong> save about 2 more.</p>
+        <p>I also created an automated <strong>Excel cost template</strong> that produces customer quotes.</p>
         ${tags(['Google Apps Script', 'Chrome extensions', 'Excel', 'Process automation'])}
     `,
 
     // 04 · Aileron arrière
     'template-leader': `
-        ${head('04', 'REAR WING', 'Class Leader', 'Spokesperson of the Master\'s in International Sport Administration.')}
+        ${head('04', 'REAR WING', 'Class Representative', 'Spokesperson of the Master\'s in International Sport Administration.')}
         ${stats([
-            ['7 / 7', 'days a week as the class\'s main contact'],
+            ['7 days', 'a week as the class\'s main contact'],
             ['SUAPS', 'student representative on the Sports Council'],
             ['University of Lille', 'Master 2, International Sport Administration']
         ])}
-        <p>Just as the rear wing keeps the car stable when everything goes fast, a class needs someone who keeps people and information connected.</p>
-        <p>As class leader, I am the main contact between students and teaching staff. I relay every document and piece of information, organise the class's events, and handle diplomacy between students and lecturers, helping anyone who needs support, at any time.</p>
+        <p>Like a rear wing keeping the car stable at speed, a class needs someone who keeps people and information connected.</p>
+        <p>As class representative, I am the main contact between students and teaching staff. I relay every document and piece of information, organise the class's events, and handle diplomacy between students and lecturers, helping anyone who needs support, at any time.</p>
         <p>I also represent students on the Sports Council (SUAPS) of the University of Lille, championing the cohort's projects to the administration.</p>
         ${tags(['Diplomacy', 'Communication', 'Event organisation', 'Representation'])}
     `
@@ -105,10 +107,10 @@ export const panelsData = {
 // (la fiche complète ci-dessus s'ouvre avec "Full story")
 export const screenData = {
     'template-app': {
-        eyebrow: '01 · ENGINE', title: 'App Conception',
+        eyebrow: '01 · ENGINE', title: 'Building CarZero',
         hook: 'A logistics app for rally teams, built from scratch.',
-        stats: [['30 pages', 'of PDF schedules replaced'], ['Real-time', 'one source of truth for the team'], ['App Store', 'used by PRG, then Overdrive Racing']],
-        text: 'With the support of WRC driver Hayden Paddon, I set out to replace the 30-page PDF schedules that rally teams still rely on. That became CarZero: a simple, 100% customizable solution, tested with mechanics, drivers and managers.',
+        stats: [['5 rallies', 'run with CarZero so far'], ['60+ people', 'using the app across those rallies'], ['App Store', 'used by PRG, then Overdrive Racing']],
+        text: 'With the support of WRC driver Hayden Paddon, I set out to replace the 30-page PDF schedules that rally teams still rely on. That became CarZero: a simple, fully customisable solution, tested with mechanics, drivers and managers.',
         tags: ['Flutter', 'Supabase', 'Glide', 'Product design'],
         images: ['photos/app-home.png', 'photos/app-schedule.png'],   // captures de l'app (portrait) à mettre dans le dossier photos
         link: { label: 'carzeroapp.com ↗', href: 'https://carzeroapp.com' }
@@ -122,16 +124,16 @@ export const screenData = {
         goto: 'front'
     },
     'template-tracker': {
-        eyebrow: '03 · WHEELS', title: 'Order Tracker',
+        eyebrow: '03 · WHEELS', title: 'Workshop Systems',
         hook: 'Making the workshop move as fast as the car.',
-        stats: [['2 tools', 'a job tracking system and a workshop order tracker'], ['Apps Script', 'plus custom Chrome extensions'], ['Excel', 'automated template for customer quotes']],
-        text: 'At Paddon Racing Group, I overhauled management procedures and built a job tracking system and a workshop order tracker that connect the management tools and remove administrative friction in the workshop.',
+        stats: [['~20 h', 'saved every month in the workshop'], ['1 h', 'to review timesheets, instead of a full day'], ['~10 h', 'saved each month by the order tracker']],
+        text: 'At Paddon Racing Group, I built a job tracking system, a workshop order tracker and a timesheet review tool. Together with smoother NZ Couriers deliveries, they save the workshop about 20 hours a month.',
         tags: ['Google Apps Script', 'Chrome extensions', 'Excel', 'Process automation']
     },
     'template-leader': {
-        eyebrow: '04 · REAR WING', title: 'Class Leader',
+        eyebrow: '04 · REAR WING', title: 'Class Representative',
         hook: "Spokesperson of the Master's in International Sport Administration.",
-        stats: [['7 / 7', "days a week as the class's main contact"], ['SUAPS', 'student representative on the Sports Council'], ['University of Lille', 'Master 2, International Sport Administration']],
+        stats: [['7 days', "a week as the class's main contact"], ['SUAPS', 'student representative on the Sports Council'], ['University of Lille', 'Master 2, International Sport Administration']],
         text: 'Main contact between students and teaching staff: I relay every document, organise the class events and handle diplomacy between students and lecturers.',
         tags: ['Diplomacy', 'Communication', 'Event organisation', 'Representation']
     }

@@ -66,7 +66,7 @@ export const PLACES = [
         id: 'lille', country: '250', type: 'work', arc: true,
         name: 'Lille', lat: 50.6292, lon: 3.0573,
         eyebrow: 'STUDY · FRANCE', title: 'University of Lille', hook: 'Master 2 · International Sport Administration',
-        text: 'Where I study, and where I am class leader: the main contact between students and teaching staff. Also the base of many of my volunteer experiences.'
+        text: 'Where I study, and where I am class representative: the main contact between students and teaching staff. Also the base of many of my volunteer experiences.'
     },
     {
         id: 'spa', country: '056', type: 'gp', arc: true,

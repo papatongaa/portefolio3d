@@ -24,9 +24,9 @@ const STATIC_FR = [
     ['.cam-btn[data-target="auto"]', 'Accueil'],
     ['.cam-btn[data-target="front"]', 'Expérience'],
     ['.cam-btn[data-target="cockpit"]', 'Me contacter'],
-    ['#panel-0 .p-part', 'MOTEUR'], ['#panel-0 h3', 'Conception d’app'], ['#panel-0 p', 'Une app logistique pour les équipes de rallye'],
+    ['#panel-0 .p-part', 'MOTEUR'], ['#panel-0 h3', 'Créer CarZero'], ['#panel-0 p', 'Une app logistique pour les équipes de rallye'],
     ['#panel-1 .p-part', 'AILERON AVANT'], ['#panel-1 h3', 'International'], ['#panel-1 p', 'Canada · Lituanie · Nouvelle-Zélande'],
-    ['#panel-2 .p-part', 'ROUES'], ['#panel-2 h3', 'Suivi des commandes'], ['#panel-2 p', 'Outils d’atelier &amp; automatisation'],
+    ['#panel-2 .p-part', 'ROUES'], ['#panel-2 h3', 'Outils d’atelier'], ['#panel-2 p', 'Outils d’atelier &amp; automatisation'],
     ['#panel-3 .p-part', 'AILERON ARRIÈRE'], ['#panel-3 h3', 'Délégué de promo'], ['#panel-3 p', 'Gestion &amp; représentation'],
     ['.click-hint', 'Voir le détail →'],
     ['.g-eyebrow', '02 · INTERNATIONAL'], ['#g-name', 'Expérience'], ['#g-back', '← Retour au monde'],
@@ -42,8 +42,8 @@ const STATIC_FR = [
     ['#hub-back', '✕ Fermer'], ['#me-back', '✕ Fermer'], ['#sn-close', '✕ Retour au cockpit'],
 ];
 const ARIA_FR = [
-    ['#panel-0', 'Conception d’app : ouvrir le détail'], ['#panel-1', 'Expérience internationale : ouvrir le détail'],
-    ['#panel-2', 'Suivi des commandes : ouvrir le détail'], ['#panel-3', 'Délégué de promo : ouvrir le détail'],
+    ['#panel-0', 'Créer CarZero : ouvrir le détail'], ['#panel-1', 'Expérience internationale : ouvrir le détail'],
+    ['#panel-2', 'Outils d’atelier : ouvrir le détail'], ['#panel-3', 'Délégué de promo : ouvrir le détail'],
     ['#sh-prev', 'Précédent'], ['#sh-next', 'Suivant'], ['#hub-prev', 'Précédent'], ['#hub-next', 'Suivant'],
     ['#sn-prev', 'Écran précédent'], ['#sn-next', 'Écran suivant'],
 ];
