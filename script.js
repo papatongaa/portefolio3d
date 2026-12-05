@@ -329,19 +329,19 @@ modalContent.addEventListener('click', (e) => {
 
 // --- HUB : le garage avec trois objets cliquables (voiture, globe, Tanguy) ---
 const HUB_CAR = { x: 0, z: -1.2, s: 0.72, yaw: 0.55 };
-const HUB_CAM = { x: 0, y: -1.7, z: 12.8 }, HUB_LOOK = { x: 0, y: -2.2, z: 0 };
+const HUB_CAM = { x: 0, y: -1.7, z: 11.4 }, HUB_LOOK = { x: 0, y: -2.2, z: 0 };
 // Menu tournant : les 3 parties (globe, voiture, Tanguy) tournent sur un anneau. Celle de devant est cliquable.
 const HUB_ORDER = ['globe', 'car', 'me'];
 const HUB_NAME = { globe: 'The Globe', car: 'The Car', me: 'Tanguy' };
 let hubIdx = 1;
 const hubState = { phase: 1, away: 0, carFull: 0 };   // phase = position sur l'anneau · away = les deux autres glissent hors champ · carFull = la voiture vient au centre
-const RING = { z0: -4.4, rx: 7.0, rz: 3.2 };
+const RING = { z0: -3.7, rx: 5.6, rz: 2.5 };
 const _d = (i, phase) => ((i - phase + 1.5) % 3 + 3) % 3 - 1.5;   // écart signé de l'objet i à l'objet de devant, entre -1.5 et 1.5
 function applyCarousel() {
     const st = hubState;
     for (let i = 0; i < 3; i++) {
         const th = (i - st.phase) * Math.PI * 2 / 3, sn = Math.sin(th), cs = Math.cos(th);
-        const d = _d(i, st.phase), depth = 0.7 + 0.42 * Math.max(0, Math.min(1, (cs + 0.5) / 1.5));
+        const d = _d(i, st.phase), depth = 0.8 + 0.32 * Math.max(0, Math.min(1, (cs + 0.5) / 1.5));
         const x = RING.rx * sn + Math.sign(d) * Math.min(1, Math.abs(d)) * st.away * 16, z = RING.z0 + RING.rz * cs;
         const id = HUB_ORDER[i];
         if (id === 'car') {

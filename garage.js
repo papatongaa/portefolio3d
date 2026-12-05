@@ -258,7 +258,8 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     // ---------- dehors vivant : la piste vue depuis la salle de contrôle ----------
     const OUT_Y = 2.4;
     const outA = createOutside({ HALF, withSky: true, flow: -1 });   // fenêtre de droite : les voitures s'en vont
-    const outB = createOutside({ HALF, withSky: false, flow: -1 });   // tournée de 180° : fenêtre de gauche, les voitures viennent vers nous outB.group.rotation.y = Math.PI;
+    const outB = createOutside({ HALF, withSky: false, flow: -1 });
+    outB.group.rotation.y = Math.PI;   // tournée de 180° : fenêtre de gauche, les voitures viennent vers nous
     outA.group.position.y = outB.group.position.y = OUT_Y;   // la piste est à hauteur des fenêtres : on voit les voitures depuis le sol du garage
     group.add(outA.group, outB.group);
     function update(dt) { if (!group.visible) return; outA.update(dt); outB.update(dt); }
