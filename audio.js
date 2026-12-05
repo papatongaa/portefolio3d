@@ -10,7 +10,7 @@ const FILES = {
 };
 // F1 V10 qui passe devant les fenêtres : joué avec Web Audio (gauche / droite suivant la voiture).
 // Étouffé (passe-bas) et moins fort : on l'entend à travers les murs de la salle.
-const PASS = { src: 'sounds/passby.mp3', volume: 0.28, muffle: 650 };
+const PASS = { src: 'sounds/passby.mp3', volume: 0.18, muffle: 650 };
 // Feux de départ : le fichier contient un grondement grave très fort (les bips sont 45 dB plus bas).
 // On coupe les graves (passe-haut) et on remonte le reste : on n'entend plus que les bips.
 const INTRO = { src: 'sounds/lights.mp3', cut: 420, gain: 24 };
