@@ -44,7 +44,7 @@ export const panelsData = {
         <p>The engine of my journey so far: my own logistics app for motorsport.</p>
         <p>With the support of <strong>WRC driver Hayden Paddon</strong>, I set out to replace the 30-page PDF schedule files that rally teams still rely on. In the digital age, even top-tier racing teams still use this kind of tool. So I used a no-code tool called Glide to handle the logistics of a few rallies during my time at the company, while coding the same app with a much broader vision: bringing it to market.</p>
         <p>That app became <strong>CarZero</strong>: a simple, easy-to-use and fully customisable solution for rally teams. Building it meant spending hours testing and talking with mechanics, drivers and managers, to make sure it meets everyone's needs.</p>
-        <p>So far, CarZero has run <strong>5 rallies</strong>, with more than <strong>60 people</strong> using it. It is available on the App Store (Play Store coming very soon), used by PRG, and will be used by Overdrive Racing from next season.</p>
+        <p>So far, CarZero has run <strong>5 rallies</strong>, with more than <strong>60 people</strong> using it. It is available on the App Store and Google Play, used by PRG, and will be used by Overdrive Racing from next season.</p>
         <div class="m-sec">The problem: messages everywhere</div>
         <video class="m-video" controls muted playsinline preload="none" poster="photos/carzero-notifications.jpg" src="photos/carzero-notifications.mp4"></video>
         <div class="m-sec">The app</div>
@@ -109,7 +109,7 @@ export const screenData = {
     'template-app': {
         eyebrow: '01 · ENGINE', title: 'Building CarZero',
         hook: 'A logistics app for rally teams, built from scratch.',
-        stats: [['5 rallies', 'run with CarZero so far'], ['60+ people', 'using the app across those rallies'], ['App Store', 'used by PRG, then Overdrive Racing']],
+        stats: [['5 rallies', 'run with CarZero so far'], ['60+ people', 'using the app across those rallies'], ['iOS & Android', 'used by PRG, then Overdrive Racing']],
         text: 'With the support of WRC driver Hayden Paddon, I set out to replace the 30-page PDF schedules that rally teams still rely on. That became CarZero: a simple, fully customisable solution, tested with mechanics, drivers and managers.',
         tags: ['Flutter', 'Supabase', 'Glide', 'Product design'],
         images: ['photos/app-home.png', 'photos/app-schedule.png'],   // captures de l'app (portrait) à mettre dans le dossier photos
