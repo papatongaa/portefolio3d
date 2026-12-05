@@ -30,7 +30,7 @@ La voiture est devant à l'arrivée, les deux autres derrière. Flèches ←/→
 - Palette PASTEL (menthe #a8d8c0, rose #e8a09c, bleu #8fcbe3 / #a3bdd9). Pas de néon. Jaune chrono #f2c14e pour numéros, chiffres et surbrillance.
 - Chiffres et sur-titres en JetBrains Mono (look écran de chrono) ; le reste en Inter.
 - Le panneau mural reste (Tanguy y tient) : contenu centré en haut au menu, version « About me » à gauche en vue Tanguy, vide derrière le globe.
-- Police Inter partout (c'est celle de CarZero).
+- Police Inter pour tout le texte (c'est celle de CarZero).
 - Cartes d'info : fond sombre uni.
 - Lumière modérée : ambiante 0.2, principale 2.3, secondaire 0.8. Pas de tone mapping ACES ni de projecteurs en plus (ça surexpose).
 
@@ -39,10 +39,10 @@ La voiture est devant à l'arrivée, les deux autres derrière. Flèches ←/→
 - Garder environ 400 draw calls max et éviter d'alourdir les modèles.
 
 ## Test en local
-Lancer un serveur statique à la racine (ex. `python -m http.server 8000`) et ouvrir http://localhost:8000. Pas d'étape de build.
+Lancer un serveur statique à la racine (ex. `npx http-server -p 8000 -c-1` ; python n'est pas installé) et ouvrir http://localhost:8000. Pas d'étape de build.
 
 ## À faire
 - Sons : le code est prêt (audio.js). Déposer les mp3 compressés dans sounds/ : ambiance.mp3, moteur.mp3, whoosh.mp3, globe.mp3, tanguy.mp3. Le bouton « Sound » apparaît tout seul.
 - Bouton FR/EN.
 - Tests mobile / pincement.
-- À la fin : retirer noindex et brancher un domaine perso.
+- Garder noindex : le lien est donné directement aux recruteurs, Tanguy ne veut pas que le site soit public. Domaine perso éventuel plus tard.
