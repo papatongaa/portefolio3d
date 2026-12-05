@@ -52,6 +52,8 @@ jobs:
           if [ -d docs ]; then cp -r docs _site/docs; fi
           if [ -d portfolio ]; then cp -r portfolio _site/portfolio; fi
           if [ -d sounds ]; then cp -r sounds _site/sounds; fi
+          # « Quick overview » : page statique exportée du projet Next.js (CarZero/clones, route /overview)
+          for d in overview _next sites; do if [ -d "$d" ]; then cp -r "$d" "_site/$d"; fi; done
           # Le navigateur doit toujours revérifier le code (sinon Cloudflare peut garder d'anciennes versions des heures).
           printf '/\n  Cache-Control: no-cache\n/*.html\n  Cache-Control: no-cache\n/*.js\n  Cache-Control: no-cache\n/*.css\n  Cache-Control: no-cache\n' > _site/_headers
           ls -la _site _site/assets

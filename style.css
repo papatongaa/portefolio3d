@@ -465,3 +465,15 @@ body.garage3d.globe-mode .garage-bg { opacity: 0; }
 #loader.wait-click { cursor: pointer; }
 #loader.wait-click .loader-text { color: #f2c14e; animation: clickPulse 1.2s ease-in-out infinite; }
 @keyframes clickPulse { 50% { opacity: 0.45; } }
+
+/* --- Quick overview : version une page, sans 3D, pour un recruteur pressé --- */
+.overview-btn {
+    color: #a8d8c0; text-decoration: none; font-size: 0.8rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+    border: 1px solid rgba(168, 216, 192, 0.55); border-radius: 999px; padding: 4px 12px; transition: background 0.2s, color 0.2s;
+}
+.overview-btn:hover, .overview-btn:focus-visible { background: #a8d8c0; color: #0d1117; }
+.loader-skip {
+    position: absolute; bottom: 7vh; left: 50%; transform: translateX(-50%);
+    color: #9aa4ae; font-size: 0.85rem; letter-spacing: 1px; text-decoration: none; border-bottom: 1px solid rgba(154, 164, 174, 0.4);
+}
+.loader-skip:hover, .loader-skip:focus-visible { color: #a8d8c0; border-color: #a8d8c0; }
