@@ -1,0 +1,69 @@
+/* Tanguy Pavat portfolio: own identity (CarZero green), layout patterns adapted from the F1 study. */
+
+@font-face { font-family: "PF Titillium"; src: url("/sites/portfolio/fonts/TitilliumWeb-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "PF Titillium"; src: url("/sites/portfolio/fonts/TitilliumWeb-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "PF Titillium"; src: url("/sites/portfolio/fonts/TitilliumWeb-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+@theme {
+  --font-pf: "PF Titillium", Arial, sans-serif;
+
+  --color-pf-night: #0c100e;
+  --color-pf-night-2: #141a17;
+  --color-pf-night-3: #1d2521;
+  --color-pf-line: #2a332e;
+  --color-pf-green: #1f8a4c;
+  --color-pf-green-bright: #3ccf7a;
+  --color-pf-green-deep: #0f4f2b;
+  --color-pf-paper: #f6f5f1;
+  --color-pf-ink: #121614;
+  --color-pf-muted: #5d6661;
+  --color-pf-rule: #dfe2dd;
+}
+
+.pf-site {
+  --pf-gutter: 24px;
+  font-family: var(--font-pf);
+  color: var(--color-pf-ink);
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 640px) { .pf-site { --pf-gutter: 32px; } }
+@media (min-width: 1320px) { .pf-site { --pf-gutter: 48px; } }
+
+.pf-container {
+  width: 100%;
+  max-width: calc(1440px + 2 * var(--pf-gutter));
+  margin-inline: auto;
+  padding-inline: var(--pf-gutter);
+}
+.pf-rail-inset { padding-inline: max(var(--pf-gutter), calc((100% - 1440px) / 2)); }
+.pf-rail-pad { scroll-padding-inline-start: max(var(--pf-gutter), calc((100% - 1440px) / 2)); }
+.pf-no-scrollbar { scrollbar-width: none; }
+.pf-no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Display headings: bold, slanted, uppercase, tight like a race graphic. */
+.pf-display {
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+
+/* Diagonal speed stripes used as a background texture. */
+.pf-stripes {
+  background-image: repeating-linear-gradient(115deg, rgb(255 255 255 / 0.045) 0 22px, transparent 22px 60px);
+}
+.pf-caption-gradient { background: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.85) 100%); }
+
+/* Section marker: two green bars ending in a slant. */
+.pf-marker {
+  height: 12px;
+  background:
+    linear-gradient(var(--color-pf-green), var(--color-pf-green)) top / 100% 4px no-repeat,
+    linear-gradient(var(--color-pf-green), var(--color-pf-green)) bottom / 100% 4px no-repeat;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+
+html:has(.pf-site) { scroll-behavior: smooth; scroll-padding-top: 120px; }
+@media (prefers-reduced-motion: reduce) { html:has(.pf-site) { scroll-behavior: auto; } }
