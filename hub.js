@@ -25,7 +25,7 @@ function pedestal(r, h) {
     return g;
 }
 
-export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatarUrl = 'assets/avatar.glb' }) {
+export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatarUrl = 'assets/avatar.glb', avatarWhen = null }) {
     const group = new THREE.Group(); group.name = 'hub';
 
     // ---------- mini-globe ----------
@@ -84,13 +84,14 @@ export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatar
     // ---------- le vrai avatar 3D de Tanguy (Avaturn) : remplace l'hologramme dès qu'il est chargé ----------
     let mixer = null, avatar = null, avatarYaw = 0;
     const AV_SCALE = 2.0;       // l'avatar fait ~1,89 m : environ 3,8 unités de haut dans le garage
-    new GLTFLoader().load(avatarUrl, (gltf) => {
+    // avatarWhen : on attend que la voiture soit chargée (4 Mo de moins à l'ouverture du site)
+    Promise.resolve(avatarWhen).then(() => new GLTFLoader().load(avatarUrl, (gltf) => {
         avatar = gltf.scene; avatar.scale.setScalar(AV_SCALE); avatar.position.y = 0.55;
         avatar.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.envMapIntensity = 0.7; }); } });
         meRoot.add(avatar);
         if (gltf.animations && gltf.animations.length) { mixer = new THREE.AnimationMixer(avatar); const a = mixer.clipAction(gltf.animations[0]); a.play(); }
         holo.visible = false; beam.visible = false;     // plus besoin de l'hologramme
-    }, undefined, () => { /* pas de fichier : l'hologramme reste */ });
+    }, undefined, () => { /* pas de fichier : l'hologramme reste */ }));
 
     let t = 0;
     function update(delta, camera) {

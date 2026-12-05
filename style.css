@@ -421,3 +421,35 @@ body.garage3d.globe-mode .garage-bg { opacity: 0; }
 .hub-arrow small { font-size: .65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
 #hub-prev { left: 22px; } #hub-next { right: 22px; }
 @media (max-width:700px){ .hub-arrow i { width: 42px; height: 42px; font-size: 1.5rem; } #hub-prev { left: 8px; } #hub-next { right: 8px; } }
+
+/* --- Lisibilité du menu du haut (il passait sur les néons du plafond) --- */
+.cinematic-nav { background: linear-gradient(to bottom, rgba(5,8,12,0.94) 0%, rgba(5,8,12,0.7) 55%, rgba(5,8,12,0) 100%); padding-bottom: 34px; }
+.cam-btn { color: #d3dae3; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+.cam-btn:focus-visible, .hub-label:focus-visible, .hub-arrow:focus-visible i, #hub-back:focus-visible,
+#screen-hud button:focus-visible, #screen-hud .sh-btn:focus-visible, #me-back:focus-visible, #g-back:focus-visible, #close-modal:focus-visible {
+    outline: 2px solid #fff; outline-offset: 3px; }
+
+/* --- Aide du globe : posée sur le socle clair, il lui faut un fond --- */
+.g-hint { padding: 7px 16px; border-radius: 999px; background: rgba(4,10,18,0.82); border: 1px solid rgba(168,216,192,0.3); color: #c9d6e2; }
+
+/* --- Panneau Tanguy : ne passe plus sous le menu, bouton Close toujours visible, barre de défilement discrète --- */
+#me-panel { top: calc(50% + 30px); max-height: calc(100vh - 150px); scrollbar-width: thin; scrollbar-color: rgba(168,216,192,0.35) transparent; }
+#me-back { position: sticky; bottom: -30px; margin: 20px -40px -30px; padding: 14px 40px; width: calc(100% + 80px); text-align: left;
+    background: rgba(8, 14, 12, 0.96); border-top: 1px solid rgba(255,255,255,0.08); color: var(--accent); }
+@media (max-height:700px){ #me-back { bottom: -22px; margin: 16px -32px -22px; padding: 12px 32px; width: calc(100% + 64px); } }
+@media (max-width:700px){ #me-panel { top: auto; max-height: 70vh; } #me-back { bottom: -18px; margin: 14px -22px -18px; padding: 12px 22px; width: calc(100% + 44px); } }
+
+/* --- LOOK "TIMING SCREEN" : le menthe CarZero reste la couleur principale,
+       le jaune chrono sert aux numéros et aux chiffres, en police à chasse fixe --- */
+:root { --signal: #f2c14e; --mono: 'JetBrains Mono', Consolas, ui-monospace, monospace; }
+.panel { overflow: hidden; }
+.panel::after { content: ""; position: absolute; left: 20px; top: 0; width: 38px; height: 3px; background: var(--signal); border-radius: 0 0 3px 3px; }
+.p-num { font-family: var(--mono); color: var(--signal); background: rgba(242,193,78,0.1); border: 1px solid rgba(242,193,78,0.55); border-radius: 4px; padding: 2px 7px; }
+.p-part { font-family: var(--mono); font-weight: 500; }
+#modal-content .m-eyebrow, #me-panel .m-eyebrow, .g-eyebrow { font-family: var(--mono); color: var(--signal); letter-spacing: 2px; }
+#modal-content .m-stats b, #me-panel .m-stats b { font-family: var(--mono); font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+#modal-content .m-stats div { border-left: 3px solid var(--signal); border-radius: 4px; }
+#me-panel .m-stats div { border-left-color: var(--signal); }
+.hub-label span { font-family: var(--mono); }
+.loader-text { color: #9aa4ae; font-family: var(--mono); }
+.credits { color: #7b848e; } .credits a { color: #9aa3ad; }

@@ -60,7 +60,8 @@ garage.setFloorY(-3.95);
 document.body.classList.add('garage3d');
 
 // --- HUB : mini-globe (gauche) et hologramme de Tanguy (milieu) ; la voiture est à droite ---
-const hub = createHub({ globeTexture: new Promise((r) => setTimeout(r, 1800)).then(() => globe.miniTexture()) });
+let modelsReady; const modelsLoaded = new Promise((r) => { modelsReady = r; });
+const hub = createHub({ globeTexture: new Promise((r) => setTimeout(r, 1800)).then(() => globe.miniTexture()), avatarWhen: modelsLoaded });
 hub.setFloorY(-3.95);
 rig.add(hub.group);
 
@@ -131,6 +132,7 @@ const lightSequence = setInterval(() => {
 
 manager.onLoad = () => {
     isModelLoaded = true;
+    modelsReady();
     checkAndStart();
 };
 manager.onError = (url) => {
@@ -329,7 +331,8 @@ modalContent.addEventListener('click', (e) => {
 
 // --- HUB : le garage avec trois objets cliquables (voiture, globe, Tanguy) ---
 const HUB_CAR = { x: 0, z: -1.2, s: 0.72, yaw: 0.55 };
-const HUB_CAM = { x: 0, y: -1.7, z: 11.4 }, HUB_LOOK = { x: 0, y: -2.2, z: 0 };
+// Caméra un peu en hauteur : les objets se dessinent plus bas que le panneau mural et ne le cachent plus
+const HUB_CAM = { x: 0, y: 0.1, z: 11.4 }, HUB_LOOK = { x: 0, y: -1.9, z: 0 };
 // Menu tournant : les 3 parties (globe, voiture, Tanguy) tournent sur un anneau. Celle de devant est cliquable.
 const HUB_ORDER = ['globe', 'car', 'me'];
 const HUB_NAME = { globe: 'The Globe', car: 'The Car', me: 'Tanguy' };
@@ -472,6 +475,7 @@ function zoomToGlobe() {
     document.querySelectorAll('.panel').forEach(p => p.style.pointerEvents = 'none');
     gsap.killTweensOf(camera.position); gsap.killTweensOf(cameraLookAtTarget);
     rigTo(true, 1.5);
+    garage.setScreen({ layout: 'blank' });   // derrière le globe, pas de texte coupé
     moveCamera({ x: 0, y: 0, z: globe.startDistance() }, { x: 0, y: 0, z: 0 });
     gsap.delayedCall(1.55, () => { hub.setGlobeVisible(false); globe.show(true); });
 }
@@ -479,6 +483,7 @@ function zoomToGlobe() {
 function leaveGlobe() {
     globe.hide(); closeGlobeCard();
     hub.setGlobeVisible(true);
+    garage.setScreen(null);
     rigTo(false, 1.5); slideOthers(false);
 }
 // --- NAVIGATION (menu du haut) ---
@@ -693,7 +698,7 @@ document.querySelectorAll('.panel').forEach((panel, index) => {
             const glowColor = new THREE.Color(0xa8d8c0);
             meshesToHighlight.forEach((mesh) => {
                 gsap.to(mesh.material.emissive, { r: glowColor.r, g: glowColor.g, b: glowColor.b, duration: 1, overwrite: 'auto' });
-                mesh.material.emissiveIntensity = 2.5;
+                mesh.material.emissiveIntensity = 0.9;   // plus fort, la pièce devient blanche
             });
         } catch (error) {
             console.warn("Erreur silencieuse de surbrillance 3D :", error);
@@ -824,6 +829,7 @@ function enterMe() {
     cockpitScreens.hide(); resetScreenFocus();
     const mobile = sizes.width < 700;
     slideOthers(true);
+    garage.setScreen({ layout: 'me' });   // le panneau mural laisse la place à l'avatar
     moveCamera(mobile ? { x: 0, y: -1.2, z: 8.5 } : ME_CAM, mobile ? { x: 0, y: -0.6, z: -1.2 } : ME_LOOK);
     gsap.delayedCall(0.9, () => { if (meMode) { mePanel.classList.remove('hidden'); requestAnimationFrame(() => mePanel.classList.add('visible')); } });
 }
@@ -832,6 +838,7 @@ function exitMe() {
     meMode = false;
     mePanel.classList.remove('visible');
     setTimeout(() => { if (!meMode) mePanel.classList.add('hidden'); }, 600);
+    garage.setScreen(null);
     slideOthers(false);
 }
 document.getElementById('me-back').addEventListener('click', () => { exitMe(); goHub(); });
@@ -879,14 +886,14 @@ const tick = () => {
         hubLabels.forEach((b) => {
             if (showL && b.dataset.hub === HUB_ORDER[hubIdx] && Math.abs(hubState.phase - Math.round(hubState.phase)) < 0.04) {
                 const rp = b.dataset.hub === 'car' ? carGroup.position : b.dataset.hub === 'globe' ? hub.globeRoot.position : hub.meRoot.position;
-                labelPt.set(rp.x, -3.95, rp.z + 5.2);
+                labelPt.set(rp.x, -3.95, rp.z + 4.2);
                 labelPt.project(camera);
                 b.style.transform = `translate(${((labelPt.x * 0.5 + 0.5) * sizes.width).toFixed(0)}px, ${((-labelPt.y * 0.5 + 0.5) * sizes.height).toFixed(0)}px) translate(-50%, -100%)`;
             }
             b.classList.toggle('on', showL && b.dataset.hub === HUB_ORDER[hubIdx] && Math.abs(hubState.phase - Math.round(hubState.phase)) < 0.04);
         });
         hubPrev.classList.toggle('on', showL); hubNext.classList.toggle('on', showL);
-        hubBack.classList.toggle('on', !hubMode && !meMode);
+        hubBack.classList.toggle('on', !hubMode && !meMode && !screenKey);   // une fiche ouverte a déjà son propre bouton Close
     }
     globe.update(delta);
     avatar.update(delta);

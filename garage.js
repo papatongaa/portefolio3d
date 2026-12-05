@@ -4,7 +4,7 @@ import { createOutside } from './garage-life.js';
 
 // Salle de contrôle / QG 3D aux couleurs CarZero (ex-garage).
 // Le sol du garage est à y = 0 dans ce groupe : on le pose ensuite sous les roues avec setFloorY().
-const GREEN = '#0F5C3A', GREEN_LIGHT = '#a8d8c0', DARK = '#0C1512';
+const GREEN = '#0F5C3A', GREEN_LIGHT = '#a8d8c0', DARK = '#0C1512', SIGNAL = '#f2c14e';   // SIGNAL = jaune chrono (numéros, chiffres)
 const HALF = 11, HEIGHT = 7.6;
 
 function canvasTex(w, h, draw, repeat) {
@@ -96,14 +96,15 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
 
     // ---------- grande enseigne / écran CarZero (mur du fond) ----------
     // Au repos : l'enseigne. Quand on clique sur une boîte : un écran qui affiche la fiche (setScreen).
-    const SIGN_X = -1.5, SIGN_Y = 4.5, SIGN_S = 1.2;   // l'écran ne bouge jamais
+    const SIGN_X = -1.5, SIGN_Y = 4.2, SIGN_S = 1.2;   // le haut s'arrête juste sous le plafond (7,6)   // l'écran ne bouge jamais
     let iconImg = null, currentScreen = null;
     const shots = new Map();   // captures d'écran de l'app (url -> image ou null si absente)
     function loadShots(list) { for (const u of list || []) if (!shots.has(u)) { shots.set(u, null); const im = new Image(); im.onload = () => { shots.set(u, im); drawSign(); }; im.src = u; } }
     const signTex = canvasTex(2048 * texScale, 1024 * texScale, () => {});
     signTex.encoding = THREE.LinearEncoding;
     const font = (w, px) => `${w} ${px}px Inter, "Segoe UI", Roboto, Arial, sans-serif`;
-    if (document.fonts && document.fonts.load) Promise.all(['500', '700', '900'].map((w) => document.fonts.load(`${w} 40px Inter`))).then(() => drawSign()).catch(() => {});
+    const mono = (w, px) => `${w} ${px}px "JetBrains Mono", Consolas, monospace`;   // chiffres façon écran de chrono
+    if (document.fonts && document.fonts.load) Promise.all([...['500', '700', '900'].map((w) => document.fonts.load(`${w} 40px Inter`)), document.fonts.load('800 40px "JetBrains Mono"'), document.fonts.load('700 40px "JetBrains Mono"')]).then(() => drawSign()).catch(() => {});
     function wrap(g, text, x, y, maxW, lh, maxLines) {
         const words = text.split(' '); let line = ''; let n = 0;
         for (const w of words) {
@@ -124,21 +125,39 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
         g.strokeStyle = 'rgba(168,216,192,0.4)'; g.lineWidth = 6; g.beginPath(); g.roundRect(34, 34, w - 68, h - 68, 44); g.stroke();
         g.textBaseline = 'alphabetic';
         const c = currentScreen;
-        if (!c) {
-            const chip = (txt, x, y) => { g.font = font(600, 58); const tw = g.measureText(txt).width + 90; g.fillStyle = '#1a202c'; g.beginPath(); g.roundRect(x, y, tw, 118, 59); g.fill(); g.strokeStyle = '#2b3446'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#e6ebf5'; g.fillText(txt, x + 45, y + 78); return x + tw + 28; };
-            g.fillStyle = GREEN_LIGHT; g.font = font(700, 50); g.fillText('P O R T F O L I O', 150, 235);
-            g.fillStyle = '#fff'; g.font = font(900, 250); g.fillText('Tanguy Pavat', 142, 470);
-            g.fillStyle = '#c3cad8'; g.font = font(500, 96); g.fillText('Motorsport management', 150, 600);
-            let cx = 150; for (const tt of ['Logistics', 'Planning', 'Apps for racing teams']) cx = chip(tt, cx, 690);
-            g.fillStyle = '#181c25'; g.beginPath(); g.roundRect(150, 845, 1180, 120, 34); g.fill(); g.strokeStyle = '#2b3446'; g.lineWidth = 3; g.stroke();
-            if (iconImg) g.drawImage(iconImg, 176, 862, 86, 86);
-            g.fillStyle = '#fff'; g.font = font(700, 52); g.fillText('Founder of CarZero', 290, 925); const fw = g.measureText('Founder of CarZero').width;
-            g.fillStyle = GREEN_LIGHT; g.font = font(600, 44); g.fillText('·  on the App Store', 290 + fw + 24, 925);
+        if (c && c.layout === 'blank') {
+            // vue globe : le panneau reste un simple écran éteint derrière le globe
+        } else if (c && c.layout === 'me') {
+            // Vue "Tanguy" : l'avatar se tient devant la moitié droite du panneau, le texte reste à gauche
+            g.textAlign = 'left';
+            g.fillStyle = SIGNAL; g.font = mono(700, 46); g.letterSpacing = '14px'; g.fillText('ABOUT ME', 150, 200); g.letterSpacing = '0px';
+            g.fillStyle = '#fff'; g.font = font(900, 210); g.fillText('Tanguy', 140, 420); g.fillText('Pavat', 140, 620);
+            g.fillStyle = GREEN_LIGHT; g.font = font(700, 64); g.fillText('Available early 2027', 150, 760);
+            g.fillStyle = '#c3cad8'; g.font = font(500, 50); g.fillText('6-month end-of-studies internship', 150, 840);
+        } else if (!c) {
+            // Au repos, tout est centré et l'essentiel est en haut : les objets du menu passent devant le bas du panneau.
+            g.textAlign = 'center'; const mid = w / 2;
+            g.fillStyle = SIGNAL; g.font = mono(700, 46); g.letterSpacing = '14px'; g.fillText('PORTFOLIO', mid + 7, 175); g.letterSpacing = '0px';
+            g.fillStyle = '#fff'; g.font = font(900, 230); g.fillText('Tanguy Pavat', mid, 390);
+            g.font = font(500, 70); const s1 = 'Motorsport management', s2 = 'Founder of CarZero', sep = '   ·   ';
+            const w1 = g.measureText(s1).width, w2 = g.measureText(sep).width; g.font = font(700, 70); const w3 = g.measureText(s2).width;
+            let sx = mid - (w1 + w2 + w3) / 2; g.textAlign = 'left';
+            g.fillStyle = '#c3cad8'; g.font = font(500, 70); g.fillText(s1 + sep, sx, 500);
+            g.fillStyle = GREEN_LIGHT; g.font = font(700, 70); g.fillText(s2, sx + w1 + w2, 500);
+            // ligne du bas : pastilles + badge CarZero
+            const chips = ['Logistics', 'Planning', 'Apps for racing teams']; g.font = font(600, 50);
+            const cw = chips.map((t) => g.measureText(t).width + 76), gap = 24, total = cw.reduce((a, b) => a + b, 0) + gap * (chips.length - 1);
+            let cx = mid - total / 2;
+            chips.forEach((t, i) => { g.fillStyle = '#1a202c'; g.beginPath(); g.roundRect(cx, 600, cw[i], 100, 50); g.fill(); g.strokeStyle = '#2b3446'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#e6ebf5'; g.fillText(t, cx + 38, 667); cx += cw[i] + gap; });
+            g.font = font(600, 44); const bt = 'CarZero  ·  on the App Store', bw = g.measureText(bt).width + 150, bx = mid - bw / 2;
+            g.fillStyle = '#181c25'; g.beginPath(); g.roundRect(bx, 750, bw, 104, 34); g.fill(); g.strokeStyle = '#2b3446'; g.lineWidth = 3; g.stroke();
+            if (iconImg) g.drawImage(iconImg, bx + 24, 765, 74, 74);
+            g.fillStyle = '#e6ebf5'; g.fillText(bt, bx + 120, 818);
         } else {
             const imgs = (c.images || []).map(u => shots.get(u)).filter(Boolean);
             const X = 120, W = imgs.length ? 1250 : w - 240;
             if (iconImg) g.drawImage(iconImg, w - 250, 70, 120, 120);
-            g.fillStyle = '#bfe6d3'; g.font = font(700, 46); g.fillText(c.eyebrow.split('').join(' ').replace(/ {2,}/g, '   '), X, 140);
+            g.fillStyle = SIGNAL; g.font = mono(700, 46); g.letterSpacing = '10px'; g.fillText(c.eyebrow, X, 140); g.letterSpacing = '0px';
             g.fillStyle = '#fff'; g.font = font(900, 130); g.fillText(c.title, X, 290);
             g.fillStyle = '#c3cad8'; g.font = font(500, imgs.length ? 47 : 54); let y = wrap(g, c.hook, X, 375, W, 66, 2);
             // 3 chiffres clés
@@ -146,8 +165,8 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
             c.stats.forEach(([v, l], i) => {
                 const x = X + i * (cw + 40);
                 g.fillStyle = '#181c25'; g.fillRect(x, y, cw, 215);
-                g.fillStyle = '#43B97F'; g.fillRect(x, y, 8, 215);
-                g.fillStyle = '#fff'; g.font = font(800, v.length > 10 ? 40 : 62); g.fillText(v, x + 32, y + 78);
+                g.fillStyle = SIGNAL; g.fillRect(x, y, 8, 215);
+                g.fillStyle = '#fff'; g.font = mono(800, v.length > 10 ? 38 : 58); g.fillText(v, x + 32, y + 78);
                 g.fillStyle = '#c3cad8'; g.font = font(500, 38); wrap(g, l, x + 32, y + 132, cw - 56, 46, 2);
             });
             y += 215 + 70;
