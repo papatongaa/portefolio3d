@@ -474,7 +474,7 @@ body.garage3d.globe-mode .garage-bg { opacity: 0; }
 .overview-btn:hover, .overview-btn:focus-visible { background: #f2c14e; transform: translateY(-1px); animation: none; }
 @keyframes overviewPulse { 0% { box-shadow: 0 0 0 0 rgba(168, 216, 192, 0.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(168, 216, 192, 0); } }
 @media (prefers-reduced-motion: reduce) { .overview-btn { animation: none; } }
-#fly-fade { position: fixed; inset: 0; background: #0c100e; opacity: 0; pointer-events: none; z-index: 3000; }
+#fly-fade { position: fixed; inset: 0; background: #0d1110; opacity: 0; pointer-events: none; z-index: 3000; }
 body.to-overview .cinematic-nav, body.to-overview .hub-label, body.to-overview .hub-arrow, body.to-overview .credits, body.to-overview #hub-back { opacity: 0; transition: opacity 0.4s; pointer-events: none; }
 .loader-skip {
     position: absolute; bottom: 7vh; left: 50%; transform: translateX(-50%);

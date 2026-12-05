@@ -317,6 +317,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 3;
 
     return {
+        sign,   // le grand panneau (utilisé par l animation « Quick overview »)
         group, envMap, shadow, update, debug: { outA, outB }, setScreen, setScreenPose, screenCenter: new THREE.Vector3(SIGN_X, SIGN_Y + 1.2, -HALF),
         setFloorY(y) { group.position.y = y; },
         setVisible(v) { group.visible = v; }

@@ -1147,27 +1147,51 @@ if (qualityBtn) {
 // --- QUICK OVERVIEW : la caméra entre dans le grand panneau du fond, puis la page « overview » s'ouvre ---
 const flyFade = document.createElement('div'); flyFade.id = 'fly-fade'; document.body.appendChild(flyFade);
 let flySaved = null;
+// Trajet : 1) la caméra vient se placer face au panneau, cadré en entier (la visée arrive un peu avant la caméra,
+// pour un virage doux) ; 2) elle avance vers le nom pendant que le panneau s'illumine ; 3) fondu vers la couleur
+// de la page « overview », puis la page s'ouvre. Depuis le globe ou le cockpit : simple fondu.
 document.querySelectorAll('.overview-btn').forEach((btn) => btn.addEventListener('click', (e) => {
     const url = btn.getAttribute('href');
     if (!document.getElementById('loader').classList.contains('hidden') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // pas d'animation : lien normal
     e.preventDefault();
     if (flySaved) return;
-    flySaved = { pos: camera.position.clone(), look: cameraLookAtTarget.clone(), hub: hubMode };
-    hubMode = false;
+    flySaved = { pos: camera.position.clone(), look: cameraLookAtTarget.clone(), hub: hubMode, fov: camera.fov };
     document.body.classList.add('to-overview');
     sfx.play('whoosh');
-    const c = garage.group.localToWorld(garage.screenCenter.clone());
+    // au retour depuis l'overview (bouton précédent ou lien « 3D portfolio »), pas de feux de départ une 2e fois
+    const go = () => { sessionStorage.setItem('quickStart', '1'); location.href = url; };
+    if (!hubMode || globe.isActive() || cockpitScreens.isActive()) {   // pas dans la salle : fondu seulement
+        gsap.to(flyFade, { opacity: 1, duration: 0.45, ease: 'power1.in', onComplete: go });
+        return;
+    }
+    hubMode = false;
+    if (screenKey) closeScreen(false);
+    garage.setScreen(null);   // le panneau affiche l'accueil : « Tanguy Pavat », comme le haut de la page overview
+    const sign = garage.sign;
+    sign.updateWorldMatrix(true, false);
+    const center = sign.getWorldPosition(new THREE.Vector3());
+    const sc = sign.getWorldScale(new THREE.Vector3());
+    const pw = 11 * sc.x, ph = 5.5 * sc.y;                       // taille réelle du panneau
+    const name = center.clone().add(new THREE.Vector3(0, ph * 0.2, 0));   // le nom est un peu au-dessus du centre
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const d = Math.max((ph / 2) / tanH, (pw / 2) / (tanH * camera.aspect)) * 1.04;   // panneau entier à l'écran
     gsap.killTweensOf(camera.position); gsap.killTweensOf(cameraLookAtTarget);
-    const tl = gsap.timeline({ onComplete: () => { location.href = url; } });
-    tl.to(cameraLookAtTarget, { x: c.x, y: c.y, z: c.z, duration: 1.0, ease: 'power2.inOut' }, 0)
-      .to(camera.position, { x: c.x, y: c.y, z: c.z + 7, duration: 1.0, ease: 'power2.inOut' }, 0)
-      .to(camera.position, { z: c.z + 0.25, duration: 0.9, ease: 'power3.in' }, 1.0)
-      .to(flyFade, { opacity: 1, duration: 0.35, ease: 'power1.in' }, 1.55);
+    const mat = sign.material, glow = { k: 1 }, fov = { v: camera.fov };
+    const tl = gsap.timeline({ onComplete: go });
+    tl.to(cameraLookAtTarget, { x: center.x, y: center.y, z: center.z, duration: 0.95, ease: 'power2.inOut' }, 0)
+      .to(camera.position, { x: center.x, y: center.y, z: center.z + d, duration: 1.25, ease: 'power2.inOut' }, 0)
+      // avancée vers le nom
+      .to(cameraLookAtTarget, { x: name.x, y: name.y, z: name.z, duration: 0.75, ease: 'power2.in' }, 1.25)
+      .to(camera.position, { x: name.x, y: name.y, z: name.z + d * 0.3, duration: 0.75, ease: 'power2.in' }, 1.25)
+      .to(fov, { v: camera.fov + 8, duration: 0.75, ease: 'power2.in', onUpdate: () => { camera.fov = fov.v; camera.updateProjectionMatrix(); } }, 1.25)
+      .to(glow, { k: 1.7, duration: 0.7, ease: 'power1.in', onUpdate: () => mat.color.setScalar(glow.k) }, 1.25)
+      .to(flyFade, { opacity: 1, duration: 0.35, ease: 'power1.in' }, 1.66);
 }));
 // retour avec le bouton « précédent » du navigateur : on remet la scène comme avant
 addEventListener('pageshow', (e) => {
     if (!e.persisted || !flySaved) return;
-    camera.position.copy(flySaved.pos); cameraLookAtTarget.copy(flySaved.look); hubMode = flySaved.hub; flySaved = null;
+    camera.position.copy(flySaved.pos); cameraLookAtTarget.copy(flySaved.look); hubMode = flySaved.hub;
+    camera.fov = flySaved.fov; camera.updateProjectionMatrix(); garage.sign.material.color.setScalar(1); flySaved = null;
     flyFade.style.opacity = 0; document.body.classList.remove('to-overview');
 });
 
