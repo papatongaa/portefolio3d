@@ -22,10 +22,10 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
 
     // ---------- sol : béton poli, quadrillage, boîte de stand peinte ----------
     const floorTex = canvasTex(2048, 2048, (g, w, h) => {
-        g.fillStyle = '#0d1117'; g.fillRect(0, 0, w, h);
+        g.fillStyle = '#171d25'; g.fillRect(0, 0, w, h);   // béton gris-bleu (avant : presque noir)
         for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.025})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
         const u = w / (HALF * 2);            // pixels par unité
-        g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 2;
+        g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 2;
         for (let x = 0; x <= w; x += u * 2) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
         for (let y = 0; y <= h; y += u * 2) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
         // boîte de stand autour de la voiture (5 de large sur 11 de long)
@@ -44,8 +44,8 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
 
     // ---------- murs ----------
     const wallTex = canvasTex(1024, 1024, (g, w, h) => {
-        g.fillStyle = '#151b25'; g.fillRect(0, 0, w, h);
-        g.fillStyle = '#0f141c'; g.fillRect(0, h - 190, w, 190);         // plinthe
+        g.fillStyle = '#28323e'; g.fillRect(0, 0, w, h);   // murs plus clairs
+        g.fillStyle = '#19202a'; g.fillRect(0, h - 190, w, 190);         // plinthe
         g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 4;
         for (const x of [0, 512]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
         for (const y of [h - 190, 600, 0]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
@@ -82,7 +82,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     }
 
     // plafond + rampes lumineuses
-    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, HALF * 2), new THREE.MeshStandardMaterial({ color: '#070c0a', roughness: 1 }));
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, HALF * 2), new THREE.MeshStandardMaterial({ color: '#151b22', roughness: 1 }));
     ceil.rotation.x = Math.PI / 2; ceil.position.y = HEIGHT; group.add(ceil);
     const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.25, 1.25, 1.25) });
     for (const x of [-7, -3.5, 0, 3.5, 7]) {
@@ -195,22 +195,22 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
 
     // ---------- porte de garage (mur de devant) ----------
     const doorTex = canvasTex(512, 512, (g, w, h) => {
-        g.fillStyle = '#26332d'; g.fillRect(0, 0, w, h);
-        for (let y = 0; y < h; y += 32) { g.fillStyle = '#1b2721'; g.fillRect(0, y, w, 4); g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(0, y + 4, w, 2); }
+        g.fillStyle = '#2b333d'; g.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 32) { g.fillStyle = '#1e252d'; g.fillRect(0, y, w, 4); g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(0, y + 4, w, 2); }
     });
     const door = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.4), new THREE.MeshStandardMaterial({ map: doorTex, roughness: 0.6, metalness: 0.4 }));
     door.position.set(0, 3.3, HALF - 0.05); door.rotation.y = Math.PI; group.add(door);
 
     // ---------- QG : consoles d'écrans le long des murs, flight cases (le fret) ----------
     const metal = new THREE.MeshStandardMaterial({ color: '#8a9690', metalness: 0.8, roughness: 0.35 });
-    const dark = new THREE.MeshStandardMaterial({ color: '#16211c', roughness: 0.7 });
-    const deskTop = new THREE.MeshStandardMaterial({ color: '#1d2b25', roughness: 0.45, metalness: 0.3 });
+    const dark = new THREE.MeshStandardMaterial({ color: '#1d232b', roughness: 0.7 });
+    const deskTop = new THREE.MeshStandardMaterial({ color: '#39424d', roughness: 0.45, metalness: 0.3 });   // plan de travail gris ardoise
     const monTex = canvasTex(512, 256, (g, w, h) => {
         g.fillStyle = '#06130e'; g.fillRect(0, 0, w, h);
         g.strokeStyle = 'rgba(168,216,192,0.2)'; g.lineWidth = 2;
         for (let y = 40; y < h; y += 36) { g.beginPath(); g.moveTo(24, y); g.lineTo(w - 24, y); g.stroke(); }
         const bars = [[30, 60, 150], [120, 98, 220], [90, 134, 300], [200, 170, 180], [60, 206, 260]];
-        for (const [x, y, l] of bars) { g.fillStyle = '#43B97F'; g.fillRect(x, y - 12, l, 16); }
+        bars.forEach(([x, y, l], i) => { g.fillStyle = i === 2 ? SIGNAL : GREEN_LIGHT; g.fillRect(x, y - 12, l, 16); });
         g.fillStyle = '#bfe6d3'; g.fillRect(24, 14, 120, 8);
     });
     const monMat = new THREE.MeshBasicMaterial({ map: monTex, toneMapped: false });
@@ -227,13 +227,13 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     for (const z of [-3.2, 3.2]) { console3(-HALF + 0.8, z, 1); console3(HALF - 0.8, z, -1); }
     // flight cases empilés (fret des courses)
     const caseTex = canvasTex(256, 192, (g, w, h) => {
-        g.fillStyle = '#20302a'; g.fillRect(0, 0, w, h);
-        g.strokeStyle = '#8a9690'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
+        g.fillStyle = '#262c34'; g.fillRect(0, 0, w, h);   // flight case anthracite, coins alu
+        g.strokeStyle = '#b4bcc3'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
         g.fillStyle = GREEN_LIGHT; g.fillRect(w / 2 - 22, h / 2 - 5, 44, 10);
-        g.fillStyle = '#8a9690'; for (const x of [28, w - 28]) g.fillRect(x - 10, h / 2 - 10, 20, 20);
+        g.fillStyle = '#b4bcc3'; for (const x of [28, w - 28]) g.fillRect(x - 10, h / 2 - 10, 20, 20);
     });
     const caseFront = new THREE.MeshStandardMaterial({ map: caseTex, roughness: 0.55, metalness: 0.35 });
-    const caseSide = new THREE.MeshStandardMaterial({ color: '#16211c', roughness: 0.6, metalness: 0.3 });
+    const caseSide = new THREE.MeshStandardMaterial({ color: '#1f242b', roughness: 0.6, metalness: 0.3 });
     const caseMats = Array(6).fill(caseSide); caseMats[4] = caseFront; caseMats[5] = caseFront;
     const casePlan = [[-9.8, -HALF + 1.2, 3], [-8.4, -HALF + 1.2, 2], [8.8, -HALF + 1.2, 2], [10.1, -HALF + 1.2, 3], [-9.9, 9.2, 2], [-9.9, 7.8, 1], [9.9, 9.2, 1], [9.9, 7.8, 3]];
     for (const [x, z, n] of casePlan) for (let k = 0; k < n; k++) {
@@ -244,7 +244,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
     // ---------- tache de lumière sous la voiture ----------
     const poolTex = canvasTex(256, 256, (g, w, h) => {
         const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-        r.addColorStop(0, 'rgba(150,200,180,0.035)'); r.addColorStop(0.5, 'rgba(100,150,140,0.012)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+        r.addColorStop(0, 'rgba(170,215,195,0.08)'); r.addColorStop(0.5, 'rgba(120,170,155,0.03)'); r.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = r; g.fillRect(0, 0, w, h);
     });
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));

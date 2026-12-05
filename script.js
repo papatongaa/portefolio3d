@@ -172,6 +172,28 @@ function prepareMaterials(model) {
     });
 }
 
+// Livrée CarZero : le modèle est tout en carbone noir (invisible sur le fond sombre).
+// Les pièces n'ont pas de noms utiles : on les trie par matériau et par position (repère du modèle : l'avant est vers z = -0,3).
+const LIVERY = { body: '#16774c', wings: '#86c2a8', carbon: '#202329' };
+function paintLivery(model) {
+    model.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(model.matrixWorld).invert(), m = new THREE.Matrix4();
+    const c = new THREE.Vector3(), s = new THREE.Vector3();
+    model.traverse((o) => {
+        if (!o.isMesh || !o.material || o.material.name.includes('Rubber')) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        const b = o.geometry.boundingBox.clone().applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld));
+        b.getCenter(c); b.getSize(s);
+        let k = null;
+        if (/FRONT.NOSE/.test(o.name)) k = 'body';                             // toute la carrosserie
+        else if (o.material.name.includes('Plain') || (c.z > -1.0 && s.x > 0.9)) k = 'wings';   // aileron arrière, aileron avant
+        else if (c.y < -0.12) k = 'carbon';                                     // fond plat, dessous
+        if (!k) return;
+        o.material.color.set(LIVERY[k]);
+        if (k !== 'carbon') { o.material.metalness = 0.3; o.material.roughness = 0.36; }
+    });
+}
+
 loader.load(CAR_MODEL_URL, (gltf) => {
     const car = gltf.scene;
     const box = new THREE.Box3().setFromObject(car);
@@ -187,6 +209,7 @@ loader.load(CAR_MODEL_URL, (gltf) => {
     car.scale.set(scale, scale, scale);
 
     prepareMaterials(car);
+    paintLivery(car);
     carGroup.add(car);
 
     // le sol du garage se pose pile sous les roues
@@ -695,10 +718,10 @@ document.querySelectorAll('.panel').forEach((panel, index) => {
             }
 
             // 5. On colore toutes les pièces trouvées
-            const glowColor = new THREE.Color(0xa8d8c0);
+            const glowColor = new THREE.Color(0xf2c14e);   // jaune chrono : se voit aussi sur les ailerons menthe
             meshesToHighlight.forEach((mesh) => {
                 gsap.to(mesh.material.emissive, { r: glowColor.r, g: glowColor.g, b: glowColor.b, duration: 1, overwrite: 'auto' });
-                mesh.material.emissiveIntensity = 0.9;   // plus fort, la pièce devient blanche
+                mesh.material.emissiveIntensity = 0.55;   // plus fort, la pièce devient blanche
             });
         } catch (error) {
             console.warn("Erreur silencieuse de surbrillance 3D :", error);
