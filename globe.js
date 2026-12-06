@@ -244,17 +244,18 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         if (active) revealArcs();
     }
 
-    function revealArcs() {
+    function revealArcs(start = 0.8) {
         arcs.forEach((a, i) => {
             if (a.userData.scope) return;
             const o = { t: 0 }; a.userData.drawn = 0;
-            gsap.to(o, { t: 1, duration: 1.8, delay: 0.8 + i * 0.12, ease: 'power2.inOut',
+            gsap.to(o, { t: 1, duration: 1.8, delay: start + i * 0.12, ease: 'power2.inOut',
                 onUpdate: () => { a.userData.drawn = o.t; a.geometry.setDrawRange(0, Math.floor(o.t * 96) * 30); } });
         });
     }
 
     // ---------- entrée / sortie ----------
-    function show(seamless = false) {
+    // fromQuat : orientation du petit globe du garage au moment du passage (on la reprend : aucun saut)
+    function show(seamless = false, fromQuat = null) {
         active = true;
         root.visible = true;
         camera.near = 0.01; camera.updateProjectionMatrix();
@@ -266,11 +267,18 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         S.dist = d * 1.9;
         root.scale.setScalar(seamless ? 1 : 0.7);
         zoom.t = d;
-        gsap.to(S, { dist: d, duration: 2, ease: 'power3.out' });
+        if (fromQuat) {
+            // le petit globe utilise les UV de SphereGeometry : longitude 0 tournée de 90° par rapport à notre sphère
+            const e = new THREE.Euler().setFromQuaternion(fromQuat.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)), 'XYZ');
+            S.pitch = e.x; S.yaw = e.y;
+            const TWO = Math.PI * 2; let dy = (-START_VIEW.lon * D2R - S.yaw) % TWO; if (dy > Math.PI) dy -= TWO; if (dy < -Math.PI) dy += TWO;
+            gsap.to(S, { pitch: START_VIEW.lat * D2R * 0.9, yaw: S.yaw + dy, duration: 2.6, ease: 'power2.inOut' });   // puis il tourne et s'incline doucement vers l'Europe
+        }
+        gsap.to(S, { dist: d, duration: 1.8, ease: 'power2.out' });
         gsap.to(root.scale, { x: 1, y: 1, z: 1, duration: 1.6, ease: 'power3.out' });
         arcs.forEach((a) => { if (!a.userData.scope) { a.geometry.setDrawRange(0, 0); a.userData.drawn = 0; } });
         arcFade.v = 1; arcs.forEach((a) => { a.material.opacity = a.userData.base; });
-        if (globeMesh) revealArcs(); else load();
+        if (globeMesh) revealArcs(seamless ? 0.15 : 0.8); else load();
         requestAnimationFrame(() => el.ui.classList.add('on'));
     }
     function hide() {
@@ -326,9 +334,9 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
     function fadeArcs(to) {
         // monde : arcs principaux · zoom sur un pays : seulement ses sous-arcs
         gsap.killTweensOf(arcFade);
-        arcFade.v = 0;
-        arcs.forEach((a) => { a.material.opacity = 0; });
-        gsap.to(arcFade, { v: 1, duration: 1.2, delay: focusId ? 1.2 : 0.2, onUpdate: () => arcs.forEach((a) => { a.material.opacity = a.userData.base * arcFade.v; }) });
+        const upd = () => arcs.forEach((a) => { a.material.opacity = a.userData.base * arcFade.v; });
+        gsap.timeline().to(arcFade, { v: 0, duration: 0.25, ease: 'power1.out', onUpdate: upd })
+            .to(arcFade, { v: 1, duration: 0.9, delay: focusId ? 0.8 : 0.1, onUpdate: upd });
     }
 
     function backToWorld() {
@@ -399,7 +407,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         mesh.userData.id = reqId; mesh.userData.lon = lon; mesh.userData.lat = lat; mesh.userData.latSpan = latSpan;
         patch = mesh; patch.material = mat;
         spin.add(mesh);
-        gsap.to(mat.uniforms.uOpacity, { value: 1, duration: 1, delay: 0.5 });
+        gsap.to(mat.uniforms.uOpacity, { value: 1, duration: 0.6, delay: id ? 0.35 : 0 });   // pays cliqué : pendant le vol ; molette : tout de suite
     }
     function disposePatch(m) {
         spin.remove(m); m.geometry.dispose(); m.material.uniforms.map.value.dispose(); m.material.dispose();
@@ -528,7 +536,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
             if (patch && !focusId) { const old = patch; patch = null; gsap.to(old.material.uniforms.uOpacity, { value: 0, duration: 0.5, onComplete: () => disposePatch(old) }); }
             return;
         }
-        if (idle < 0.35 || !world) return;
+        if (idle < 0.12 || !world) return;
         const lon = -S.yaw / D2R, lat = S.pitch / D2R;
         const vis = 2 * Math.tan((camera.fov * D2R) / 2) * (S.dist - 1) * 1.1;
         let need = !patch;
@@ -542,13 +550,17 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
 
     // ---------- à chaque image ----------
     const v = new THREE.Vector3(), camPos = new THREE.Vector3();
+    let spinK = 0;
     function update(delta) {
         if (!active) return;
         if (!drag.on) {
             if (Math.abs(drag.vx) + Math.abs(drag.vy) > 0.001) {
                 S.yaw += drag.vx * delta; S.pitch = Math.max(-1.3, Math.min(1.3, S.pitch + drag.vy * delta));
                 const f = Math.pow(0.04, delta); drag.vx *= f; drag.vy *= f;
-            } else if (!modalOpen && !focusId && S.dist > baseDistance() * 0.62) S.yaw += AUTO_SPIN * delta;
+            } else if (!modalOpen && !focusId) {
+                const k = Math.max(0, Math.min(1, (S.dist / baseDistance() - 0.62) / 0.2));   // ralentit en zoomant au lieu de s'arrêter net
+                spinK += (k - spinK) * Math.min(1, delta * 1.5); S.yaw += AUTO_SPIN * spinK * delta;
+            } else spinK = 0;
         }
         managePatch(delta);
         spin.rotation.set(S.pitch, S.yaw, 0);
@@ -601,6 +613,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         back: backToWorld,
         focus: focusCountry,
         isActive: () => active,
+        view: () => ({ yaw: S.yaw, pitch: S.pitch }),
         // position écran (px) d'un lieu : utile pour les tests
         project: (lon, lat) => { const q = ll(lon, lat).applyMatrix4(spin.matrixWorld).project(camera); return { x: (q.x * 0.5 + 0.5) * sz.w, y: (-q.y * 0.5 + 0.5) * sz.h }; },
         miniTexture, startDistance: () => baseDistance() * 1.9,

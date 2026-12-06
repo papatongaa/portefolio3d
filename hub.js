@@ -94,6 +94,7 @@ export function createHub({ globeTexture, photoUrl = 'photos/tanguy.jpg', avatar
         setFloorY(y) { group.position.y = y; },
         setVisible(v) { group.visible = v; },
         setGlobeVisible(v) { ball.visible = v; },
+        ball, orbit,
         // centre du mini-globe (dans l'espace du garage)
         ballCenter(out) { return out.set(globeRoot.position.x, globeRoot.position.y + ball.position.y, globeRoot.position.z).add(group.position); },
         // points au-dessus des objets (monde) pour placer les étiquettes

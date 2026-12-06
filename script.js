@@ -406,9 +406,9 @@ function rotateCarTo(angle, duration = 1.5) {
     gsap.to(carGroup.rotation, { y: current + delta, duration: duration, ease: "power2.inOut" });
 }
 
-function moveCamera(camPos, lookPos) {
-    gsap.to(camera.position, { x: camPos.x, y: camPos.y, z: camPos.z, duration: 1.5, ease: "power2.inOut" });
-    gsap.to(cameraLookAtTarget, { x: lookPos.x, y: lookPos.y, z: lookPos.z, duration: 1.5, ease: "power2.inOut" });
+function moveCamera(camPos, lookPos, ease = "power2.inOut") {
+    gsap.to(camera.position, { x: camPos.x, y: camPos.y, z: camPos.z, duration: 1.5, ease });
+    gsap.to(cameraLookAtTarget, { x: lookPos.x, y: lookPos.y, z: lookPos.z, duration: 1.5, ease });
 }
 
 // Remet toute la voiture dans son état normal (opacité, couleurs). keepXRay = on laisse la transparence en place.
@@ -619,12 +619,12 @@ hubBack.addEventListener('click', () => {
 // --- ZOOM SUR LE GLOBE (sans quitter le garage) ---
 const RIG_K = 1 / GLOBE_R;
 const _gc = new THREE.Vector3();
-function rigTo(on, duration = 1.5) {
+function rigTo(on, duration = 1.5, ease = 'power2.inOut') {
     hub.ballCenter(_gc);
     const to = on ? { x: -RIG_K * _gc.x, y: -RIG_K * _gc.y, z: -RIG_K * _gc.z, s: RIG_K } : { x: 0, y: 0, z: 0, s: 1 };
     gsap.killTweensOf(rig.position); gsap.killTweensOf(rig.scale);
-    gsap.to(rig.position, { x: to.x, y: to.y, z: to.z, duration, ease: 'power2.inOut' });
-    gsap.to(rig.scale, { x: to.s, y: to.s, z: to.s, duration, ease: 'power2.inOut' });
+    gsap.to(rig.position, { x: to.x, y: to.y, z: to.z, duration, ease });
+    gsap.to(rig.scale, { x: to.s, y: to.s, z: to.s, duration, ease });
 }
 function zoomToGlobe() {
     if (hubIdx !== 0) { hubFocus(0); gsap.delayedCall(1.8, zoomToGlobe); return; }   // le globe vient d'abord devant
@@ -635,13 +635,24 @@ function zoomToGlobe() {
     gsap.to('.panel', { opacity: 0, duration: 0.4 });
     document.querySelectorAll('.panel').forEach(p => p.style.pointerEvents = 'none');
     gsap.killTweensOf(camera.position); gsap.killTweensOf(cameraLookAtTarget);
-    rigTo(true, 1.5);
+    // un seul mouvement : la caméra accélère vers le globe (sans freiner), puis le grand globe prend le relais et finit le zoom
+    rigTo(true, 1.5, 'sine.in');
     garage.setScreen({ layout: 'blank' });   // derrière le globe, pas de texte coupé
-    moveCamera({ x: 0, y: 0, z: globe.startDistance() }, { x: 0, y: 0, z: 0 });
-    gsap.delayedCall(1.55, () => { hub.setGlobeVisible(false); globe.show(true); });
+    moveCamera({ x: 0, y: 0, z: globe.startDistance() }, { x: 0, y: 0, z: 0 }, 'sine.in');
+    gsap.killTweensOf(hub.orbit.material); gsap.to(hub.orbit.material, { opacity: 0, duration: 1.2 });   // l'anneau du petit globe s'efface
+    gsap.delayedCall(1.5, () => {
+        hub.ball.updateMatrixWorld(true);
+        const q = hub.ball.children[0].getWorldQuaternion(new THREE.Quaternion());
+        hub.setGlobeVisible(false); globe.show(true, q);
+    });
 }
 // quitte le globe : il redevient le mini-globe du garage
 function leaveGlobe() {
+    // le petit globe reprend l'orientation du grand (aucun saut), puis se redresse doucement
+    const view = globe.view();
+    hub.ball.rotation.set(view.pitch, view.yaw + Math.PI * 0.05, 0);   // 0,05π = -π/2 (UV) + 0,55π (rotation de la sphère du garage)
+    gsap.killTweensOf(hub.ball.rotation, 'x'); gsap.to(hub.ball.rotation, { x: 0, duration: 1.5, ease: 'power2.inOut' });
+    gsap.killTweensOf(hub.orbit.material); gsap.to(hub.orbit.material, { opacity: 0.5, duration: 1, delay: 0.6 });
     globe.hide(); closeGlobeCard();
     hub.setGlobeVisible(true);
     garage.setScreen(null);
