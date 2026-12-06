@@ -209,6 +209,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
             if (d.dotOnly) {
                 const dot = new THREE.Mesh(new THREE.SphereGeometry(0.009, 12, 8), new THREE.MeshBasicMaterial({ color: 0xbfe3ff }));
                 dot.position.copy(ll(d.lon, d.lat)).multiplyScalar(1.004); dot.userData.arc = null;
+                const pin = PLACES.find((q) => Math.abs(q.lat - d.lat) < 0.3 && Math.abs(q.lon - d.lon) < 0.3); dot.userData.pin = pin ? pin.id : null;
                 spin.add(dot); dots.push(dot); return;
             }
             const A = d.from || origin, B = ll(d.lon, d.lat), ang = A.angleTo(B), pts = [];
@@ -226,11 +227,11 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
             mesh.userData.drawn = d.scope ? 1 : 0;
             spin.add(mesh); arcs.push(mesh);
             // pastille d'arrivée (sauf si une épingle à étiquette est déjà là)
-            const hasPin = PLACES.some((q) => q.world && Math.abs(q.lat - d.lat) < 0.3 && Math.abs(q.lon - d.lon) < 0.3);
-            if (!hasPin) {
+            const pin = PLACES.find((q) => Math.abs(q.lat - d.lat) < 0.3 && Math.abs(q.lon - d.lon) < 0.3);
+            if (!pin || !pin.world) {
                 const dot = new THREE.Mesh(new THREE.SphereGeometry(0.009, 12, 8), new THREE.MeshBasicMaterial({ color: d.work ? 0x9be8ff : 0xbfe3ff }));
                 dot.position.copy(B).multiplyScalar(1.004);
-                dot.userData.arc = mesh;
+                dot.userData.arc = mesh; dot.userData.pin = pin ? pin.id : null;
                 spin.add(dot); dots.push(dot);
             }
         });
@@ -590,6 +591,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
             const sub = !!a.userData.scope;
             a.visible = focusId ? a.userData.scope === focusId : (!sub || zoomedIn);
             if (!sub) { a.material.opacity = a.userData.base * arcFade.v * farFade; if (farFade < 0.02) a.visible = false; }
+            else { const k = Math.max(0, Math.min(1, (S.dist - 1.15) / 0.25)); a.material.opacity = a.userData.base * arcFade.v * k; if (k < 0.02) a.visible = false; }   // tout près du sol, les petits traits deviendraient de grosses bandes
         });
         const dotScale = Math.max(0.25, Math.min(1, (S.dist - 0.95) * 0.32));
         dots.forEach((d) => { const a = d.userData.arc; d.visible = (a ? a.visible && a.userData.drawn > 0.97 : !focusId) && root.scale.x > 0.95; d.scale.setScalar(dotScale); });
@@ -609,6 +611,8 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
             }
         });
         declutter();
+        // un seul repère par lieu : si l'épingle clignotante est là, le petit point 3D en dessous disparaît
+        dots.forEach((d) => { const o = d.userData.pin && pinEls.get(d.userData.pin); if (o && o.shown) d.visible = false; });
     }
 
     // Boîtes qui se chevauchent : la moins importante passe en « nom seul », puis en point seul
@@ -638,6 +642,7 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         back: backToWorld,
         focus: focusCountry,
         isActive: () => active,
+        dist: () => S.dist,
         view: () => ({ yaw: S.yaw, pitch: S.pitch }),
         // position écran (px) d'un lieu : utile pour les tests
         project: (lon, lat) => { const q = ll(lon, lat).applyMatrix4(spin.matrixWorld).project(camera); return { x: (q.x * 0.5 + 0.5) * sz.w, y: (-q.y * 0.5 + 0.5) * sz.h }; },

@@ -83,8 +83,8 @@ export const PLACES = [
     {
         id: 'paulricard', country: '250', type: 'gp', from: 'lille',
         name: 'Paul Ricard', lat: 43.2506, lon: 5.7919,
-        eyebrow: 'TECHNICAL SCRUTINEER · FRANCE', title: 'Circuit Paul Ricard', hook: 'Le Castellet · Ultimate Cup Series 2022 · GT World Challenge 2023',
-        text: 'Technical scrutineer at two events in Le Castellet: the Ultimate Cup Series in 2022, then the GT World Challenge in 2023.', photos: []
+        eyebrow: 'CIRCUIT · FRANCE', title: 'Circuit Paul Ricard', hook: 'French Grand Prix 2022 · Ultimate Cup Series 2022 · GT World Challenge 2023',
+        text: 'A spectator at the 2022 French Grand Prix, then technical scrutineer at two events in Le Castellet: the Ultimate Cup Series in 2022 and the GT World Challenge in 2023.', photos: []
     },
     {
         id: 'lemans', country: '250', type: 'gp', from: 'lille',
@@ -101,8 +101,8 @@ export const PLACES = [
     {
         id: 'romans', country: '250', type: 'work', lab: 'l', from: 'lille',
         name: 'Romans-sur-Isère', lat: 45.0425, lon: 5.0508,
-        eyebrow: 'VOLUNTEERING · FRANCE', title: 'Romans-sur-Isère', hook: 'Volunteer experiences',
-        text: '', photos: []
+        eyebrow: 'CARZERO & VOLUNTEERING · FRANCE', title: 'Romans-sur-Isère', hook: 'Home of CarZero · volunteer experiences',
+        text: 'CarZero, my logistics app for rally teams, is based here.', photos: []
     },
     {
         id: 'invercargill', country: '554', type: 'gp', lab: 'l', from: 'cromwell',
@@ -226,11 +226,11 @@ const PLACES_FR = {
         'Là où j’étudie, et où je suis délégué de promo : l’interlocuteur principal entre les étudiants et l’équipe pédagogique. C’est aussi la base de beaucoup de mes expériences de bénévolat.'],
     spa: ['GRAND PRIX · BELGIQUE', 'Grand Prix de Belgique', 'Spa-Francorchamps · 2023', ''],
     monza: ['GRAND PRIX · ITALIE', 'Grand Prix d’Italie', 'Autodromo Nazionale Monza · 2023', ''],
-    paulricard: ['COMMISSAIRE TECHNIQUE · FRANCE', 'Circuit Paul Ricard', 'Le Castellet · Ultimate Cup Series 2022 · GT World Challenge 2023',
-        'Commissaire technique sur deux événements au Castellet : l’Ultimate Cup Series en 2022, puis le GT World Challenge en 2023.'],
+    paulricard: ['CIRCUIT · FRANCE', 'Circuit Paul Ricard', 'Grand Prix de France 2022 · Ultimate Cup Series 2022 · GT World Challenge 2023',
+        'Spectateur au Grand Prix de France 2022, puis commissaire technique sur deux événements au Castellet : l’Ultimate Cup Series en 2022 et le GT World Challenge en 2023.'],
     lemans: ['ENDURANCE · FRANCE', 'Le Mans', 'GP Explorer 2023 · 24 Heures du Mans 2024', ''],
     laquais: ['PILOTAGE · FRANCE', 'Circuit du Laquais', 'Stage de pilotage · 2022', ''],
-    romans: ['BÉNÉVOLAT · FRANCE', 'Romans-sur-Isère', 'Expériences de bénévolat', ''],
+    romans: ['CARZERO & BÉNÉVOLAT · FRANCE', 'Romans-sur-Isère', 'Siège de CarZero · expériences de bénévolat', 'CarZero, mon app de logistique pour les équipes de rallye, est basée ici.'],
     invercargill: ['RALLYE · NOUVELLE-ZÉLANDE', 'Invercargill', 'Rallye avec Paddon Racing Group', ''],
     dunedin: ['RALLYE · NOUVELLE-ZÉLANDE', 'Dunedin', 'Rallye avec Paddon Racing Group', ''],
     hastings: ['RALLYE · NOUVELLE-ZÉLANDE', 'Hastings', 'Rallye organisé à distance', ''],
