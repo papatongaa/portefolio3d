@@ -552,3 +552,12 @@ body.to-overview .cinematic-nav, body.to-overview .hub-label, body.to-overview .
 .cam-btn.rc-ping { color: #f2c14e !important; text-shadow: 0 0 12px rgba(242, 193, 78, 0.6); transition: color 0.3s; }
 @media (max-width: 700px) { #radio-call { width: min(300px, calc(100vw - 24px)); } }
 @media (prefers-reduced-motion: reduce) { #radio-call .rc-eyebrow i { animation: none; } #radio-call { transition: none; } }
+
+/* Étiquettes du menu tournant : plus grandes, avec une phrase sur ce qu'on trouve dedans */
+.hub-label { width: 300px; padding: 14px 22px 12px; gap: 4px; }
+.hub-label b { font-size: 1.15rem; }
+.hub-label span { font-size: .78rem; }
+.hub-label small { margin-top: 4px; font-size: .84rem; line-height: 1.4; text-align: center; color: rgba(255,255,255,0.88); }
+.hub-label em { margin-top: 6px; font-size: .74rem; color: #f2c14e; }
+.hub-label:hover small { color: #04120c; }
+@media (max-width:700px){ .hub-label { width: 220px; padding: 9px 14px; } .hub-label b { font-size: .85rem; } .hub-label small { font-size: .72rem; } }
