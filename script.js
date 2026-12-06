@@ -598,6 +598,7 @@ function hubFocus(i) {
     const delta = ((target - (((cur % 3) + 3) % 3) + 4) % 3) - 1;   // -1, 0 ou +1 : le chemin le plus court
     hubIdx = target;
     gsap.killTweensOf(hubState, 'phase');
+    hubState.goal = cur + delta;   // l'étiquette n'apparaît qu'une fois arrivé (sinon elle clignote au départ)
     gsap.to(hubState, { phase: cur + delta, duration: 1.7, ease: 'power2.inOut' });
     if (delta) sfx.play('whoosh');
     hubPrev.querySelector('small').textContent = HUB_NAME[HUB_ORDER[(hubIdx + 2) % 3]];
@@ -916,19 +917,27 @@ function cockpitPose() {
     // position finale de la voiture en vue cockpit (centrée, taille réelle, tournée) : elle y glisse pendant le trajet
     const rot = carGroup.rotation.y, pos = carGroup.position.clone(), sc = carGroup.scale.x;
     carGroup.rotation.y = Math.PI; carGroup.position.set(HUB_CAR.x, -3, HUB_CAR.z); carGroup.scale.setScalar(1); carGroup.updateMatrixWorld(true);
-    const box = new THREE.Box3();
-    cockpitScreens.screens.forEach((s) => box.expandByObject(s.plane));
+    const pts = [];   // tous les points des deux écrans, à leur place finale
+    cockpitScreens.screens.forEach((s) => { const p = s.plane.geometry.attributes.position; for (let i = 0; i < p.count; i++) pts.push(new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(s.plane.matrixWorld)); });
     carGroup.rotation.y = rot; carGroup.position.copy(pos); carGroup.scale.setScalar(sc); carGroup.updateMatrixWorld(true);
-    const mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
     const eye = offP(COCKPIT_CAM);                       // on reste à la place du pilote : rien ne cache les écrans
     const cam = new THREE.Vector3(eye.x, eye.y, eye.z);
-    const dist = cam.distanceTo(mid);
-    // téléobjectif : champ de vision juste assez large pour les deux écrans (+ marge, + place pour le bandeau en bas)
-    const halfW = size.x / 2 * 1.3, halfH = size.y / 2 * 1.9;   // 1,3 : les bords les plus proches paraissent plus grands (perspective)
-    const tanV = Math.max(halfW / (dist * camera.aspect), halfH / dist);
-    const fov = Math.min(BASE.fov, THREE.MathUtils.radToDeg(2 * Math.atan(tanV)));
-    const look = mid.clone(); look.y -= dist * tanV * 0.25;   // les écrans montent un peu dans l'image
-    return { cam, look, fov };
+    const look = pts.reduce((m, p) => m.add(p), new THREE.Vector3()).divideScalar(pts.length);
+    // on mesure où tombent les écrans dans l'image, puis on corrige la visée et le zoom (3 passes) :
+    // centrés à l'horizontale, un peu au-dessus du milieu (le bandeau contact est en bas), avec une marge
+    const AIM_Y = 0.08, FILL_X = 0.86, FILL_Y = 0.6;
+    const tmp = new THREE.PerspectiveCamera(BASE.fov, camera.aspect, 0.01, 100), v = new THREE.Vector3();
+    for (let k = 0; k < 3; k++) {
+        tmp.position.copy(cam); tmp.lookAt(look); tmp.updateMatrixWorld(true); tmp.updateProjectionMatrix();
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        for (const p of pts) { v.copy(p).project(tmp); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+        const tanV = Math.tan(THREE.MathUtils.degToRad(tmp.fov / 2)), tanH = tanV * tmp.aspect, d = cam.distanceTo(look);
+        const right = new THREE.Vector3().setFromMatrixColumn(tmp.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(tmp.matrixWorld, 1);
+        look.addScaledVector(right, (x0 + x1) / 2 * tanH * d).addScaledVector(up, ((y0 + y1) / 2 - AIM_Y) * tanV * d);
+        const zoom = Math.max((x1 - x0) / 2 / FILL_X, (y1 - y0) / 2 / FILL_Y);
+        tmp.fov = Math.min(BASE.fov, THREE.MathUtils.radToDeg(2 * Math.atan(tanV * zoom)));
+    }
+    return { cam, look, fov: tmp.fov };
 }
 let cockpitFov = null;   // zoom du cockpit (null = champ de vision normal)
 function moveToCockpit() { const p = cockpitPose(); cockpitFov = p.fov; moveCamera(p.cam, p.look); }
@@ -1092,13 +1101,13 @@ const tick = () => {
     {   // étiquettes au-dessus des trois objets
         const showL = hubMode && !meMode && !globe.isActive() && loaderEl().classList.contains('hidden');
         hubLabels.forEach((b) => {
-            if (showL && b.dataset.hub === HUB_ORDER[hubIdx] && Math.abs(hubState.phase - Math.round(hubState.phase)) < 0.04) {
+            if (showL && b.dataset.hub === HUB_ORDER[hubIdx] && Math.abs(hubState.phase - (hubState.goal ?? Math.round(hubState.phase))) < 0.04) {
                 const rp = b.dataset.hub === 'car' ? carGroup.position : b.dataset.hub === 'globe' ? hub.globeRoot.position : hub.meRoot.position;
                 labelPt.set(rp.x, -3.95, rp.z + 4.2);
                 labelPt.project(camera);
                 b.style.transform = `translate(${((labelPt.x * 0.5 + 0.5) * sizes.width).toFixed(0)}px, ${((-labelPt.y * 0.5 + 0.5) * sizes.height).toFixed(0)}px) translate(-50%, -100%)`;
             }
-            b.classList.toggle('on', showL && b.dataset.hub === HUB_ORDER[hubIdx] && Math.abs(hubState.phase - Math.round(hubState.phase)) < 0.04);
+            b.classList.toggle('on', showL && b.dataset.hub === HUB_ORDER[hubIdx] && Math.abs(hubState.phase - (hubState.goal ?? Math.round(hubState.phase))) < 0.04);
         });
         hubPrev.classList.toggle('on', showL); hubNext.classList.toggle('on', showL);
         hubBack.classList.toggle('on', !hubMode && !meMode && !screenKey);   // une fiche ouverte a déjà son propre bouton Close
