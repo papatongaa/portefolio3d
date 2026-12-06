@@ -1275,7 +1275,7 @@ let contactShown = false;
     const box = document.createElement('div');
     box.id = 'radio-call'; box.className = 'hidden'; box.setAttribute('role', 'status');
     box.innerHTML = `
-        <div class="rc-eyebrow"><i></i>PIT RADIO</div>
+        <div class="rc-eyebrow"><i></i>TEAM RADIO</div>
         <p class="rc-text">${tr('Box, box! Looking for an end-of-studies intern from February 2027? Let’s talk.', 'Box, box ! Vous cherchez un stagiaire de fin d’études dès février 2027 ? Parlons-en.')}</p>
         <div class="rc-actions"><button type="button" class="rc-go">${tr('Contact me →', 'Me contacter →')}</button><button type="button" class="rc-close" aria-label="${tr('Close', 'Fermer')}">✕</button></div>`;
     document.body.appendChild(box);

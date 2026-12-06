@@ -129,19 +129,23 @@ export function createOutside({ HALF, withSky = true, flow = 0 }) {   // flow : 
     }
     const liveries = [['#c8201e', '#f2f2f2'], ['#1b4fa0', '#ffd23a'], ['#f2f2f2', '#0f5c3a'], ['#f08a1c', '#202020'], ['#6a2a8a', '#43b97f']];
     const racers = [];
-    for (let i = 0; i < 4; i++) {
-        const [c, a] = liveries[i % liveries.length];
+    for (let i = 0; i < 2; i++) {   // 2 voitures par fenêtre : une seule, ou une bagarre à deux
+        const [c, a] = liveries[(i + (flowSeed++ * 2)) % liveries.length];
         const car = makeRacer(c, a); car.visible = false;
         root.add(car);
-        racers.push({ obj: car, active: false, wait: rnd(4, 20 + i * 12), v: 0, dir: 1, lane: 0, target: 0, leader: null, t: Math.random() * 10 });
+        racers.push({ obj: car, active: false, wait: rnd(5, 25), v: 0, dir: 1, lane: 0, target: 0, leader: null, t: Math.random() * 10 });
     }
     function update(dt) {
         for (const r of racers) {
             if (!r.active) {
                 r.wait -= dt;
                 if (r.wait <= 0) {
-                    r.active = true; r.t = 0;
                     const L = r.leader && r.leader.active ? r.leader : null; r.leader = L;
+                    // pas deux passages trop rapprochés (toutes fenêtres confondues) : chaque voiture a le temps d'être entendue
+                    const now = performance.now() / 1000;
+                    if (!L && now < nextPass) { r.wait = rnd(2, 5); continue; }
+                    if (!L) nextPass = now + rnd(9, 16);
+                    r.active = true; r.t = 0;
                     r.dir = L ? L.dir : (flow || (Math.random() < 0.5 ? 1 : -1));
                     r.v = L ? L.v + rnd(2.5, 5) : rnd(38, 56);                 // le poursuivant est un peu plus rapide
                     r.lane = r.target = L ? L.lane : rnd(-2.2, 2.2);           // ... et part dans l'aspiration
@@ -162,7 +166,7 @@ export function createOutside({ HALF, withSky = true, flow = 0 }) {   // flow : 
                 r.obj.position.set(TRACK_X + r.lane, Math.sin(r.t * 31) * 0.008, r.z);   // petite vibration
                 r.obj.rotation.y = (r.dir > 0 ? 0 : Math.PI) + dl * 0.06 * r.dir;      // la voiture braque quand elle change de trajectoire
                 r.obj.userData.light.color.setScalar(0).r = (r.t * 4 | 0) % 2 ? 3 : 0.4;   // feu arrière clignotant
-                if (Math.abs(r.z) > LEN - 10 && r.z * r.dir > 0) { r.active = false; r.obj.visible = false; r.wait = rnd(14, 52); r.leader = null; }
+                if (Math.abs(r.z) > LEN - 10 && r.z * r.dir > 0) { r.active = false; r.obj.visible = false; r.wait = rnd(18, 40); r.leader = null; }
             }
         }
     }
@@ -171,6 +175,8 @@ export function createOutside({ HALF, withSky = true, flow = 0 }) {   // flow : 
 
 /* --------- géométrie de la F1 (calculée une seule fois, partagée par toutes les voitures) --------- */
 let racerCache = null;
+let nextPass = 0;    // heure minimale du prochain passage (partagée par les deux fenêtres)
+let flowSeed = 0;    // couleurs différentes d'une fenêtre à l'autre
 // "loft" : enveloppe lisse passant par des sections ovales-carrées [z, demi-largeur, demi-hauteur, y du centre], x = décalage latéral
 function loft(sections, x = 0, n = 18) {
     const pos = [], uv = [], idx = [];

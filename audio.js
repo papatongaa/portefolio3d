@@ -21,6 +21,8 @@ export const LIGHT_GAP = 0.925;
 // et une phrase : on ne garde que les trois « green » (morceaux ci-dessous, en secondes), un peu espacés pour ralentir,
 // avec un effet radio (bande étroite, léger grésillement).
 const GREEN = { src: 'sounds/green.mp3', parts: [[4.53, 4.73], [4.73, 4.915], [4.915, 5.18]], pause: 0.05, volume: 0.9 };
+// Bip radio F1 (fichier de Tanguy) : le son est à 1,1–1,85 s, le reste est du silence
+const RADIO = { src: 'sounds/radio.mp3', from: 1.1, len: 0.75, volume: 2 };
 export const PASS_PEAK = 3.0;   // dans passby.mp3, la voiture est au plus près à 3,0 s (le son du moteur chute)
 const PASS_TAIL = 2.5;          // après le passage, le son s'efface en 2 s (la voiture disparaît vite)
 
@@ -53,6 +55,7 @@ export function createAudio(button) {
     const load = (src) => exists(src).then((ok) => ok ? fetch(src).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)) : null).catch(() => null);
     const introBuf = ac ? load(INTRO.src) : Promise.resolve(null);
     let greenBuf = null; if (ac) load(GREEN.src).then((b) => { greenBuf = b; });
+    let radioBuf = null; if (ac) load(RADIO.src).then((b) => { radioBuf = b; });
     if (ac) exists(PASS.src).then((ok) => ok && fetch(PASS.src).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((buf) => { passBuf = buf; show(); }).catch(() => {}));
     const master = ac && ac.createGain();
     if (master) { master.gain.value = muted ? 0 : 1; master.connect(ac.destination); }
@@ -103,6 +106,12 @@ export function createAudio(button) {
         // Appel radio (pas de voix) : déclic, souffle, deux bips, déclic. Fabriqué ici, aucun fichier.
         radio() {
             if (!ac || muted || !started || ac.state !== 'running') return;
+            if (radioBuf) {
+                const src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = RADIO.volume;
+                src.buffer = radioBuf; src.connect(g).connect(master); src.start(ac.currentTime + 0.03, RADIO.from, RADIO.len);
+                return;
+            }
+            // secours si le fichier ne charge pas : bip fabriqué
             const t0 = ac.currentTime + 0.03, sr = ac.sampleRate, len = 1.25;
             const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.7;
             const out = ac.createGain(); out.gain.value = 0.55; bp.connect(out).connect(master);
@@ -181,7 +190,7 @@ export function createAudio(button) {
         // Voiture qui passe : offset = où commencer dans le fichier (pour que le pic tombe pile au passage).
         // Renvoie de quoi déplacer le son de gauche à droite pendant le passage.
         passBy(offset) {
-            if (!passBuf || muted || !started || ac.state !== 'running' || playing >= 3) return null;   // 2 voitures presque ensemble : on entend les deux
+            if (!passBuf || muted || !started || ac.state !== 'running' || playing >= 4) return null;   // 2 voitures presque ensemble : on entend les deux
             const src = ac.createBufferSource(); src.buffer = passBuf;
             const pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
             const g = ac.createGain(), t = ac.currentTime, peak = t + (PASS_PEAK - offset);
