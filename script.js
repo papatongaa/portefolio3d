@@ -1267,7 +1267,7 @@ let contactShown = false;
     requestAnimationFrame(watchContact);
 })();
 
-// --- APPEL RADIO : après 1 min 30 de visite, une bulle sous « Contact Me » (une seule fois par visite) ---
+// --- APPEL RADIO : après 45 s de visite, une bulle sous « Contact Me » (une seule fois par visite) ---
 (() => {
     if (sessionStorage.getItem('radioCall') === '1') return;
     const target = document.querySelector('.cam-btn[data-target="cockpit"]');
@@ -1303,7 +1303,7 @@ let contactShown = false;
     const timer = setInterval(() => {
         if (document.hidden || !document.getElementById('loader').classList.contains('hidden')) return;
         if (sessionStorage.getItem('radioCall') === '1') { clearInterval(timer); return; }
-        if (++seen < 90) return;
+        if (++seen < 45) return;
         const busy = isCockpitView || flySaved || document.getElementById('modal-container')?.classList.contains('open');
         if (!busy) { clearInterval(timer); show(); }
     }, 1000);
