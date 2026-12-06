@@ -199,13 +199,18 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         // arcs depuis l'Autriche : un par pays (les pays de travail en cyan épais, les autres plus fins)
         const origin = ll(ORIGIN.lon, ORIGIN.lat);
         const dests = [];
-        for (const pl of PLACES.filter((q) => q.arc || q.type === 'city')) dests.push({ lat: pl.lat, lon: pl.lon, work: pl.type === 'work' });
+        for (const pl of PLACES.filter((q) => q.arc || q.type === 'city')) dests.push({ lat: pl.lat, lon: pl.lon, work: pl.type === 'work', dotOnly: pl.type === 'city' });   // villes visitées : un point, sans trait (sinon l'Europe devient un fouillis)
         // sous-arcs : d'un point de départ (épingle ou coordonnées) vers une épingle, visibles quand on zoome sur le pays
         for (const pl of PLACES.filter((q) => q.from)) {
             const src = typeof pl.from === 'string' ? PLACES.find((q) => q.id === pl.from) : { lat: pl.from[0], lon: pl.from[1] };
             dests.push({ from: ll(src.lon, src.lat), lat: pl.lat, lon: pl.lon, work: true, scope: pl.country });
         }
         dests.forEach((d) => {
+            if (d.dotOnly) {
+                const dot = new THREE.Mesh(new THREE.SphereGeometry(0.009, 12, 8), new THREE.MeshBasicMaterial({ color: 0xbfe3ff }));
+                dot.position.copy(ll(d.lon, d.lat)).multiplyScalar(1.004); dot.userData.arc = null;
+                spin.add(dot); dots.push(dot); return;
+            }
             const A = d.from || origin, B = ll(d.lon, d.lat), ang = A.angleTo(B), pts = [];
             for (let i = 0; i <= 64; i++) {
                 const t = i / 64, sn = Math.sin(ang);
@@ -235,7 +240,8 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
             const b = document.createElement('button');
             b.className = `gpin gpin-${p.type} ${p.lab === 'l' || p.id === 'austria' ? 'lab-l' : ''}`;
             if (p.type !== 'city') b.setAttribute('aria-label', `${p.name}${tr(': open details', ' : ouvrir le détail')}`);
-            b.innerHTML = `<i></i><span>${p.name}</span>`;
+            // le point + sa petite boîte d'infos, visibles sans cliquer (clic = l'histoire complète)
+            b.innerHTML = `<i></i><span><b>${p.name}</b>${p.type !== 'city' && p.hook ? `<small>${p.hook}</small>` : ''}</span>`;
             if (p.type !== 'city') b.addEventListener('click', (e) => { e.stopPropagation(); onPlace && onPlace(p); });
             el.labels.appendChild(b);
             pinEls.set(p.id, { el: b, p, v: ll(p.lon, p.lat), shown: false });
@@ -579,14 +585,14 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
         const show = (o) => (focusId ? o.p.country === focusId : (!!o.p.world || zoomedIn));
         // vus de très près, les grands arcs deviendraient énormes : ils s'estompent quand on zoome
         const baseD = baseDistance();
-        const farFade = Math.max(0, Math.min(1, (S.dist - baseD * 0.3) / (baseD * 0.25)));
+        const farFade = Math.max(0, Math.min(1, (S.dist - baseD * 0.45) / (baseD * 0.3)));   // les grands traits s'effacent dès qu'on zoome sur une région
         arcs.forEach((a) => {
             const sub = !!a.userData.scope;
             a.visible = focusId ? a.userData.scope === focusId : (!sub || zoomedIn);
             if (!sub) { a.material.opacity = a.userData.base * arcFade.v * farFade; if (farFade < 0.02) a.visible = false; }
         });
         const dotScale = Math.max(0.25, Math.min(1, (S.dist - 0.95) * 0.32));
-        dots.forEach((d) => { d.visible = d.userData.arc.visible && d.userData.arc.userData.drawn > 0.97 && root.scale.x > 0.95; d.scale.setScalar(dotScale); });
+        dots.forEach((d) => { const a = d.userData.arc; d.visible = (a ? a.visible && a.userData.drawn > 0.97 : !focusId) && root.scale.x > 0.95; d.scale.setScalar(dotScale); });
         pinEls.forEach((o) => {
             v.copy(o.v).applyMatrix4(spin.matrixWorld);
             const n = v.clone().normalize();
@@ -598,13 +604,32 @@ export function createGlobe({ camera, canvas, maxAnisotropy = 1, maxTexture = 40
                 // le nom passe à gauche de la pastille quand elle est près du bord droit de l'écran
                 const left = o.p.id === 'austria' || o.p.id === 'us-ny' || o.p.lab === 'l' || (v.x * 0.5 + 0.5) * sz.w > sz.w * 0.62;
                 if (left !== o.left) { o.left = left; o.el.classList.toggle('lab-l', left); }
-                o.el.style.transform = `translate(${((v.x * 0.5 + 0.5) * sz.w).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * sz.h).toFixed(1)}px)`;
+                o.x = (v.x * 0.5 + 0.5) * sz.w; o.y = (-v.y * 0.5 + 0.5) * sz.h;
+                o.el.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px)`;
             }
         });
+        declutter();
+    }
+
+    // Boîtes qui se chevauchent : la moins importante passe en « nom seul », puis en point seul
+    const RANK = { work: 0, home: 1, gp: 2, visit: 3, city: 4 };
+    function declutter() {
+        const placed = [];
+        const list = [...pinEls.values()].filter((o) => o.shown).sort((a, b) => RANK[a.p.type] - RANK[b.p.type]);
+        for (const o of list) {
+            if (!o.size) { const s = o.el.querySelector('span'), b = s.querySelector('b'); o.size = { w: s.offsetWidth, h: s.offsetHeight, nw: b.offsetWidth + 24, nh: b.offsetHeight + 12 }; }
+            const rect = (w, h) => { const x0 = o.left ? o.x - 16 - w : o.x + 16; return [x0, o.y - h / 2, x0 + w, o.y + h / 2]; };
+            const free = (r) => !placed.some((q) => r[0] < q[2] + 4 && r[2] > q[0] - 4 && r[1] < q[3] + 3 && r[3] > q[1] - 3);
+            let mode = 0, r = rect(o.size.w, o.size.h);
+            if (!free(r)) { mode = 1; r = rect(o.size.nw, o.size.nh); if (!free(r)) mode = 2; }
+            if (mode < 2) placed.push(r);
+            placed.push([o.x - 9, o.y - 9, o.x + 9, o.y + 9]);   // le point lui-même
+            if (mode !== o.mode) { o.mode = mode; o.el.classList.toggle('compact', mode === 1); o.el.classList.toggle('dot-only', mode === 2); }
+        }
     }
 
     function resize(w, h) {
-        sz.w = w; sz.h = h;
+        sz.w = w; sz.h = h; pinEls.forEach((o) => { o.size = null; });
         if (active && !focusId) { gsap.killTweensOf(S, 'dist'); S.dist = zoom.t = baseDistance(); }
     }
 

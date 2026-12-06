@@ -561,3 +561,17 @@ body.to-overview .cinematic-nav, body.to-overview .hub-label, body.to-overview .
 .hub-label em { margin-top: 6px; font-size: .74rem; color: #f2c14e; }
 .hub-label:hover small { color: #04120c; }
 @media (max-width:700px){ .hub-label { width: 220px; padding: 9px 14px; } .hub-label b { font-size: .85rem; } .hub-label small { font-size: .72rem; } }
+
+/* Globe : chaque épingle a sa petite boîte d'infos (nom + date / rôle), cliquable pour l'histoire complète */
+.gpin span { display: flex; flex-direction: column; gap: 2px; padding: 6px 11px; border-radius: 8px; }
+.gpin span b { font-weight: 700; font-size: 0.74rem; letter-spacing: 1px; }
+.gpin span small { font-size: 0.68rem; letter-spacing: 0; text-transform: none; color: rgba(230, 246, 255, 0.75); white-space: nowrap; }
+.gpin:not(.gpin-city) span::after { content: '+'; position: absolute; top: 4px; right: 6px; font-size: 0.7rem; color: var(--c); }
+.gpin:not(.gpin-city) span { padding-right: 22px; }
+.gpin:hover span small, .gpin:focus-visible span small { color: #04080c; }
+.gpin:hover span::after, .gpin:focus-visible span::after { color: #04080c; }
+@media (max-width: 700px) { .gpin span small { display: none; } }
+.gpin.compact span small { display: none; }
+.gpin.dot-only span { opacity: 0; pointer-events: none; }
+.gpin span { transition: background 0.2s, opacity 0.25s; }
+.gpin:hover span, .gpin:focus-visible span { opacity: 1; }
