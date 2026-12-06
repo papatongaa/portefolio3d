@@ -1266,3 +1266,45 @@ let contactShown = false;
     if (on !== contactShown) { contactShown = on; contactCard.classList.toggle('hidden', !on); }
     requestAnimationFrame(watchContact);
 })();
+
+// --- APPEL RADIO : après 1 min 30 de visite, une bulle sous « Contact Me » (une seule fois par visite) ---
+(() => {
+    if (sessionStorage.getItem('radioCall') === '1') return;
+    const target = document.querySelector('.cam-btn[data-target="cockpit"]');
+    if (!target) return;
+    const box = document.createElement('div');
+    box.id = 'radio-call'; box.className = 'hidden'; box.setAttribute('role', 'status');
+    box.innerHTML = `
+        <div class="rc-eyebrow"><i></i>PIT RADIO</div>
+        <p class="rc-text">${tr('Box, box! Looking for an end-of-studies intern from February 2027? Let’s talk.', 'Box, box ! Vous cherchez un stagiaire de fin d’études dès février 2027 ? Parlons-en.')}</p>
+        <div class="rc-actions"><button type="button" class="rc-go">${tr('Contact me →', 'Me contacter →')}</button><button type="button" class="rc-close" aria-label="${tr('Close', 'Fermer')}">✕</button></div>`;
+    document.body.appendChild(box);
+    const place = () => {   // la bulle pointe vers le bouton « Contact Me »
+        const r = target.getBoundingClientRect(), w = box.offsetWidth || 300;
+        const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+        box.style.left = left + 'px'; box.style.top = (r.bottom + 14) + 'px';
+        box.style.setProperty('--arrow', (r.left + r.width / 2 - left) + 'px');
+    };
+    let hideTimer = null;
+    const hide = () => { box.classList.add('hidden'); clearTimeout(hideTimer); window.removeEventListener('resize', place); };
+    const show = () => {
+        sessionStorage.setItem('radioCall', '1');
+        place(); window.addEventListener('resize', place);
+        box.classList.remove('hidden'); target.classList.add('rc-ping');
+        setTimeout(() => target.classList.remove('rc-ping'), 4000);
+        sfx.radio && sfx.radio();
+        hideTimer = setTimeout(hide, 30000);
+    };
+    box.querySelector('.rc-close').addEventListener('click', hide);
+    box.querySelector('.rc-go').addEventListener('click', () => { hide(); target.click(); });
+    target.addEventListener('click', hide);
+    // on compte seulement le temps passé sur le site (onglet visible, après l'écran de départ)
+    let seen = 0;
+    const timer = setInterval(() => {
+        if (document.hidden || !document.getElementById('loader').classList.contains('hidden')) return;
+        if (sessionStorage.getItem('radioCall') === '1') { clearInterval(timer); return; }
+        if (++seen < 90) return;
+        const busy = isCockpitView || flySaved || document.getElementById('modal-container')?.classList.contains('open');
+        if (!busy) { clearInterval(timer); show(); }
+    }, 1000);
+})();

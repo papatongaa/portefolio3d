@@ -100,6 +100,26 @@ export function createAudio(button) {
         get muted() { return muted; },
         // Son des feux. Rejeté avec 'blocked' si le navigateur attend un clic, 'none' si pas de son.
         // Renvoie { time(), duration } pour caler les feux sur le son.
+        // Appel radio (pas de voix) : déclic, souffle, deux bips, déclic. Fabriqué ici, aucun fichier.
+        radio() {
+            if (!ac || muted || !started || ac.state !== 'running') return;
+            const t0 = ac.currentTime + 0.03, sr = ac.sampleRate, len = 1.25;
+            const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.7;
+            const out = ac.createGain(); out.gain.value = 0.55; bp.connect(out).connect(master);
+            const n = ac.createBuffer(1, Math.ceil(sr * len), sr), d = n.getChannelData(0);
+            for (let i = 0; i < d.length; i++) {
+                const t = i / sr, edge = t < 0.035 || (t > len - 0.06 && t < len - 0.02);   // déclics d'ouverture / fermeture
+                d[i] = (Math.random() * 2 - 1) * (edge ? 0.9 : 0.1 * (0.75 + 0.25 * Math.sin(t * 70)));
+            }
+            const ns = ac.createBufferSource(); ns.buffer = n; ns.connect(bp); ns.start(t0);
+            for (const at of [0.16, 0.36]) {   // bip-bip
+                const o = ac.createOscillator(), g = ac.createGain();
+                o.type = 'square'; o.frequency.value = 1180; o.connect(g).connect(bp);
+                g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(0.22, t0 + at + 0.01);
+                g.gain.setValueAtTime(0.22, t0 + at + 0.1); g.gain.linearRampToValueAtTime(0, t0 + at + 0.12);
+                o.start(t0 + at); o.stop(t0 + at + 0.14);
+            }
+        },
         // Annonce radio « green green green »
         green() {
             if (!greenBuf || muted || !started || ac.state !== 'running') return;

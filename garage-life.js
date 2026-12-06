@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeBufferGeometries as mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // nom dans three 0.150
 
 // Le "dehors" du garage (piste, ciel, voitures de course qui passent) et les mécanos qui y circulent.
 // Tout est fabriqué avec des formes simples : aucun fichier à télécharger.
@@ -110,30 +111,20 @@ export function createOutside({ HALF, withSky = true, flow = 0 }) {   // flow : 
         t.position.set(TRACK_X + rnd(24, 60), 0, rnd(-LEN, LEN)); root.add(t);
     }
 
-    // ----- voitures de course (formes simples) -----
-    const dark = new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.8 });
-    const carbon = new THREE.MeshStandardMaterial({ color: '#1b1f1e', roughness: 0.45, metalness: 0.4 });
-    const wheelGeo = (r, w) => { const g = new THREE.CylinderGeometry(r, r, w, 16); g.rotateZ(Math.PI / 2); return g; };
+    // ----- voitures de course : F1 moderne en formes arrondies (fusionnées : ~7 objets par voiture) -----
+    const racerParts = racerGeometries();
+    const tyreMat = new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 });
+    const rimMat = new THREE.MeshStandardMaterial({ color: '#8a9095', roughness: 0.35, metalness: 0.8 });
+    const carbon = new THREE.MeshStandardMaterial({ color: '#16191b', roughness: 0.5, metalness: 0.3 });
+    const shadowMat = new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, toneMapped: false });
     function makeRacer(color, accent) {
-        const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.35 });
-        const acc = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.4, metalness: 0.2 });
         const g = new THREE.Group();
-        const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
-        add(new THREE.BoxGeometry(0.95, 0.55, 3.3), mat, 0, 0.68, 0);                   // coque
-        add(new THREE.BoxGeometry(0.5, 0.38, 2.4), mat, 0, 0.48, 2.7);                  // nez
-        add(new THREE.BoxGeometry(0.7, 0.5, 2.4), mat, 0.95, 0.5, -0.1);                // pontons
-        add(new THREE.BoxGeometry(0.7, 0.5, 2.4), mat, -0.95, 0.5, -0.1);
-        add(new THREE.BoxGeometry(0.5, 0.8, 1.7), mat, 0, 0.95, -1.7);                  // capot moteur
-        add(new THREE.BoxGeometry(0.08, 0.05, 3.3), acc, 0, 0.97, 0.1);                 // bandeau
-        add(new THREE.BoxGeometry(2.9, 0.07, 0.75), carbon, 0, 0.18, 3.55);             // aile avant
-        for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.07, 0.3, 0.8), acc, sx * 1.47, 0.3, 3.55);
-        add(new THREE.BoxGeometry(2.0, 0.08, 0.7), carbon, 0, 1.55, -3.1);              // aile arrière
-        for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.07, 0.75, 0.9), acc, sx * 1.0, 1.25, -3.1);
-        add(new THREE.BoxGeometry(0.12, 0.7, 0.3), carbon, 0, 1.2, -2.9);
-        add(new THREE.SphereGeometry(0.2, 10, 8), acc, 0, 1.08, 0.35);                  // casque
-        const halo = add(new THREE.TorusGeometry(0.34, 0.03, 6, 12, Math.PI), carbon, 0, 1.1, 0.45); halo.rotation.set(Math.PI / 2 - 0.35, 0, 0);
-        const fw = wheelGeo(0.4, 0.5), rw = wheelGeo(0.44, 0.68);
-        for (const sx of [-1, 1]) { add(fw, dark, sx * 1.15, 0.4, 2.35); add(rw, dark, sx * 1.15, 0.44, -2.2); }
+        const body = new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.45 });
+        const acc = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.4, metalness: 0.2 });
+        const light = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.15, 0.1), toneMapped: false });
+        for (const [k, m] of [['body', body], ['acc', acc], ['carbon', carbon], ['tyre', tyreMat], ['rim', rimMat], ['light', light]]) g.add(new THREE.Mesh(racerParts[k], m));
+        const sh = new THREE.Mesh(racerParts.shadow, shadowMat); sh.renderOrder = 1; g.add(sh);
+        g.userData.light = light;
         return g;
     }
     const liveries = [['#c8201e', '#f2f2f2'], ['#1b4fa0', '#ffd23a'], ['#f2f2f2', '#0f5c3a'], ['#f08a1c', '#202020'], ['#6a2a8a', '#43b97f']];
@@ -142,29 +133,141 @@ export function createOutside({ HALF, withSky = true, flow = 0 }) {   // flow : 
         const [c, a] = liveries[i % liveries.length];
         const car = makeRacer(c, a); car.visible = false;
         root.add(car);
-        racers.push({ obj: car, active: false, wait: rnd(4, 20 + i * 12), v: 0, dir: 1, lane: 0 });
+        racers.push({ obj: car, active: false, wait: rnd(4, 20 + i * 12), v: 0, dir: 1, lane: 0, target: 0, leader: null, t: Math.random() * 10 });
     }
     function update(dt) {
         for (const r of racers) {
             if (!r.active) {
                 r.wait -= dt;
                 if (r.wait <= 0) {
-                    r.active = true; r.dir = flow || (Math.random() < 0.5 ? 1 : -1); r.v = rnd(36, 58);
-                    r.lane = rnd(-2.2, 2.2); r.z = -r.dir * (LEN - 20);
-                    r.obj.rotation.y = r.dir > 0 ? 0 : Math.PI;
+                    r.active = true; r.t = 0;
+                    const L = r.leader && r.leader.active ? r.leader : null; r.leader = L;
+                    r.dir = L ? L.dir : (flow || (Math.random() < 0.5 ? 1 : -1));
+                    r.v = L ? L.v + rnd(2.5, 5) : rnd(38, 56);                 // le poursuivant est un peu plus rapide
+                    r.lane = r.target = L ? L.lane : rnd(-2.2, 2.2);           // ... et part dans l'aspiration
+                    r.z = -r.dir * (LEN - 20);
+                    r.obj.rotation.set(0, r.dir > 0 ? 0 : Math.PI, 0);
                     r.obj.position.set(TRACK_X + r.lane, 0, r.z);   // placée avant d'être affichée (sinon elle clignote au centre du garage)
                     r.obj.visible = true;
                     // parfois une bagarre : une 2e voiture suit de très près (intervalles irréguliers, plus naturel)
-                    if (Math.random() < 0.3) { const f = racers.find((o) => !o.active && o.wait > 2); if (f) f.wait = rnd(0.35, 1.3); }
+                    if (!L && Math.random() < 0.35) { const f = racers.find((o) => !o.active && o.wait > 2); if (f) { f.wait = rnd(0.35, 1.1); f.leader = r; } }
                 }
             } else {
+                r.t += dt;
+                const L = r.leader;
+                // sortie d'aspiration : à moins de 9 m derrière, le poursuivant déboîte pour tenter le dépassement
+                if (L && L.active && r.target === L.lane && (L.z - r.z) * r.dir < 9) r.target = L.lane + (L.lane > 0 ? -3.2 : 3.2);
+                const dl = r.target - r.lane; r.lane += dl * Math.min(1, dt * 2.2);
                 r.z += r.dir * r.v * dt;
-                r.obj.position.set(TRACK_X + r.lane, 0, r.z);
-                if (Math.abs(r.z) > LEN - 10 && r.z * r.dir > 0) { r.active = false; r.obj.visible = false; r.wait = rnd(14, 52); }
+                r.obj.position.set(TRACK_X + r.lane, Math.sin(r.t * 31) * 0.008, r.z);   // petite vibration
+                r.obj.rotation.y = (r.dir > 0 ? 0 : Math.PI) + dl * 0.06 * r.dir;      // la voiture braque quand elle change de trajectoire
+                r.obj.userData.light.color.setScalar(0).r = (r.t * 4 | 0) % 2 ? 3 : 0.4;   // feu arrière clignotant
+                if (Math.abs(r.z) > LEN - 10 && r.z * r.dir > 0) { r.active = false; r.obj.visible = false; r.wait = rnd(14, 52); r.leader = null; }
             }
         }
     }
     return { group: root, update, racers };
+}
+
+/* --------- géométrie de la F1 (calculée une seule fois, partagée par toutes les voitures) --------- */
+let racerCache = null;
+// "loft" : enveloppe lisse passant par des sections ovales-carrées [z, demi-largeur, demi-hauteur, y du centre], x = décalage latéral
+function loft(sections, x = 0, n = 18) {
+    const pos = [], uv = [], idx = [];
+    sections.forEach(([z, hw, hh, y], s) => {
+        for (let i = 0; i <= n; i++) {
+            const a = (i / n) * Math.PI * 2, c = Math.cos(a), si = Math.sin(a);
+            pos.push(x + hw * Math.sign(c) * Math.pow(Math.abs(c), 0.6), y + hh * Math.sign(si) * Math.pow(Math.abs(si), 0.6), z);
+            uv.push(i / n, s / (sections.length - 1));
+        }
+    });
+    for (let s = 0; s < sections.length - 1; s++) for (let i = 0; i < n; i++) {
+        const a = s * (n + 1) + i, b = a + n + 1;
+        idx.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+    for (const [s, flip] of [[0, true], [sections.length - 1, false]]) {   // bouchons aux deux bouts
+        const [z, , , y] = sections[s], c = pos.length / 3; pos.push(x, y, z); uv.push(0.5, 0.5);
+        for (let i = 0; i < n; i++) { const a = s * (n + 1) + i; flip ? idx.push(c, a, a + 1) : idx.push(c, a + 1, a); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+}
+function racerGeometries() {
+    if (racerCache) return racerCache;
+    const parts = { body: [], acc: [], carbon: [], tyre: [], rim: [], light: [] };
+    const put = (k, geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+        geo.rotateX(rx); geo.rotateY(ry); geo.rotateZ(rz); geo.translate(x, y, z);
+        parts[k].push(geo.index ? geo.toNonIndexed() : geo);
+    };
+    const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    const rod = (k, a, b, r = 0.025) => {   // bras de suspension entre deux points
+        const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), len = A.distanceTo(B);
+        const g = new THREE.CylinderGeometry(r, r, len, 5); g.translate(0, len / 2, 0);
+        g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()));
+        g.translate(A.x, A.y, A.z); parts[k].push(g.toNonIndexed());
+    };
+    // monocoque : nez fin et bas, cockpit, capot moteur qui se resserre vers l'arrière
+    const mono = [[3.0, 0.07, 0.06, 0.30], [2.5, 0.14, 0.10, 0.35], [1.7, 0.22, 0.15, 0.43], [0.95, 0.31, 0.21, 0.52], [0.3, 0.37, 0.25, 0.56],
+        [-0.45, 0.39, 0.27, 0.58], [-1.25, 0.32, 0.28, 0.58], [-2.0, 0.19, 0.2, 0.52], [-2.55, 0.08, 0.1, 0.45]];
+    put('body', loft(mono));
+    put('acc', loft(mono.slice(0, 5).map(([z, hw, hh, y]) => [z, 0.055, 0.012, y + hh + 0.004]), 0, 8));   // bande de couleur sur le nez
+    // prise d'air au-dessus du pilote, puis aileron de requin
+    put('body', loft([[0.0, 0.11, 0.13, 0.95], [-0.45, 0.16, 0.2, 0.9], [-1.25, 0.12, 0.16, 0.78], [-2.05, 0.04, 0.06, 0.6]]));
+    put('carbon', new THREE.CircleGeometry(0.075, 12), 0, 0.98, 0.005);
+    put('acc', box(0.025, 0.2, 1.3), 0, 0.98, -1.55, 0.12);
+    // pontons
+    for (const sx of [-1, 1]) {
+        put('body', loft([[0.6, 0.12, 0.13, 0.42], [0.25, 0.25, 0.19, 0.44], [-0.55, 0.25, 0.17, 0.41], [-1.35, 0.15, 0.11, 0.33], [-1.9, 0.05, 0.05, 0.26]], sx * 0.6));
+        put('carbon', new THREE.PlaneGeometry(0.4, 0.22), sx * 0.6, 0.44, 0.605);   // entrée d'air
+    }
+    put('carbon', box(1.55, 0.04, 3.7), 0, 0.12, -0.35);   // fond plat
+    // cockpit, casque, halo, rétroviseurs
+    put('carbon', loft([[0.55, 0.2, 0.03, 0.8], [0.1, 0.24, 0.03, 0.82], [-0.25, 0.16, 0.03, 0.84]], 0, 12));
+    put('acc', new THREE.SphereGeometry(0.16, 14, 10), 0, 0.92, 0.12);
+    put('carbon', box(0.2, 0.06, 0.06), 0, 0.94, 0.25);   // visière
+    const haloCurve = new THREE.CatmullRomCurve3([[-0.29, 0.8, -0.1], [-0.27, 0.95, 0.3], [0, 1.0, 0.62], [0.27, 0.95, 0.3], [0.29, 0.8, -0.1]].map((p) => new THREE.Vector3(...p)));
+    put('carbon', new THREE.TubeGeometry(haloCurve, 20, 0.035, 6));
+    rod('carbon', [0, 1.0, 0.62], [0, 0.74, 0.92], 0.035);
+    for (const sx of [-1, 1]) { put('carbon', box(0.16, 0.08, 0.04), sx * 0.5, 0.82, 0.62); rod('carbon', [sx * 0.33, 0.7, 0.6], [sx * 0.46, 0.8, 0.62], 0.015); }
+    // aileron avant : 2 éléments + dérives
+    put('carbon', box(1.9, 0.035, 0.42), 0, 0.12, 3.0, 0.05);
+    put('carbon', box(1.75, 0.03, 0.26), 0, 0.2, 2.83, -0.3);
+    put('acc', box(1.6, 0.032, 0.12), 0, 0.27, 2.74, -0.45);
+    for (const sx of [-1, 1]) put('acc', box(0.035, 0.26, 0.62), sx * 0.96, 0.2, 2.9);
+    rod('carbon', [0, 0.3, 2.85], [0, 0.14, 2.95], 0.03);
+    // aileron arrière : plan principal + volet, dérives, mât
+    put('carbon', box(1.1, 0.05, 0.36), 0, 0.92, -2.55, 0.1);
+    put('acc', box(1.1, 0.04, 0.22), 0, 1.05, -2.7, 0.55);
+    for (const sx of [-1, 1]) put('body', box(0.035, 0.52, 0.7), sx * 0.57, 0.92, -2.6);
+    put('carbon', box(0.9, 0.04, 0.2), 0, 0.42, -2.55, 0.2);   // beam wing
+    rod('carbon', [0, 0.45, -2.45], [0, 0.9, -2.5], 0.04);
+    put('light', box(0.16, 0.07, 0.03), 0, 0.36, -2.62);   // feu de pluie
+    // roues : pneu, jante, liseré de couleur ; bras de suspension
+    for (const [z, r, w, xw] of [[1.95, 0.35, 0.36, 0.84], [-1.85, 0.37, 0.46, 0.82]]) for (const sx of [-1, 1]) {
+        const x = sx * xw;
+        put('tyre', new THREE.CylinderGeometry(r, r, w, 22), x, r, z, 0, 0, Math.PI / 2);
+        put('rim', new THREE.CylinderGeometry(r * 0.62, r * 0.62, w + 0.012, 16), x, r, z, 0, 0, Math.PI / 2);
+        put('acc', new THREE.TorusGeometry(r * 0.8, 0.014, 4, 22), x + sx * (w / 2 + 0.004), r, z, 0, Math.PI / 2);
+        const bx = sx * 0.3, by = z > 0 ? 0.42 : 0.4;
+        rod('carbon', [bx, by + 0.12, z + 0.25], [x - sx * w / 2, r + 0.1, z]);
+        rod('carbon', [bx, by - 0.1, z - 0.25], [x - sx * w / 2, r - 0.1, z]);
+        rod('carbon', [bx, by - 0.1, z + 0.25], [x - sx * w / 2, r - 0.1, z]);
+    }
+    const out = {};
+    for (const k in parts) out[k] = mergeGeometries(parts[k]);
+    const sh = new THREE.PlaneGeometry(2.6, 6.4); sh.rotateX(-Math.PI / 2); sh.translate(0, 0.015, 0.1); out.shadow = sh;
+    racerCache = out;
+    return out;
+}
+function blobTex() {   // ombre douce sous la voiture
+    return canvasTex(64, 128, (g, w, h) => {
+        const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, h / 2);
+        gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.save(); g.scale(1, 1); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.restore();
+    });
 }
 
 /* ============================ MÉCANOS ============================ */

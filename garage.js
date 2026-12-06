@@ -162,7 +162,7 @@ export function createGarage({ renderer, reflections = true, iconUrl = 'assets/c
             const cw = chips.map((t) => g.measureText(t).width + 76), gap = 24, total = cw.reduce((a, b) => a + b, 0) + gap * (chips.length - 1);
             let cx = mid - total / 2;
             chips.forEach((t, i) => { g.fillStyle = '#1a202c'; g.beginPath(); g.roundRect(cx, 600, cw[i], 100, 50); g.fill(); g.strokeStyle = '#2b3446'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#e6ebf5'; g.fillText(t, cx + 38, 667); cx += cw[i] + gap; });
-            g.font = font(600, 44); const bt = tr('CarZero  ·  on the App Store', 'CarZero  ·  sur l’App Store'), bw = g.measureText(bt).width + 150, bx = mid - bw / 2;
+            g.font = font(600, 44); const bt = tr('CarZero  ·  App Store & Google Play', 'CarZero  ·  App Store et Google Play'), bw = g.measureText(bt).width + 150, bx = mid - bw / 2;
             g.fillStyle = '#181c25'; g.beginPath(); g.roundRect(bx, 750, bw, 104, 34); g.fill(); g.strokeStyle = '#2b3446'; g.lineWidth = 3; g.stroke();
             if (iconImg) g.drawImage(iconImg, bx + 24, 765, 74, 74);
             g.fillStyle = '#e6ebf5'; g.fillText(bt, bx + 120, 818);
